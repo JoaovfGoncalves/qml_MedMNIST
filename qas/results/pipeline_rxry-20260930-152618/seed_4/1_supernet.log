@@ -1,0 +1,62 @@
+[results/supernet-pipeline_rxry-20260930-152618_s4-20260930-152621] Loading dataset ID: 0...
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1790792783.890837 2583802 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1790792783.937309 2583802 cpu_feature_guard.cc:227] This TensorFlow binary is optimized to use available CPU instructions in performance-critical operations.
+To enable the following instructions: AVX2 AVX512F AVX512_VNNI FMA, in other operations, rebuild TensorFlow with the appropriate compiler flags.
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1790792785.277702 2583802 port.cc:153] oneDNN custom operations are on. You may see slightly different numerical results due to floating-point round-off errors from different computation orders. To turn them off, set the environment variable `TF_ENABLE_ONEDNN_OPTS=0`.
+I0000 00:00:1790792785.281222 2583802 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+W0000 00:00:1790792786.044190 2583802 gpu_device.cc:2365] Cannot dlopen some GPU libraries. Please make sure the missing libraries mentioned above are installed properly if you would like to use GPU. Follow the guide at https://www.tensorflow.org/install/gpu for how to download and setup the required libraries for your platform.
+Skipping registering GPU devices...
+PneumoniaMNIST prepared — target class 'pneumonia' | Train: 200 | Validation: 50 | Test: 624 (390 target / 234 anomaly)
+
+==============================
+ STARTING SUPERNET TRAINING
+==============================
+
+Baseline Strategy: Uniform Sampling with Gumbel-Softmax
+Epoch 000 | Loss: 0.190076 | Expert: 3
+Epoch 010 | Loss: 0.139086 | Expert: 0
+Epoch 020 | Loss: 0.121921 | Expert: 2
+Epoch 030 | Loss: 0.318700 | Expert: 2
+Epoch 040 | Loss: 0.219060 | Expert: 1
+Epoch 050 | Loss: 0.205306 | Expert: 2
+Epoch 060 | Loss: 0.136322 | Expert: 2
+Epoch 070 | Loss: 0.298928 | Expert: 2
+Epoch 080 | Loss: 0.275292 | Expert: 1
+Epoch 090 | Loss: 0.066337 | Expert: 2
+Epoch 100 | Loss: 0.056557 | Expert: 2
+Epoch 110 | Loss: 0.307856 | Expert: 4
+Epoch 120 | Loss: 0.091253 | Expert: 1
+Epoch 130 | Loss: 0.365352 | Expert: 3
+Epoch 140 | Loss: 0.087963 | Expert: 4
+Epoch 150 | Loss: 0.086633 | Expert: 2
+Epoch 160 | Loss: 0.154567 | Expert: 2
+Epoch 170 | Loss: 0.036048 | Expert: 2
+Epoch 180 | Loss: 0.225909 | Expert: 3
+Epoch 190 | Loss: 0.269258 | Expert: 1
+Epoch 200 | Loss: 0.430113 | Expert: 2
+Epoch 210 | Loss: 0.126027 | Expert: 4
+Epoch 220 | Loss: 0.073041 | Expert: 1
+Epoch 230 | Loss: 0.072050 | Expert: 4
+Epoch 240 | Loss: 0.130029 | Expert: 4
+Epoch 250 | Loss: 0.145123 | Expert: 0
+Epoch 260 | Loss: 0.267184 | Expert: 2
+Epoch 270 | Loss: 0.085801 | Expert: 3
+Epoch 280 | Loss: 0.335564 | Expert: 1
+Epoch 290 | Loss: 0.127266 | Expert: 3
+Epoch 300 | Loss: 0.065804 | Expert: 0
+Epoch 310 | Loss: 0.098654 | Expert: 3
+Epoch 320 | Loss: 0.156670 | Expert: 1
+Epoch 330 | Loss: 0.085218 | Expert: 0
+Epoch 340 | Loss: 0.202820 | Expert: 1
+Epoch 350 | Loss: 0.329669 | Expert: 4
+Epoch 360 | Loss: 0.047194 | Expert: 3
+Epoch 370 | Loss: 0.238407 | Expert: 0
+Epoch 380 | Loss: 0.384233 | Expert: 2
+Epoch 390 | Loss: 0.052289 | Expert: 4
+
+Saving supernet weights...
+Success! Supernet training complete. Output folder: results/supernet-pipeline_rxry-20260930-152618_s4-20260930-152621
+floor active in 90.0% of evaluations
+median Delta: 0.004362

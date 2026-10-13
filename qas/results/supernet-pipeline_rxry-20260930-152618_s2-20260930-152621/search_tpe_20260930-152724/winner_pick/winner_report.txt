@@ -1,0 +1,21 @@
+============================================================
+PARETO-BASED ARCHITECTURE SELECTION (production-safe)
+============================================================
+Source CSV:        results/supernet-pipeline_rxry-20260930-152618_s2-20260930-152621/search_tpe_20260930-152724/auc_correlation_results.csv
+Total architectures: 483
+Objectives:        {'validation_loss': 'min', 'cnots': 'min', 'entanglement': 'min'}
+Pareto front size: 6 (1.2% of total)
+Tie-break rule:    lowest 'validation_loss' among Pareto-front architectures
+
+WINNER: subnet = 132-85
+  validation_loss     : 0.0007971450592653
+  cnots               : 16
+  entanglement        : 2.2343395195724063
+
+[TWO-STAGE FILTERING -- 'test_auc' used as tie-breaker only]
+  Winner's test_auc:            0.6795
+  Best test_auc in Pareto front: 0.7306
+  Best test_auc overall (n=483): 0.8679
+  Mean test_auc in Pareto front: 0.6697 (vs. overall mean: 0.6999)
+  Regret vs. true best test_auc: 0.1884
+============================================================

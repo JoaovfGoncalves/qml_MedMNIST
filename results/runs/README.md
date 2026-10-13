@@ -1,0 +1,145 @@
+# Registro de experimentos (`results/runs/`)
+
+Cada execução de um experimento do `qsvdd_pneumoniamnist.ipynb` grava **um diretório
+autodescritivo** aqui, mais **uma linha** em `index.csv`. O objetivo é rigor científico:
+qualquer número citado no TCC deve ser rastreável até um artefato versionado no git,
+junto com a configuração, a semente, o commit e o ambiente que o produziram.
+
+Gerado por `experiment_log.py` (registro) e `experiment_figures.py` (figuras).
+
+## Estrutura
+
+```
+results/runs/
+  index.csv                                  <- registro consolidado, uma linha por execução
+  20260914T152524_q1-baseline_s0_d9/         <- um diretório por execução
+    run.json
+    history.csv
+    params.npy
+    center.npy
+    scores_test.npz
+    fig_loss_val_auc.png / .pdf
+    fig_roc.png / .pdf
+    fig_score_hist.png / .pdf
+    fig_params.png / .pdf
+```
+
+### Nome do diretório
+
+`{AAAAMMDD}T{HHMMSS}_{nome}` acrescido de `_s{seed}` e `_d{latent_dim}` quando esses
+campos estão na configuração. Em caso de colisão recebe sufixo `-2`, `-3`, … Nenhuma
+execução sobrescreve outra.
+
+## Arquivos
+
+**`run.json`** — o registro completo da execução:
+
+| campo | conteúdo |
+| --- | --- |
+| `run_id`, `name`, `question`, `tags`, `notes` | identificação; `question` é `Q1`…`Q6` |
+| `status` | `running`, `finished` ou `failed` |
+| `started_at`, `started_at_utc`, `duration_s` | horário local com fuso, UTC, e duração |
+| `config` | **todos** os hiperparâmetros, inclusive os metadados do split (ver abaixo) |
+| `metrics` | escalares: `test_auc`, `val_auc`, `val_test_gap`, `best_step`, `best_val_auc`, `final_val_auc`, `elapsed_s`; e ainda `test_auc_init` (parâmetros do passo 0, sem treino, mesmo centro), `test_auc_final` (parâmetros do último passo, sem *early stopping*), `init_loss`, `final_loss` e os diagnósticos de colapso `center_norm` (‖c‖), `latent_mean_norm` (‖média de z‖), `latent_trace_cov` (variância total dos latentes de teste), `mean_score_target`, `mean_score_anomaly` |
+| `env` | commit git (+ *dirty flag*), branch, versão do Python, plataforma, host e versões de pennylane/numpy/sklearn/tensorflow/matplotlib/pandas/medmnist |
+| `artifacts` | lista dos arquivos gravados |
+| `parent_run` | execução cujos parâmetros foram reaproveitados (usado no Q4 e no Q6b) |
+| `error` | *traceback* completo quando `status == "failed"` |
+
+O `run.json` é escrito na abertura da execução com `status: "running"` e reescrito ao
+final. Um kernel interrompido deixa um diretório **visivelmente incompleto** em vez de
+desaparecer silenciosamente.
+
+> `env.git_dirty = true` significa que o código tinha alterações não commitadas: o
+> `git_sha` sozinho **não** reproduz aquele resultado. Para um número que vai ao texto
+> final, faça o commit antes de rodar.
+
+**`history.csv`** — curva de treino, uma linha por passo: `step,loss,val_auc`. A coluna
+`val_auc` só é preenchida nos passos de avaliação (a cada `eval_every`), incluindo uma
+linha final em `step == steps`, posterior ao último passo do otimizador.
+
+**`params.npy`** — vetor de 75 parâmetros treinados (o *checkpoint* selecionado pela AUC
+de validação, não o do último passo). **`params_final.npy`** — os parâmetros do último
+passo, antes da seleção por *early stopping*.
+
+**`center.npy`** — o centro `c` da hiperesfera SVDD (média dos vetores latentes de uma
+subamostra, calculada na inicialização, ou o vetor nulo quando
+`cfg.use_data_driven_center` é `False`, como no artigo original; ver Q6).
+
+**`scores_test.npz`** — `scores` (distância quadrática ao centro) e `y_true`. Permite
+refazer ROC, histogramas e análises de limiar **sem retreinar**.
+
+**`fig_*.png` / `fig_*.pdf`** — as quatro figuras padrão, sempre nos dois formatos: PNG
+(`dpi=150`) para inspeção e PDF vetorial para o LaTeX.
+
+| figura | conteúdo |
+| --- | --- |
+| `fig_loss_val_auc` | custo SVDD (eixo esquerdo) contra AUC de validação (direito); justifica a parada antecipada |
+| `fig_roc` | curva ROC com a AUC na legenda |
+| `fig_score_hist` | distribuição dos escores por **classe verdadeira** |
+| `fig_params` | os 75 parâmetros separados nos cinco blocos SU(4) |
+
+Execuções sem treino (Q4) não têm curva de custo; execuções de resumo gravam no lugar
+uma tabela `*.csv` e a figura do respectivo sweep.
+
+## `index.csv`
+
+Uma linha por execução. Colunas fixas primeiro — `run_id, timestamp, name, question,
+status, duration_s, git_sha, git_dirty, tags, notes, parent_run` — depois toda chave de
+configuração com prefixo **`cfg.`** e toda métrica com prefixo **`m.`** (os prefixos
+evitam colisão entre um hiperparâmetro e uma métrica de mesmo nome).
+
+O esquema **cresce sozinho**: uma execução nova que introduza um campo inédito ganha uma
+coluna, e as linhas antigas ficam vazias nela sem perder nada. A escrita é atômica.
+
+```python
+import experiment_log as xlog
+
+df = xlog.load_index()
+df[df.question == "Q2"][["run_id", "cfg.latent_dim", "m.test_auc"]]
+
+# média +/- desvio sobre as sementes, no latent_dim padrão
+q1 = df[(df.name == "multiseed") & (df["cfg.latent_dim"] == 9)]
+q1["m.test_auc"].agg(["mean", "std", "count"])
+
+xlog.load_run("20260914T152524_q1-baseline_s0_d9")   # o run.json completo
+```
+
+> Sem travas de arquivo: não rode dois kernels gravando no mesmo `index.csv`
+> simultaneamente.
+
+### Linhas `status = "legacy"`
+
+Resultados anteriores a este sistema, recuperados da documentação do projeto por
+`backfill_legacy.py`. Carregam `provenance` explicitando que **não existe artefato** por
+trás deles — são registro histórico, não evidência reproduzível. Ao citar um número no
+texto, prefira sempre uma execução `finished`.
+
+## Convenção de classes (importante)
+
+O MedMNIST rotula o PneumoniaMNIST com `0 = normal` e `1 = pneumonia`. Aqui
+`NORMAL_LABEL = 1`, ou seja, **a pneumonia é a classe alvo** na qual o modelo treina, e os
+raios-X **normais** são a anomalia. Isso é intencional: pneumonia é a classe majoritária
+(3494 imagens de treino contra 1214) e é a única direção com sinal aproveitável sob esta
+codificação.
+
+Portanto, em todo registro:
+
+- `cfg.target_class = "pneumonia"`, `cfg.anomaly_class = "normal"`
+- `y_true == 1` em `scores_test.npz` é o raio-X **normal** (a anomalia)
+- `cfg.n_test_target = 390` (pneumonia), `cfg.n_test_anomaly = 234` (normal)
+- uma AUC reportada responde *"quão bem um raio-X normal é ranqueado como anômalo?"*;
+  como rastreador de pneumonia o escore teria o sinal invertido
+
+Esses campos são gravados a partir da contagem real dos splits, então o registro é
+autoritativo mesmo onde a impressão de alguma célula ainda usa a redação oposta.
+
+## Diretórios legados (congelados)
+
+- `results/pneumoniamnist/`, `results/breastmnist/` — saída do `qsvdd.ipynb` antigo:
+  triplas com timestamp e um `auc.txt` que é uma lista de percentuais **sem metadados**
+  (seis entradas para onze execuções; já não é possível casar número e execução).
+- `results/plots/` — figuras nomeadas só por `b{BATCH_SIZE}_s{STEPS}`, sobrescritas a
+  cada execução.
+
+Ambos ficam preservados como histórico. Resultados novos vão para `results/runs/`.

@@ -1,0 +1,21 @@
+
+=== seed 3 ===
+  [1_supernet] supernet_train_weights.py --dataset_id 0 --seed 3 --save pipeline_rxry-20260930-152618_s3
+  [1_supernet] done in 1.1 min (log: results/pipeline_rxry-20260930-152618/seed_3/1_supernet.log)
+  [2_search] qas_search.py --load_dir results/supernet-pipeline_rxry-20260930-152618_s3-20260930-152621 --searcher tpe --n_search 500 --seed 3 --dataset_id 0
+  [2_search] done in 1.4 min (log: results/pipeline_rxry-20260930-152618/seed_3/2_search.log)
+  [3_validate] validate_proxy.py --load_dir results/supernet-pipeline_rxry-20260930-152618_s3-20260930-152621/search_tpe_20260930-152724 --seed 3 --dataset_id 0
+  [3_validate] done in 2.0 min (log: results/pipeline_rxry-20260930-152618/seed_3/3_validate.log)
+  [4_select] select_winner.py --csv results/supernet-pipeline_rxry-20260930-152618_s3-20260930-152621/search_tpe_20260930-152724/auc_correlation_results.csv --out-dir results/supernet-pipeline_rxry-20260930-152618_s3-20260930-152621/search_tpe_20260930-152724/winner_pick --tie-break validation_loss --tie-break-direction min
+  [4_select] done in 0.0 min (log: results/pipeline_rxry-20260930-152618/seed_3/4_select.log)
+  [5_tune] final_tunning.py --arch 21-67 --seed 3 --dataset_id 0 --save_dir results/pipeline_rxry-20260930-152618/seed_3/fine_tuning
+  [5_tune] done in 36.8 min (log: results/pipeline_rxry-20260930-152618/seed_3/5_tune.log)
+  [6_train] final_train.py --arch 21-67 --C 0.01 --gamma 0.01 --seed 3 --dataset_id 0 --save_dir results/pipeline_rxry-20260930-152618/seed_3/final_train
+  [6_train] done in 1.8 min (log: results/pipeline_rxry-20260930-152618/seed_3/6_train.log)
+  seed 3: arch 21-67 | final test AUC 0.7888
+
+ seed  arch  cnots  best_C  best_gamma  supernet_test_auc  tune_test_auc  final_test_auc
+    3 21-67     16    0.01        0.01           0.732402       0.727307        0.788779
+
+Final test AUC: 0.7888 +/- 0.0000 over 1 seeds
+Summary: results/pipeline_rxry-20260930-152618/summary.csv

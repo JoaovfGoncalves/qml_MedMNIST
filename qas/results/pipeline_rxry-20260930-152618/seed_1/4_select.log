@@ -1,0 +1,25 @@
+============================================================
+PARETO-BASED ARCHITECTURE SELECTION (production-safe)
+============================================================
+Source CSV:        results/supernet-pipeline_rxry-20260930-152618_s1-20260930-152621/search_tpe_20260930-152724/auc_correlation_results.csv
+Total architectures: 448
+Objectives:        {'validation_loss': 'min', 'cnots': 'min', 'entanglement': 'min'}
+Pareto front size: 4 (0.9% of total)
+Tie-break rule:    lowest 'validation_loss' among Pareto-front architectures
+
+WINNER: subnet = 16-65
+  validation_loss     : 0.000812448403442
+  cnots               : 16
+  entanglement        : 0.7311468876287974
+
+[TWO-STAGE FILTERING -- 'test_auc' used as tie-breaker only]
+  Winner's test_auc:            0.8220
+  Best test_auc in Pareto front: 0.8220
+  Best test_auc overall (n=448): 0.8586
+  Mean test_auc in Pareto front: 0.6884 (vs. overall mean: 0.7089)
+  Regret vs. true best test_auc: 0.0367
+============================================================
+
+[INFO] Pareto front saved to:  results/supernet-pipeline_rxry-20260930-152618_s1-20260930-152621/search_tpe_20260930-152724/winner_pick/pareto_front.csv
+[INFO] Report saved to:        results/supernet-pipeline_rxry-20260930-152618_s1-20260930-152621/search_tpe_20260930-152724/winner_pick/winner_report.txt
+[INFO] Winner record saved to: results/supernet-pipeline_rxry-20260930-152618_s1-20260930-152621/search_tpe_20260930-152724/winner_pick/winner.json
