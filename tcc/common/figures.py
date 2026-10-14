@@ -36,7 +36,7 @@ __all__ = [
 #: Default language for figure labels: "pt" (thesis) or "en".
 LANG = "pt"
 
-# Same palette as visualize_pneumonia.py (ColorBrewer RdYlBu endpoints).
+# Same palette as tcc.common.dataset_figures (ColorBrewer RdYlBu endpoints).
 COLORS = {"normal": "#2c7bb6", "pneumonia": "#d7191c"}
 COLOR_LOSS = "tab:gray"
 COLOR_AUC = "tab:blue"

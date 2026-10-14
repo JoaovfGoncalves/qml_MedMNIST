@@ -5,11 +5,11 @@ import json
 import os
 import time
 
-from pipeline.config import DataCfg, PipelineCfg, SearchCfg, add_data_args
-from pipeline.data import load_data
-from pipeline.search import search
-from pipeline.supernet import load_supernet_weights
-from search_space import check_gate_set
+from tcc.qas.pipeline.config import DataCfg, PipelineCfg, SearchCfg, add_data_args
+from tcc.qas.pipeline.data import load_data
+from tcc.qas.pipeline.search import search
+from tcc.qas.pipeline.supernet import load_supernet_weights
+from tcc.qas.search_space import check_gate_set
 
 
 def parse_args():
@@ -18,7 +18,7 @@ def parse_args():
         "--load_dir",
         type=str,
         required=True,
-        help="Path to the trained supernet folder (e.g. results/supernet-TRAIN-XXX)",
+        help="Path to the trained supernet folder (e.g. results/qas/supernet-TRAIN-XXX)",
     )
     parser.add_argument(
         "--searcher",

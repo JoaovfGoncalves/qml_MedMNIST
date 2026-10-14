@@ -4,11 +4,11 @@ import pandas as pd
 import pennylane as qml
 from pennylane import numpy as np
 
-from evaluators import expert_qsvdd_evaluator, test_fn_qsvdd
-from model import CircuitSearchModel, NAS_search_space, N_CNOT_SUBSETS, encode_layer, qas_layer
-from pipeline.config import PipelineCfg
-from pipeline.data import Data
-from utils.correlations import calculate_robust_mann_whitney
+from tcc.qas.evaluators import expert_qsvdd_evaluator, test_fn_qsvdd
+from tcc.qas.model import CircuitSearchModel, NAS_search_space, N_CNOT_SUBSETS, encode_layer, qas_layer
+from tcc.qas.pipeline.config import PipelineCfg
+from tcc.qas.pipeline.data import Data
+from tcc.qas.utils.correlations import calculate_robust_mann_whitney
 
 
 def get_entanglement_and_cnots(

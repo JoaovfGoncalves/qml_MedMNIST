@@ -2,8 +2,8 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from dataset import load_anomaly_dataset
-from pipeline.config import PipelineCfg
+from tcc.qas.dataset import load_anomaly_dataset
+from tcc.qas.pipeline.config import PipelineCfg
 
 
 @dataclass

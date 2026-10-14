@@ -2,9 +2,9 @@
 
 import argparse
 
-from pipeline.config import DataCfg, PipelineCfg, TrainCfg, add_data_args
-from pipeline.data import load_data
-from pipeline.train import final_train
+from tcc.qas.pipeline.config import DataCfg, PipelineCfg, TrainCfg, add_data_args
+from tcc.qas.pipeline.data import load_data
+from tcc.qas.pipeline.train import final_train
 
 
 def parse_args():

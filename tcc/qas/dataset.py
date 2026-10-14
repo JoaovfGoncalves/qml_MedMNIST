@@ -3,9 +3,12 @@ import numpy as np
 from sklearn.preprocessing import MinMaxScaler
 from ucimlrepo import fetch_ucirepo
 
-# Raw UCI notebooks is cached here after the first successful fetch.
+from tcc.common.data import NORMAL_CLASS_NAMES, resize_and_flatten
+from tcc.paths import CACHE_DIR
+
+# Raw UCI data is cached here after the first successful fetch.
 # All subsequent calls — even across subprocesses — read from disk instantly.
-_CACHE_DIR = os.path.join(os.path.dirname(__file__), ".dataset_cache")
+_CACHE_DIR = str(CACHE_DIR / "uci")
 
 
 def _cache_path(dataset_id: int) -> str:
@@ -48,14 +51,10 @@ PNEUMONIA_TARGET_LABEL = 1  # MedMNIST: 0 = healthy ("normal" in MedMNIST), 1 = 
 def _resize_and_flatten(images: np.ndarray, image_size: int) -> np.ndarray:
     """(N, 28, 28) uint8 -> (N, image_size**2) float32 in [0, 1].
 
-    Same TF bilinear resize as resize_and_flatten in qsvdd_pneumoniamnist.ipynb, so both
-    pipelines amplitude-embed identical vectors.
+    The shared tcc.common.data.resize_and_flatten, which the QSVDD pipeline uses too, so
+    both pipelines amplitude-embed identical vectors.
     """
-    import tensorflow as tf  # deferred: only the PneumoniaMNIST path needs it
-
-    x = images.astype(np.float32)[..., np.newaxis] / 255.0
-    x = tf.image.resize(x, (image_size, image_size), method="bilinear").numpy()
-    return x.reshape(len(x), -1)
+    return resize_and_flatten(images, image_size)
 
 
 def load_pneumoniamnist(
@@ -114,7 +113,7 @@ def load_pneumoniamnist(
     data_train, data_valid_normal, data_test = l2(data_train), l2(data_valid_normal), l2(data_test)
 
     # "healthy" rather than MedMNIST's own "normal", which clashes with the QSVDD meaning
-    normal_name = {0: "healthy", 1: "pneumonia"}[normal_label]
+    normal_name = NORMAL_CLASS_NAMES[normal_label]
     print(
         f"PneumoniaMNIST prepared — normal (training) class '{normal_name}' | "
         f"Train: {len(data_train)} | Validation: {len(data_valid_normal)} | "
@@ -149,8 +148,8 @@ def load_anomaly_dataset(
         - 186: Wine Quality   (PCA to 8 features, grades 5-6 = Normal)
         - 372: HTRU2 Pulsar   (8 native features, pulsar = Anomaly)
 
-    After the first successful fetch the raw notebooks is written to
-    .dataset_cache/uci_<id>.npz so the UCI network call is never repeated,
+    After the first successful fetch the raw data is written to
+    .cache/uci/uci_<id>.npz so the UCI network call is never repeated,
     even across subprocesses or battery reruns.
 
     dataset_id == PNEUMONIAMNIST_ID (0) delegates to load_pneumoniamnist; n_test_n and
@@ -225,10 +224,10 @@ def load_anomaly_dataset(
     np.random.shuffle(idx_anomaly)
 
     # 3. Safe slicing
-    # Training: normal notebooks only
+    # Training: normal data only
     data_train = x_data[idx_normal[:n_train]]
 
-    # Validation: normal notebooks only (for Optuna / proxy search)
+    # Validation: normal data only (for Optuna / proxy search)
     data_valid_normal = x_data[idx_normal[n_train : n_train + n_valid]]
 
     # Final test: mixture of normal and anomalies

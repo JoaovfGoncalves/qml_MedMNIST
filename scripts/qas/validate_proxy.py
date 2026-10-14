@@ -4,12 +4,12 @@ import argparse
 import json
 import os
 
-from pipeline.config import DataCfg, PipelineCfg, ValidateCfg, add_data_args
-from pipeline.data import load_data
-from pipeline.search import load_ranking
-from pipeline.supernet import load_supernet_weights
-from pipeline.validate import validate
-from search_space import check_gate_set
+from tcc.qas.pipeline.config import DataCfg, PipelineCfg, ValidateCfg, add_data_args
+from tcc.qas.pipeline.data import load_data
+from tcc.qas.pipeline.search import load_ranking
+from tcc.qas.pipeline.supernet import load_supernet_weights
+from tcc.qas.pipeline.validate import validate
+from tcc.qas.search_space import check_gate_set
 
 
 def parse_args():
@@ -18,7 +18,7 @@ def parse_args():
         "--load_dir",
         type=str,
         required=True,
-        help="Path to the search results folder (e.g. results/supernet-XXX/search_tpe_YYY)",
+        help="Path to the search results folder (e.g. results/qas/supernet-XXX/search_tpe_YYY)",
     )
     parser.add_argument("--seed", type=int, default=42, help="Random seed (default: 42)")
     parser.add_argument(

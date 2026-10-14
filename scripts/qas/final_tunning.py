@@ -2,9 +2,10 @@
 
 import argparse
 
-from pipeline.config import DataCfg, PipelineCfg, TuneCfg, add_data_args
-from pipeline.data import load_data
-from pipeline.tune import tune
+from tcc.paths import QAS_RESULTS_DIR
+from tcc.qas.pipeline.config import DataCfg, PipelineCfg, TuneCfg, add_data_args
+from tcc.qas.pipeline.data import load_data
+from tcc.qas.pipeline.tune import tune
 
 
 def parse_args():
@@ -26,7 +27,7 @@ def parse_args():
         "--save_dir",
         type=str,
         default=None,
-        help="Output folder (default: results/fine_tunning_<arch>_ds<dataset_id>)",
+        help="Output folder (default: results/qas/fine_tunning_<arch>_ds<dataset_id>)",
     )
     add_data_args(parser)
     return parser.parse_args()
@@ -42,7 +43,7 @@ def main():
         data=DataCfg(args.dataset_id, args.normal_label, args.n_train, args.n_valid),
         tune=TuneCfg(learning_rate=args.learning_rate, epochs=args.epochs, patience=args.patience),
     )
-    save_dir = args.save_dir or f"results/fine_tunning_{args.arch}_ds{args.dataset_id}"
+    save_dir = args.save_dir or str(QAS_RESULTS_DIR / f"fine_tunning_{args.arch}_ds{args.dataset_id}")
     tune(cfg, load_data(cfg), args.arch, save_dir)
 
 

@@ -5,12 +5,12 @@ import os
 import pennylane as qml
 from pennylane import numpy as np
 
-from evaluators import cost_fn_qsvdd, pqsvdd_parts, test_fn_qsvdd, unwrap
-from model import CircuitModel
-from pipeline.config import PipelineCfg
-from pipeline.data import Data
-from pipeline.train import MinibatchStream, forward
-from search_space import GATE_SET
+from tcc.qas.evaluators import cost_fn_qsvdd, pqsvdd_parts, test_fn_qsvdd, unwrap
+from tcc.qas.model import CircuitModel
+from tcc.qas.pipeline.config import PipelineCfg
+from tcc.qas.pipeline.data import Data
+from tcc.qas.pipeline.train import MinibatchStream, forward
+from tcc.qas.search_space import GATE_SET
 
 
 def format_hp(value):

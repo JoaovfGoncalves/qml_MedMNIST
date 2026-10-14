@@ -1,5 +1,5 @@
-from pipeline.config import PipelineCfg
-from select_winner import select_winner
+from tcc.qas.pipeline.config import PipelineCfg
+from tcc.qas.select_winner import select_winner
 
 
 def select(cfg: PipelineCfg, csv_path: str, out_dir: str) -> dict:

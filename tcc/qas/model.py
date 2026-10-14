@@ -3,17 +3,7 @@ from typing import Sequence
 import pennylane as qml
 from pennylane import numpy as np
 
-try:
-    from search_space import FIXED_CNOTS, NAS_SEARCH_SPACE, N_CNOT_SUBSETS, N_ROTATION_TUPLES
-except ModuleNotFoundError:
-    # Reached when this module is imported as machine_learning.model from the repo
-    # root, which is how utils/plot_winner_circuit.py and the notebooks load it.
-    from machine_learning.search_space import (
-        FIXED_CNOTS,
-        NAS_SEARCH_SPACE,
-        N_CNOT_SUBSETS,
-        N_ROTATION_TUPLES,
-    )
+from tcc.qas.search_space import FIXED_CNOTS, NAS_SEARCH_SPACE, N_CNOT_SUBSETS, N_ROTATION_TUPLES
 
 _ROTATION_GATES = {"rx": qml.RX, "ry": qml.RY, "rz": qml.RZ}
 

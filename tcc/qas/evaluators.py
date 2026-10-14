@@ -4,7 +4,7 @@ from typing import Any, Sequence
 from pennylane import numpy as np
 from sklearn.metrics import roc_auc_score
 
-from model import NAS_search_space, CircuitModel, CircuitSearchModel
+from tcc.qas.model import NAS_search_space, CircuitModel, CircuitSearchModel
 
 # Autograd replaces a traced quantity with an ArrayBox during a gradient pass, so a
 # loss is only a float once it has been through unwrap().

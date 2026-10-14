@@ -6,12 +6,14 @@ one PipelineCfg. The winner is picked by validation_loss, never by test_auc, so 
 reported AUC is held out.
 
 Seeds run in parallel worker processes, each logging to seed_S/log.txt. Every stage
-whose output already exists is skipped, so rerunning with the same --out resumes.
+whose output already exists is skipped, so rerunning with the same --out resumes. New
+pipeline folders go to results/qas/ (tcc.paths.QAS_RESULTS_DIR) unless --out is given.
 
-    python run_pipeline.py --seeds 0 1 2 3 4
-    python run_pipeline.py --set data.normal_label=0 --set data.n_train=null
-    python run_pipeline.py --config my_cfg.json
-    python run_pipeline.py --out results/pipeline_rxry_pneumonia_n200-XXX   # resume
+    python scripts/run_pipeline.py --seeds 0 1 2 3 4
+    python scripts/run_pipeline.py --set data.normal_label=0 --set data.n_train=null
+    python scripts/run_pipeline.py --config B1_healthy_full     # a name in tcc/qas/configs/
+    python scripts/run_pipeline.py --config my_cfg.json
+    python scripts/run_pipeline.py --out results/qas/pipeline_rxry_pneumonia_n200-XXX   # resume
 """
 
 import os
@@ -26,13 +28,16 @@ import multiprocessing as mp
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-
 
 def parse_args():
     parser = argparse.ArgumentParser("QAS multi-seed pipeline")
     parser.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
-    parser.add_argument("--config", type=str, default=None, help="PipelineCfg JSON")
+    parser.add_argument(
+        "--config",
+        type=str,
+        default=None,
+        help="PipelineCfg JSON: a path, or the name of a file in tcc/qas/configs/",
+    )
     parser.add_argument(
         "--set",
         dest="overrides",
@@ -45,8 +50,23 @@ def parse_args():
     return parser.parse_args()
 
 
+def config_path(name: str) -> str:
+    """A path as given, else a file of that name (with or without .json) in tcc/qas/configs."""
+    from tcc.qas import CONFIGS_DIR
+
+    if os.path.exists(name):
+        return name
+    for candidate in (CONFIGS_DIR / name, CONFIGS_DIR / f"{name}.json"):
+        if candidate.exists():
+            return str(candidate)
+    raise SystemExit(f"Config '{name}' is neither a file nor a name in {CONFIGS_DIR}")
+
+
 def resolve_config(args):
-    from pipeline.config import PipelineCfg, apply_overrides
+    from tcc.qas.pipeline.config import PipelineCfg, apply_overrides
+
+    if args.config:
+        args.config = config_path(args.config)
 
     cfg = PipelineCfg.from_json(args.config) if args.config else PipelineCfg()
     cfg = apply_overrides(cfg, args.overrides)
@@ -59,7 +79,7 @@ def resolve_config(args):
                 "--config/--set, or use a new --out"
             )
         cfg = stored
-    if cfg.gate_set != __import__("search_space").GATE_SET:
+    if cfg.gate_set != __import__("tcc.qas.search_space", fromlist=["GATE_SET"]).GATE_SET:
         raise SystemExit(
             f"Config gate_set '{cfg.gate_set}' does not match search_space.GATE_SET; the block "
             "indices would name different circuits"
@@ -68,20 +88,22 @@ def resolve_config(args):
 
 
 def main():
-    os.chdir(HERE)
     args = parse_args()
     cfg = resolve_config(args)
 
     if args.out is None:
+        from tcc.paths import QAS_RESULTS_DIR
+
         n = "full" if cfg.data.n_train is None else cfg.data.n_train
-        args.out = (
-            f"results/pipeline_{cfg.gate_set}_{cfg.normal_class}_n{n}-{time.strftime('%Y%m%d-%H%M%S')}"
+        args.out = str(
+            QAS_RESULTS_DIR
+            / f"pipeline_{cfg.gate_set}_{cfg.normal_class}_n{n}-{time.strftime('%Y%m%d-%H%M%S')}"
         )
     os.makedirs(args.out, exist_ok=True)
     cfg.to_json(os.path.join(args.out, "config.json"))
     print(f"Pipeline folder: {args.out}  (normal class: {cfg.normal_class})", flush=True)
 
-    from pipeline.runner import run_seed
+    from tcc.qas.pipeline.runner import run_seed
 
     workers = args.workers or len(args.seeds)
     rows = []

@@ -4,13 +4,14 @@ import os
 import pennylane as qml
 from pennylane import numpy as np
 
-from evaluators import cost_fn_qsvdd, expert_qsvdd_evaluator, levy_flight_step, unwrap
-from model import CircuitSearchModel, NAS_search_space
-from pipeline.config import PipelineCfg
-from pipeline.data import Data
-from search_space import GATE_SET
+from tcc.qas.evaluators import cost_fn_qsvdd, expert_qsvdd_evaluator, levy_flight_step, unwrap
+from tcc.qas.model import CircuitSearchModel, NAS_search_space
+from tcc.qas.pipeline.config import PipelineCfg
+from tcc.qas.pipeline.data import Data
+from tcc.qas import ASSETS_DIR
+from tcc.qas.search_space import GATE_SET
 
-PRUNED_SPACE_PATH = "notebooks/pruned_space.npy"
+PRUNED_SPACE_PATH = str(ASSETS_DIR / "pruned_space.npy")
 
 
 def load_allowed_indices(banner: str) -> list:

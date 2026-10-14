@@ -5,12 +5,12 @@ import optuna
 import pennylane as qml
 from pennylane import numpy as np
 
-from evaluators import evaluate_proxy_loss, expert_qsvdd_evaluator, test_fn_qsvdd
-from model import CircuitSearchModel, NAS_search_space
-from pipeline.config import PipelineCfg
-from pipeline.data import Data
-from pipeline.supernet import load_allowed_indices
-from search_space import GATE_SET
+from tcc.qas.evaluators import evaluate_proxy_loss, expert_qsvdd_evaluator, test_fn_qsvdd
+from tcc.qas.model import CircuitSearchModel, NAS_search_space
+from tcc.qas.pipeline.config import PipelineCfg
+from tcc.qas.pipeline.data import Data
+from tcc.qas.pipeline.supernet import load_allowed_indices
+from tcc.qas.search_space import GATE_SET
 
 
 def search(cfg: PipelineCfg, data: Data, params_space, out_dir: str) -> list[tuple[str, float]]:

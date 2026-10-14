@@ -66,7 +66,7 @@ def calculate_mann_whitney_test(
     Computes descriptive metrics and runs the one-sided Mann-Whitney U test
     comparing the Top-50 group against the Random-50 group.
     """
-    # 1. Load the notebooks
+    # 1. Load the data
     df = pd.read_csv(csv_path)
 
     # 2. Separate metric arrays by group
@@ -75,7 +75,7 @@ def calculate_mann_whitney_test(
     random50_auc = df[df[group_col] == "Random-50"][target_col].dropna()
 
     if top50_auc.empty or random50_auc.empty:
-        print("Warning: insufficient notebooks for one or both groups (Top-50 / Random-50).")
+        print("Warning: insufficient data for one or both groups (Top-50 / Random-50).")
         return None
 
     # 3. Simple descriptive metrics
@@ -192,7 +192,7 @@ def calculate_robust_mann_whitney(
 
     if len(top50_auc) == 0 or len(pool_random) < n_sample:
         print(
-            "Warning: insufficient notebooks to run the robust Mann-Whitney test "
+            "Warning: insufficient data to run the robust Mann-Whitney test "
             f"(need >= {n_sample} samples in the random pool, found {len(pool_random)})."
         )
         return None
@@ -287,7 +287,9 @@ def generate_pruned_space(csv_path, elite_threshold=0.90, cutoff_ratio=0.15):
     # ========================================================
     # Saving the indices
     # ========================================================
-    save_dir = "notebooks"
+    from tcc.qas import ASSETS_DIR
+
+    save_dir = str(ASSETS_DIR)
     os.makedirs(save_dir, exist_ok=True)
     save_path = os.path.join(save_dir, "pruned_space.npy")
 
@@ -296,6 +298,6 @@ def generate_pruned_space(csv_path, elite_threshold=0.90, cutoff_ratio=0.15):
     print(f"\nMatrix saved successfully to: {save_path}")
 
     print(
-        "\nCopy and paste the matrix below into your supernet_train_weights.py if you'd rather not load from file:"
+        "\nCopy and paste the matrix below into tcc/qas/pipeline/supernet.py if you'd rather not load from file:"
     )
     print(f"ALLOWED_INDICES = {allowed_indices}")

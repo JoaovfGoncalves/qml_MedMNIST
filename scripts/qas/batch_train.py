@@ -1,8 +1,19 @@
-import os
-import json
-import numpy as np
+"""Train one architecture over several seeds and aggregate the test AUCs.
+
+Each run is final_train.py's default configuration with its own seed (start_seed + i),
+called in-process through tcc.qas.pipeline.train.final_train.
+"""
+
 import argparse
-import subprocess
+import json
+import os
+
+import numpy as np
+
+from tcc.paths import QAS_RESULTS_DIR
+from tcc.qas.pipeline.config import DataCfg, PipelineCfg, TrainCfg
+from tcc.qas.pipeline.data import load_data
+from tcc.qas.pipeline.train import final_train
 
 
 def run_multiple_experiments(
@@ -12,7 +23,7 @@ def run_multiple_experiments(
     all_loss_histories = []
     noise_suffix = "_noise" if noise else ""
 
-    base_results_dir = f"results/batch_{arch}_ds{dataset_id}{noise_suffix}"
+    base_results_dir = str(QAS_RESULTS_DIR / f"batch_{arch}_ds{dataset_id}{noise_suffix}")
     os.makedirs(base_results_dir, exist_ok=True)
 
     for i in range(n_runs):
@@ -29,31 +40,10 @@ def run_multiple_experiments(
 
         seed_val = start_seed + i
 
-        cmd = [
-            "python",
-            "final_train.py",
-            "--dataset_id",
-            str(dataset_id),
-            "--arch",
-            arch,
-            "--C",
-            str(C_val),
-            "--gamma",
-            str(gamma_val),
-            "--seed",
-            str(seed_val),
-            "--save_dir",
-            run_dir,
-        ]
-
-        if noise:
-            cmd.append("--noise")
-
-        # check=True: stop the batch on the first failed run rather than averaging partial data
-        subprocess.run(cmd, check=True)
-
-        with open(os.path.join(run_dir, "records.txt"), "r") as f:
-            data = json.load(f)
+        # final_train.py's defaults with this run's seed; an exception stops the batch on
+        # the first failed run rather than averaging partial data
+        cfg = PipelineCfg(seed=seed_val, data=DataCfg(dataset_id=dataset_id), train=TrainCfg(noise=noise))
+        data = final_train(cfg, load_data(cfg), arch, C_val, gamma_val, run_dir)
 
         all_aucs.append(data["test_auc"])
         all_loss_histories.append(data["loss"])

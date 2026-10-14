@@ -1,6 +1,6 @@
 """One config for every pipeline stage.
 
-Defaults equal the defaults of the standalone scripts (supernet_train_weights.py,
+Defaults equal the defaults of the standalone scripts in scripts/qas/ (supernet_train_weights.py,
 qas_search.py, validate_proxy.py, final_tunning.py, final_train.py), so a PipelineCfg()
 reproduces what those scripts did when run without flags. The one deliberate difference is
 SelectCfg.tie_break: the pipeline picks the winner by validation_loss, never test_auc.
@@ -13,11 +13,10 @@ import json
 from dataclasses import asdict, dataclass, field, fields, is_dataclass, replace
 from typing import Any
 
-from search_space import GATE_SET
-
-# MedMNIST PneumoniaMNIST labels; "healthy" rather than MedMNIST's own "normal", which
-# would clash with the QSVDD meaning of normal
-NORMAL_CLASS_NAMES = {0: "healthy", 1: "pneumonia"}
+# NORMAL_CLASS_NAMES: MedMNIST PneumoniaMNIST labels, "healthy" rather than MedMNIST's own
+# "normal", which would clash with the QSVDD meaning of normal. Re-exported from here.
+from tcc.common.data import NORMAL_CLASS_NAMES
+from tcc.qas.search_space import GATE_SET
 
 
 @dataclass

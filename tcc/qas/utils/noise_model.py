@@ -52,7 +52,7 @@ def build_custom_noise_model(csv_path, active_qubits):
 
 
 if __name__ == "__main__":
-    csv_path = "notebooks/ibm_kingston_calibrations_2026-07-20T17_27_44Z.csv"
+    from tcc.qas.pipeline.train import NOISE_CALIBRATION_CSV as csv_path
 
     active_physical_qubits = [0, 1, 2]
 

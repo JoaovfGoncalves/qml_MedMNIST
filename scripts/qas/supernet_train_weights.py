@@ -3,9 +3,10 @@
 import argparse
 import time
 
-from pipeline.config import PipelineCfg, SupernetCfg, add_data_args, data_cfg_from_args
-from pipeline.data import load_data
-from pipeline.supernet import train_supernet
+from tcc.paths import QAS_RESULTS_DIR
+from tcc.qas.pipeline.config import PipelineCfg, SupernetCfg, add_data_args, data_cfg_from_args
+from tcc.qas.pipeline.data import load_data
+from tcc.qas.pipeline.supernet import train_supernet
 
 
 def parse_args():
@@ -91,7 +92,7 @@ def main():
             no_floor=args.no_floor,
         ),
     )
-    out_dir = f'results/supernet-{args.save}-{time.strftime("%Y%m%d-%H%M%S")}'
+    out_dir = str(QAS_RESULTS_DIR / f'supernet-{args.save}-{time.strftime("%Y%m%d-%H%M%S")}')
     print(f"[{out_dir}] Loading dataset ID: {args.dataset_id}...")
     train_supernet(cfg, load_data(cfg), out_dir)
 

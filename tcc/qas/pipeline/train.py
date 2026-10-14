@@ -4,13 +4,14 @@ import os
 import pennylane as qml
 from pennylane import numpy as np
 
-from evaluators import cost_fn_qsvdd, pqsvdd_parts, test_fn_qsvdd, unwrap
-from model import CircuitModel
-from pipeline.config import PipelineCfg
-from pipeline.data import Data
-from search_space import GATE_SET
+from tcc.qas.evaluators import cost_fn_qsvdd, pqsvdd_parts, test_fn_qsvdd, unwrap
+from tcc.qas.model import CircuitModel
+from tcc.qas.pipeline.config import PipelineCfg
+from tcc.qas.pipeline.data import Data
+from tcc.qas import ASSETS_DIR
+from tcc.qas.search_space import GATE_SET
 
-NOISE_CALIBRATION_CSV = "notebooks/ibm_kingston_calibrations_2026-07-20T17_27_44Z.csv"
+NOISE_CALIBRATION_CSV = str(ASSETS_DIR / "ibm_kingston_calibrations_2026-07-20T17_27_44Z.csv")
 
 
 class MinibatchStream:
@@ -92,7 +93,7 @@ def final_train(
 
     """init device"""
     if t.noise:
-        from utils.noise_model import build_custom_noise_model
+        from tcc.qas.utils.noise_model import build_custom_noise_model
 
         print("=== Noisy simulator enabled (hardware-informed: ibm_kingston) ===")
         active_qubits = list(range(cfg.n_qubits))

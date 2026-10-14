@@ -12,14 +12,14 @@ import time
 import pandas as pd
 from scipy import stats
 
-from pipeline.config import PipelineCfg
-from pipeline.data import load_data
-from pipeline.search import load_ranking, search
-from pipeline.select import select
-from pipeline.supernet import load_supernet_weights, train_supernet
-from pipeline.train import final_train
-from pipeline.tune import tune
-from pipeline.validate import validate
+from tcc.qas.pipeline.config import PipelineCfg
+from tcc.qas.pipeline.data import load_data
+from tcc.qas.pipeline.search import load_ranking, search
+from tcc.qas.pipeline.select import select
+from tcc.qas.pipeline.supernet import load_supernet_weights, train_supernet
+from tcc.qas.pipeline.train import final_train
+from tcc.qas.pipeline.tune import tune
+from tcc.qas.pipeline.validate import validate
 
 STAGE_DIRS = ("supernet", "search", "validate", "winner", "tune", "train")
 
