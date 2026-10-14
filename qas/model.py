@@ -17,8 +17,6 @@ except ModuleNotFoundError:
 
 _ROTATION_GATES = {"rx": qml.RX, "ry": qml.RY, "rz": qml.RZ}
 
-# The PennyLane view of the shared ordering in search_space.py; index i here and there
-# are the same block.
 NAS_search_space = [
     (tuple(_ROTATION_GATES[name] for name in rotations), cnots)
     for rotations, cnots in NAS_SEARCH_SPACE
