@@ -12,13 +12,13 @@ LATENT_DIM = 9               # default latent dim, per QSVDD's own MNIST sweep o
 STEPS = 500
 LEARNING_RATE = 0.01
 BATCH_SIZE = 32
-SEED = 0
+SEED = 42
 
 # --- experiment grid -------------------------------------------------------
 LATENT_DIMS = [1, 3, 6, 9, 12, 15]
 TRAIN_SIZES = [50, 150, 300, 600, None]   # None = the full target-class training set
 NOISE_LEVELS = [0.0, 0.01, 0.02, 0.05, 0.1]
-SEEDS = (0, 1, 2, 3, 4)      # >= 5 seeds: results are high-variance, always report mean +/- std
+SEEDS = (0, 1, 2, 3, 4, 67, 13, 315, 26, 777)      # >= 10 seeds: results are high-variance, always report mean +/- std
 EVAL_EVERY = 25              # validation-AUC checkpoint interval (early stopping)
 NORMAL_LABEL = 1             # 1 = pneumonia is the one-class TARGET; see CLAUDE.md
 CLASSICAL_EPOCHS = 200       # Q5 classical DSVDD baseline

@@ -1,6 +1,7 @@
 """QSVDD loss, training and evaluation on top of the QCNN QNode."""
 
 import time
+import warnings
 
 import numpy as np
 import pennylane as qml
@@ -10,6 +11,9 @@ from sklearn.metrics import roc_auc_score, roc_curve
 from engine.qsvdd.circuit import get_observables, qcnn_qnode
 from engine.qsvdd.config import BATCH_SIZE, LEARNING_RATE, NUM_PARAMS_PER_CONV, SEED, STEPS
 from engine.qsvdd.data import subsample
+
+warnings.filterwarnings("ignore", message="Casting complex values to real",
+                        module=r"autograd\.numpy\.numpy_vjps")
 
 
 def batch_predict(qnode, X, params, latent_dim, chunk=256):
