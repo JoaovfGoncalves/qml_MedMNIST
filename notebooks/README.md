@@ -1,0 +1,23 @@
+# Notebooks
+
+| notebook | conteúdo | treina? |
+|---|---|---|
+| `01_qsvdd.ipynb` | QSVDD (QCNN SU(4), 75 parâmetros): Q1–Q6 e controles clássicos | só com `RUN_Qx = True` |
+| `02_qas.ipynb` | QAS: configura, lança `scripts/run_pipeline.py` em segundo plano, acompanha e analisa | só com `RUN_QAS = True` |
+| `03_comparacoes_figuras.ipynb` | QSVDD × QAS e todas as figuras do TCC em `results/figures/tcc/` | nunca |
+| `classical_analysis.ipynb` | ResNet-18/50 supervisionadas e DSVDD em PyTorch | sim |
+
+Ordem natural: 01 e 02 produzem execuções, 03 só lê. Com as chaves desligadas (padrão), 01 e 02
+reconstroem tabelas e figuras a partir do registro sem treinar nada, e os três rodam em segundos.
+
+**Chaves de execução.** No `01_qsvdd`, `RUNS_DIR` é onde execuções novas são gravadas e `LOAD_DIR`
+de onde as seções em modo carregar leem (ambos `None` = `results/runs`). Para testar sem poluir o
+registro, aponte só `RUNS_DIR` para uma pasta temporária. No `02_qas`, `RESUME` retoma uma pasta de
+pipeline interrompida; o pipeline roda em sua própria sessão de processo e continua se o kernel for
+reiniciado.
+
+**Requisitos.** `pip install -e .` na raiz (para `import tcc`); o kernel `python3` do `.venv`; para
+as figuras do dataset no 03, `pneumoniamnist.npz` em `~/.medmnist` (baixado pelo `medmnist`).
+
+Os notebooks são versionados sem saídas; os números ficam no registro (`results/runs/`) e as
+figuras em `results/figures/tcc/`.

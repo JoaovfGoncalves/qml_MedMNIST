@@ -1,11 +1,12 @@
 # Registro de experimentos (`results/runs/`)
 
-Cada execução de um experimento do `qsvdd_pneumoniamnist.ipynb` grava **um diretório
-autodescritivo** aqui, mais **uma linha** em `index.csv`. O objetivo é rigor científico:
+Cada execução de um experimento do QSVDD (`notebooks/01_qsvdd.ipynb`, via `tcc.qsvdd`) grava
+**um diretório autodescritivo** aqui, mais **uma linha** em `index.csv`. Cada semente concluída
+do pipeline QAS (`scripts/run_pipeline.py`) também ganha uma linha (ver *Linhas do QAS* abaixo). O objetivo é rigor científico:
 qualquer número citado no TCC deve ser rastreável até um artefato versionado no git,
 junto com a configuração, a semente, o commit e o ambiente que o produziram.
 
-Gerado por `experiment_log.py` (registro) e `experiment_figures.py` (figuras).
+Gerado por `tcc/common/tracking.py` (registro) e `tcc/common/figures.py` (figuras).
 
 ## Estrutura
 
@@ -93,7 +94,7 @@ O esquema **cresce sozinho**: uma execução nova que introduza um campo inédit
 coluna, e as linhas antigas ficam vazias nela sem perder nada. A escrita é atômica.
 
 ```python
-import experiment_log as xlog
+from tcc.common import tracking as xlog
 
 df = xlog.load_index()
 df[df.question == "Q2"][["run_id", "cfg.latent_dim", "m.test_auc"]]
@@ -111,9 +112,24 @@ xlog.load_run("20260914T152524_q1-baseline_s0_d9")   # o run.json completo
 ### Linhas `status = "legacy"`
 
 Resultados anteriores a este sistema, recuperados da documentação do projeto por
-`backfill_legacy.py`. Carregam `provenance` explicitando que **não existe artefato** por
+`scripts/backfill_legacy.py`. Carregam `provenance` explicitando que **não existe artefato** por
 trás deles — são registro histórico, não evidência reproduzível. Ao citar um número no
 texto, prefira sempre uma execução `finished`.
+
+### Linhas do QAS (`question = "QAS"`)
+
+Uma linha por (pasta de pipeline, semente), com `name = "qas-pipeline"`, gravada pelo processo
+principal de `scripts/run_pipeline.py` (os *workers* nunca escrevem o índice; uma semente retomada
+que já está registrada não é duplicada). O diretório da execução só contém `run.json`: os artefatos
+ficam na pasta do pipeline, indicada em `cfg.pipeline_dir` (em `results/qas/`). As colunas comuns ao
+QSVDD (`cfg.normal_label`, `cfg.target_class`, `cfg.n_train`, `cfg.n_params`, `m.test_auc`) permitem
+filtrar os dois pipelines do mesmo jeito; o restante do `PipelineCfg` vem achatado como
+`cfg.<seção>.<campo>`.
+
+Linhas com `status = "imported"` são a linha de base de 5 sementes de 2026-09-30, produzida antes do
+pacote `tcc` (commit `6704684`) e registrada por `scripts/import_qas_baseline.py` a partir do seu
+`summary.csv`; a coluna `provenance` diz isso. Os parâmetros finais dela reproduzem as AUCs
+registradas (`tcc.qas.inference.test_scores` confere).
 
 ## Convenção de classes (importante)
 
@@ -136,7 +152,7 @@ autoritativo mesmo onde a impressão de alguma célula ainda usa a redação opo
 
 ## Diretórios legados (congelados)
 
-- `results/pneumoniamnist/`, `results/breastmnist/` — saída do `qsvdd.ipynb` antigo:
+- `results/pneumoniamnist/`, `results/breastmnist/` — saída do antigo `archive/qsvdd.ipynb`:
   triplas com timestamp e um `auc.txt` que é uma lista de percentuais **sem metadados**
   (seis entradas para onze execuções; já não é possível casar número e execução).
 - `results/plots/` — figuras nomeadas só por `b{BATCH_SIZE}_s{STEPS}`, sobrescritas a
