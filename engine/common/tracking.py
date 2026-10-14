@@ -263,12 +263,14 @@ class Run:
         np.savez_compressed(path, **payload)
         return self._record_artifact(path)
 
-    def log_figure(self, fig, name: str, formats=("png", "pdf"), dpi: int = 150):
+    def log_figure(self, fig, name: str, formats=("png", "pdf"), dpi: int | None = None):
         """Save a matplotlib figure.
 
         PNG for quick inspection, PDF (vector) for dropping straight into LaTeX --
-        matching the repo's existing dpi=150 / bbox_inches="tight" convention.
+        at engine.common.figures.DPI unless `dpi` is given, bbox_inches="tight".
         """
+        if dpi is None:
+            from engine.common.figures import DPI as dpi  # lazy: keeps matplotlib out of plain registry use
         paths = []
         for ext in formats:
             path = self.dir / f"fig_{name}.{ext}"

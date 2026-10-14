@@ -14,7 +14,7 @@ variable), ``fig_grouped_bar`` (QSVDD against a classical baseline) and ``fig_pa
 (per-seed slope plot for a paired A/B ablation, e.g. the Q6 center comparison).
 
 Style follows the house convention shared with ``engine.common.dataset_figures``:
-object-oriented matplotlib, ``dpi=150``, ``bbox_inches="tight"``, top/right spines
+object-oriented matplotlib, ``dpi=DPI`` (300), ``bbox_inches="tight"``, top/right spines
 hidden, and the same two-colour palette.
 
 Labels are Portuguese by default (the thesis language); set ``LANG = "en"`` or pass
@@ -26,8 +26,11 @@ from __future__ import annotations
 import numpy as np
 import matplotlib.pyplot as plt
 
+#: Resolution of every saved raster figure (PNG): run figures, thesis figures, EDA plots.
+DPI = 300
+
 __all__ = [
-    "LANG", "COLORS", "CLASS_LABELS",
+    "DPI", "LANG", "COLORS", "CLASS_LABELS",
     "fig_loss_val_auc", "fig_roc", "fig_score_hist", "fig_params",
     "fig_sweep", "fig_grouped_bar", "fig_paired", "standard_figures",
     "t", "save_tcc_figure",
@@ -112,7 +115,7 @@ def _t(key: str, lang: str | None = None, **fmt) -> str:
 t = _t
 
 
-def save_tcc_figure(fig, name: str, formats=("png", "pdf"), dpi: int = 150, out_dir=None):
+def save_tcc_figure(fig, name: str, formats=("png", "pdf"), dpi: int = DPI, out_dir=None):
     """Save a thesis figure as ``<out_dir>/<name>.<ext>`` (default results/figures/tcc).
 
     Same dpi / bbox convention as the per-run figures; PDF for LaTeX, PNG for inspection.

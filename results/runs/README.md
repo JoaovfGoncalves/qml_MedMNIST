@@ -71,7 +71,7 @@ subamostra, calculada na inicialização, ou o vetor nulo quando
 refazer ROC, histogramas e análises de limiar **sem retreinar**.
 
 **`fig_*.png` / `fig_*.pdf`** — as quatro figuras padrão, sempre nos dois formatos: PNG
-(`dpi=150`) para inspeção e PDF vetorial para o LaTeX.
+(`dpi=300`) para inspeção e PDF vetorial para o LaTeX.
 
 | figura | conteúdo |
 | --- | --- |

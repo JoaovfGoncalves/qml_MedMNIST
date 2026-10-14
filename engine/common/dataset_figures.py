@@ -25,6 +25,8 @@ import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from matplotlib.patches import Patch
 
+from engine.common.figures import DPI
+
 # ── opcional: PCA e t-SNE ────────────────────────────────────────────
 try:
     from sklearn.decomposition import PCA
@@ -78,7 +80,7 @@ def savefig(fig, out_dir, name):
     if out_dir is None:
         return fig
     path = os.path.join(out_dir, name)
-    fig.savefig(path, dpi=150, bbox_inches="tight")
+    fig.savefig(path, dpi=DPI, bbox_inches="tight")
     plt.close(fig)
     print(f"  Salvo: {path}")
     return fig
