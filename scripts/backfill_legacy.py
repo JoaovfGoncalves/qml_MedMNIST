@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Record pre-tracking results in the run registry as explicitly-unbacked rows.
 
-The headline numbers of this project were produced before `experiment_log.py` existed,
+The headline numbers of this project were produced before `tcc/common/tracking.py` existed,
 by runs whose artifacts were never saved.  They are documented in the project notes and
 quoted in the write-up, but nothing on disk backs them up.
 
@@ -13,14 +13,14 @@ logger and cite the resulting ``finished`` row instead.
 
 Idempotent: re-running replaces the legacy rows rather than duplicating them.
 
-    python backfill_legacy.py [--dry-run]
+    python scripts/backfill_legacy.py [--dry-run]
 """
 
 from __future__ import annotations
 
 import argparse
 
-import experiment_log as xlog
+from tcc.common import tracking as xlog
 
 PROVENANCE = "project notes (CLAUDE.md prose); artifacts not retained"
 

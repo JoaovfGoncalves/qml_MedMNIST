@@ -13,11 +13,9 @@ Three extra helpers cover the sweep experiments: ``fig_sweep`` (AUC against a sw
 variable), ``fig_grouped_bar`` (QSVDD against a classical baseline) and ``fig_paired``
 (per-seed slope plot for a paired A/B ablation, e.g. the Q6 center comparison).
 
-Style follows the house convention already set by ``visualize_pneumonia.py``:
+Style follows the house convention shared with ``tcc.common.dataset_figures``:
 object-oriented matplotlib, ``dpi=150``, ``bbox_inches="tight"``, top/right spines
-hidden, and the same two-colour palette.  Those constants are duplicated here rather
-than imported, because ``visualize_pneumonia`` calls ``matplotlib.use("Agg")`` at module
-scope and importing it from a notebook would disable inline figures.
+hidden, and the same two-colour palette.
 
 Labels are Portuguese by default (the thesis language); set ``LANG = "en"`` or pass
 ``lang="en"`` for English.
@@ -32,6 +30,7 @@ __all__ = [
     "LANG", "COLORS", "CLASS_LABELS",
     "fig_loss_val_auc", "fig_roc", "fig_score_hist", "fig_params",
     "fig_sweep", "fig_grouped_bar", "fig_paired", "standard_figures",
+    "t", "save_tcc_figure",
 ]
 
 #: Default language for figure labels: "pt" (thesis) or "en".
@@ -107,6 +106,29 @@ CLASS_LABELS = {
 def _t(key: str, lang: str | None = None, **fmt) -> str:
     text = _LABELS[key][lang or LANG]
     return text.format(**fmt) if fmt else text
+
+
+#: Public name for label lookup, for notebooks that build their own figures.
+t = _t
+
+
+def save_tcc_figure(fig, name: str, formats=("png", "pdf"), dpi: int = 150, out_dir=None):
+    """Save a thesis figure as ``<out_dir>/<name>.<ext>`` (default results/figures/tcc).
+
+    Same dpi / bbox convention as the per-run figures; PDF for LaTeX, PNG for inspection.
+    """
+    from pathlib import Path
+
+    from tcc.paths import TCC_FIGURES_DIR
+
+    out = Path(out_dir) if out_dir is not None else TCC_FIGURES_DIR
+    out.mkdir(parents=True, exist_ok=True)
+    paths = []
+    for ext in formats:
+        path = out / f"{name}.{ext}"
+        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+        paths.append(path)
+    return paths
 
 
 def _clean(ax) -> None:

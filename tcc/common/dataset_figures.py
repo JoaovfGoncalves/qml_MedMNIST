@@ -1,10 +1,11 @@
 """
-visualize_pneumonia.py
-======================
 Visualizações principais do dataset PneumoniaMNIST.
 
-Uso:
-    python visualize_pneumonia.py --data_dir ~/.medmnist --out_dir ./figs
+Cada ``plot_*`` grava a figura em ``out_dir`` e a fecha; com ``out_dir=None`` apenas a
+devolve, para exibição num notebook. A linha de comando fica em
+``scripts/visualize_pneumonia.py``:
+
+    python scripts/visualize_pneumonia.py --data_dir ~/.medmnist --out_dir ./figs
 
 Saídas geradas:
     01_amostras_aleatorias.png   — 5 imagens aleatórias (Normal e Pneumonia)
@@ -20,8 +21,6 @@ Saídas geradas:
 import argparse
 import os
 import numpy as np
-import matplotlib
-matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
 from matplotlib.patches import Patch
@@ -76,17 +75,20 @@ CMAP_IMG = "gray"
 
 
 def savefig(fig, out_dir, name):
+    if out_dir is None:
+        return fig
     path = os.path.join(out_dir, name)
     fig.savefig(path, dpi=150, bbox_inches="tight")
     plt.close(fig)
     print(f"  Salvo: {path}")
+    return fig
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 1. Amostras aleatórias
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_random_samples(imgs, labels, out_dir, n_per_class=5, seed=42):
+def plot_random_samples(imgs, labels, out_dir=None, n_per_class=5, seed=42):
     rng = np.random.default_rng(seed)
     fig, axes = plt.subplots(2, n_per_class, figsize=(n_per_class * 2.2, 5))
     fig.suptitle("Amostras — PneumoniaMNIST", fontsize=13, y=1.01)
@@ -103,14 +105,14 @@ def plot_random_samples(imgs, labels, out_dir, n_per_class=5, seed=42):
                              fontweight="bold", loc="left", pad=4)
 
     plt.tight_layout()
-    savefig(fig, out_dir, "01_amostras_aleatorias.png")
+    return savefig(fig, out_dir, "01_amostras_aleatorias.png")
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 2. Distribuição de classes por split
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_class_distribution(splits, out_dir):
+def plot_class_distribution(splits, out_dir=None):
     split_names = list(splits.keys())
     counts = {cls: [] for cls in [0, 1]}
     totals = []
@@ -140,14 +142,14 @@ def plot_class_distribution(splits, out_dir):
     ax.legend()
     ax.spines[["top", "right"]].set_visible(False)
     plt.tight_layout()
-    savefig(fig, out_dir, "02_distribuicao_classes.png")
+    return savefig(fig, out_dir, "02_distribuicao_classes.png")
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 3. Histograma de intensidade de pixels por classe
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_pixel_histogram(imgs, labels, out_dir):
+def plot_pixel_histogram(imgs, labels, out_dir=None):
     fig, ax = plt.subplots(figsize=(7, 4))
     bins = np.linspace(0, 255, 64)
 
@@ -162,14 +164,14 @@ def plot_pixel_histogram(imgs, labels, out_dir):
     ax.legend()
     ax.spines[["top", "right"]].set_visible(False)
     plt.tight_layout()
-    savefig(fig, out_dir, "03_histograma_pixels.png")
+    return savefig(fig, out_dir, "03_histograma_pixels.png")
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 4. Imagem média por classe
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_mean_images(imgs, labels, out_dir):
+def plot_mean_images(imgs, labels, out_dir=None):
     fig, axes = plt.subplots(1, 2, figsize=(6, 3.5))
     fig.suptitle("Imagem média por classe", fontsize=12)
 
@@ -181,14 +183,14 @@ def plot_mean_images(imgs, labels, out_dir):
         plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 
     plt.tight_layout()
-    savefig(fig, out_dir, "04_pixel_medio.png")
+    return savefig(fig, out_dir, "04_pixel_medio.png")
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 5. Variância pixel-a-pixel por classe
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_pixel_variance(imgs, labels, out_dir):
+def plot_pixel_variance(imgs, labels, out_dir=None):
     fig, axes = plt.subplots(1, 2, figsize=(6, 3.5))
     fig.suptitle("Variância pixel-a-pixel por classe", fontsize=12)
 
@@ -200,14 +202,14 @@ def plot_pixel_variance(imgs, labels, out_dir):
         plt.colorbar(im, ax=ax, fraction=0.046, pad=0.04)
 
     plt.tight_layout()
-    savefig(fig, out_dir, "05_variancia_pixel.png")
+    return savefig(fig, out_dir, "05_variancia_pixel.png")
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 6. PCA 2D
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_pca(imgs, labels, out_dir, n_samples=800, seed=42):
+def plot_pca(imgs, labels, out_dir=None, n_samples=800, seed=42):
     if not SKLEARN_OK:
         return
     rng = np.random.default_rng(seed)
@@ -231,14 +233,14 @@ def plot_pca(imgs, labels, out_dir, n_samples=800, seed=42):
     ax.legend(markerscale=2)
     ax.spines[["top", "right"]].set_visible(False)
     plt.tight_layout()
-    savefig(fig, out_dir, "06_pca_2d.png")
+    return savefig(fig, out_dir, "06_pca_2d.png")
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 7. t-SNE 2D
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_tsne(imgs, labels, out_dir, n_samples=500, seed=42):
+def plot_tsne(imgs, labels, out_dir=None, n_samples=500, seed=42):
     if not SKLEARN_OK:
         return
     rng = np.random.default_rng(seed)
@@ -261,14 +263,14 @@ def plot_tsne(imgs, labels, out_dir, n_samples=500, seed=42):
     ax.set_xticks([]); ax.set_yticks([])
     ax.spines[["top", "right", "left", "bottom"]].set_visible(False)
     plt.tight_layout()
-    savefig(fig, out_dir, "07_tsne_2d.png")
+    return savefig(fig, out_dir, "07_tsne_2d.png")
 
 
 # ─────────────────────────────────────────────────────────────────────
 # 8. Boxplot de brilho médio por classe e split
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_mean_brightness(splits, out_dir):
+def plot_mean_brightness(splits, out_dir=None):
     fig, ax = plt.subplots(figsize=(8, 4.5))
     positions, tick_pos, tick_labels, legend_patches = [], [], [], []
 
@@ -306,47 +308,4 @@ def plot_mean_brightness(splits, out_dir):
     ax.legend(handles=legend_patches)
     ax.spines[["top", "right"]].set_visible(False)
     plt.tight_layout()
-    savefig(fig, out_dir, "08_intensidade_media.png")
-
-
-# ─────────────────────────────────────────────────────────────────────
-# Main
-# ─────────────────────────────────────────────────────────────────────
-
-def main():
-    parser = argparse.ArgumentParser(description="Visualizações PneumoniaMNIST")
-    parser.add_argument("--data_dir", default=os.path.expanduser("~/.medmnist"),
-                        help="Pasta com pneumoniamnist.npz")
-    parser.add_argument("--out_dir",  default="./figs_pneumonia",
-                        help="Pasta de saída das figuras")
-    parser.add_argument("--skip_tsne", action="store_true",
-                        help="Pular t-SNE (lento)")
-    args = parser.parse_args()
-
-    os.makedirs(args.out_dir, exist_ok=True)
-
-    print("\n[1] Carregando dados...")
-    splits = load_all(args.data_dir)
-    if not splits:
-        print("Nenhum split carregado. Verifique --data_dir.")
-        return
-
-    # Usa treino como base para análises por imagem
-    imgs_tr, labels_tr = splits["train"]
-
-    print("\n[2] Gerando figuras...")
-    plot_random_samples(imgs_tr, labels_tr, args.out_dir)
-    plot_class_distribution(splits, args.out_dir)
-    plot_pixel_histogram(imgs_tr, labels_tr, args.out_dir)
-    plot_mean_images(imgs_tr, labels_tr, args.out_dir)
-    plot_pixel_variance(imgs_tr, labels_tr, args.out_dir)
-    plot_pca(imgs_tr, labels_tr, args.out_dir)
-    if not args.skip_tsne:
-        plot_tsne(imgs_tr, labels_tr, args.out_dir)
-    plot_mean_brightness(splits, args.out_dir)
-
-    print(f"\nTodas as figuras salvas em: {os.path.abspath(args.out_dir)}")
-
-
-if __name__ == "__main__":
-    main()
+    return savefig(fig, out_dir, "08_intensidade_media.png")

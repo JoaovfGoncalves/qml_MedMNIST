@@ -7,7 +7,7 @@ config, seed, git commit and environment that produced it.
 
 Typical use::
 
-    import experiment_log as xlog
+    from tcc.common import tracking as xlog
 
     with xlog.new_run("q1-baseline", question="Q1",
                       config=dict(latent_dim=9, seed=1, steps=500)) as run:
@@ -50,8 +50,8 @@ __all__ = [
     "append_index_row",
 ]
 
-REPO_ROOT = Path(__file__).resolve().parent
-RUNS_DIR = REPO_ROOT / "results" / "runs"
+from tcc.paths import REPO_ROOT, RUNS_DIR
+
 INDEX_PATH = RUNS_DIR / "index.csv"
 
 #: Columns that always come first in index.csv, in this order.
