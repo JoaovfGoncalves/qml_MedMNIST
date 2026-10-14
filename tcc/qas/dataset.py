@@ -70,7 +70,7 @@ def load_pneumoniamnist(
     normal_label is the QSVDD "normal" class: the only class trained on and the only class
     in validation; every other image is an anomaly (label_test == 1).
 
-    normal_label=1 (default) mirrors load_pneumoniamnist_occ in qsvdd_pneumoniamnist.ipynb:
+    normal_label=1 (default) mirrors tcc.qsvdd.data.load_pneumoniamnist_occ:
     PNEUMONIA is normal (3494 training images vs. 1214 healthy), so a healthy X-ray is the
     anomaly. This inversion is intentional; see CLAUDE.md. normal_label=0 is the clinical
     framing, healthy X-rays as normal and pneumonia as the anomaly.

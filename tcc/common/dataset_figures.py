@@ -250,7 +250,7 @@ def plot_tsne(imgs, labels, out_dir=None, n_samples=500, seed=42):
 
     print("  Calculando t-SNE (pode demorar ~30s)...")
     Xt = TSNE(n_components=2, random_state=seed, perplexity=30,
-              n_iter=500, init="pca").fit_transform(X)
+              max_iter=500, init="pca").fit_transform(X)
 
     fig, ax = plt.subplots(figsize=(6.5, 5))
     for cls in [0, 1]:

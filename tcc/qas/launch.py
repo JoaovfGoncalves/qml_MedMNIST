@@ -71,3 +71,16 @@ def tail(path, n=20) -> str:
     if not path.exists():
         return ""
     return "\n".join(path.read_text(errors="replace").splitlines()[-n:])
+
+
+def status(out):
+    """Progress of a (possibly just started) pipeline folder: PipelineRun.status() once the
+    driver has written its config, else an empty table."""
+    import pandas as pd
+
+    from tcc.qas.load import PipelineRun
+
+    try:
+        return PipelineRun(out).status()
+    except FileNotFoundError:
+        return pd.DataFrame(columns=["seed", "stages_done", "minutes", "finished", "last_log_line"])

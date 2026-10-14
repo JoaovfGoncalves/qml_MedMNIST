@@ -28,7 +28,7 @@ CENTER_MODES = ("zero", "data")
 CENTER_LATENT_DIMS = (9, 15)
 CENTER_SEEDS = tuple(range(10))   # paired: same seed = same init params and minibatches
 
-# --- reference numbers quoted next to results (see backfill_legacy.py) -----
+# --- reference numbers quoted next to results (see scripts/backfill_legacy.py)
 UNTRAINED_BAR = 0.754        # untrained random-parameter control, 20 seeds
 HARDWARE_QML_REF = 0.82      # supervised QML on real IBM hardware (Q4 reference line)
 
