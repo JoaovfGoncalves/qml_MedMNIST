@@ -7,7 +7,7 @@ reported AUC is held out.
 
 Seeds run in parallel worker processes, each logging to seed_S/log.txt. Every stage
 whose output already exists is skipped, so rerunning with the same --out resumes. New
-pipeline folders go to results/qas/ (tcc.paths.QAS_RESULTS_DIR) unless --out is given.
+pipeline folders go to results/qas/ (engine.paths.QAS_RESULTS_DIR) unless --out is given.
 
 Each finished seed is registered in results/runs/index.csv (name "qas-pipeline", question
 "QAS") by this main process only, so the workers never write the index; a resumed seed that
@@ -15,7 +15,7 @@ is already registered is not added again. --no-register skips this (smoke tests)
 
     python scripts/run_pipeline.py --seeds 0 1 2 3 4
     python scripts/run_pipeline.py --set data.normal_label=0 --set data.n_train=null
-    python scripts/run_pipeline.py --config B1_healthy_full     # a name in tcc/qas/configs/
+    python scripts/run_pipeline.py --config B1_healthy_full     # a name in engine/qas/configs/
     python scripts/run_pipeline.py --config my_cfg.json
     python scripts/run_pipeline.py --out results/qas/pipeline_rxry_pneumonia_n200-XXX   # resume
 """
@@ -40,7 +40,7 @@ def parse_args():
         "--config",
         type=str,
         default=None,
-        help="PipelineCfg JSON: a path, or the name of a file in tcc/qas/configs/",
+        help="PipelineCfg JSON: a path, or the name of a file in engine/qas/configs/",
     )
     parser.add_argument(
         "--set",
@@ -61,7 +61,7 @@ def parse_args():
 
 
 def resolve_config(args):
-    from tcc.qas.pipeline.config import PipelineCfg, apply_overrides, config_path
+    from engine.qas.pipeline.config import PipelineCfg, apply_overrides, config_path
 
     if args.config:
         args.config = config_path(args.config)
@@ -77,7 +77,7 @@ def resolve_config(args):
                 "--config/--set, or use a new --out"
             )
         cfg = stored
-    if cfg.gate_set != __import__("tcc.qas.search_space", fromlist=["GATE_SET"]).GATE_SET:
+    if cfg.gate_set != __import__("engine.qas.search_space", fromlist=["GATE_SET"]).GATE_SET:
         raise SystemExit(
             f"Config gate_set '{cfg.gate_set}' does not match search_space.GATE_SET; the block "
             "indices would name different circuits"
@@ -90,7 +90,7 @@ def main():
     cfg = resolve_config(args)
 
     if args.out is None:
-        from tcc.paths import QAS_RESULTS_DIR
+        from engine.paths import QAS_RESULTS_DIR
 
         n = "full" if cfg.data.n_train is None else cfg.data.n_train
         args.out = str(
@@ -101,7 +101,7 @@ def main():
     cfg.to_json(os.path.join(args.out, "config.json"))
     print(f"Pipeline folder: {args.out}  (normal class: {cfg.normal_class})", flush=True)
 
-    from tcc.qas.pipeline.runner import run_seed
+    from engine.qas.pipeline.runner import run_seed
 
     workers = args.workers or len(args.seeds)
     rows = []
@@ -129,7 +129,7 @@ def main():
 
 def register(cfg, row, args):
     """Add one finished seed to the run registry; a failure here never loses the results."""
-    from tcc.qas.registry import register_seed
+    from engine.qas.registry import register_seed
 
     try:
         run = register_seed(cfg.to_dict(), row, args.out, runs_dir=args.runs_dir)

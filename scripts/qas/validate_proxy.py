@@ -4,12 +4,12 @@ import argparse
 import json
 import os
 
-from tcc.qas.pipeline.config import DataCfg, PipelineCfg, ValidateCfg, add_data_args
-from tcc.qas.pipeline.data import load_data
-from tcc.qas.pipeline.search import load_ranking
-from tcc.qas.pipeline.supernet import load_supernet_weights
-from tcc.qas.pipeline.validate import validate
-from tcc.qas.search_space import check_gate_set
+from engine.qas.pipeline.config import DataCfg, PipelineCfg, ValidateCfg, add_data_args
+from engine.qas.pipeline.data import load_data
+from engine.qas.pipeline.search import load_ranking
+from engine.qas.pipeline.supernet import load_supernet_weights
+from engine.qas.pipeline.validate import validate
+from engine.qas.search_space import check_gate_set
 
 
 def parse_args():

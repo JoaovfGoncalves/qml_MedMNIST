@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Record pre-tracking results in the run registry as explicitly-unbacked rows.
 
-The headline numbers of this project were produced before `tcc/common/tracking.py` existed,
+The headline numbers of this project were produced before `engine/common/tracking.py` existed,
 by runs whose artifacts were never saved.  They are documented in the project notes and
 quoted in the write-up, but nothing on disk backs them up.
 
@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import argparse
 
-from tcc.common import tracking as xlog
+from engine.common import tracking as xlog
 
 PROVENANCE = "project notes (CLAUDE.md prose); artifacts not retained"
 

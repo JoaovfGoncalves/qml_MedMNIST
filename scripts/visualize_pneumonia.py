@@ -22,7 +22,7 @@ import matplotlib
 
 matplotlib.use("Agg")  # headless; set here, not in the library, so notebooks keep inline plots
 
-from tcc.common.dataset_figures import (  # noqa: E402
+from engine.common.dataset_figures import (  # noqa: E402
     load_all,
     plot_class_distribution,
     plot_mean_brightness,

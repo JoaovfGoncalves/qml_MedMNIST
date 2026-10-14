@@ -3,14 +3,14 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tcc"
+name = "engine"
 version = "0.1.0"
 description = "Quantum SVDD and Quantum Architecture Search on PneumoniaMNIST (TCC)"
 requires-python = ">=3.10"
 # Dependencies are pinned in requirements.txt; install that first, then `pip install -e .`
 
 [tool.setuptools.packages.find]
-include = ["tcc*"]
+include = ["engine*"]
 
 [tool.setuptools.package-data]
-"tcc.qas" = ["assets/*", "configs/*.json"]
+"engine.qas" = ["assets/*", "configs/*.json"]

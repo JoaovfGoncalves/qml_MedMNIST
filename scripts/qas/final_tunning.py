@@ -2,10 +2,10 @@
 
 import argparse
 
-from tcc.paths import QAS_RESULTS_DIR
-from tcc.qas.pipeline.config import DataCfg, PipelineCfg, TuneCfg, add_data_args
-from tcc.qas.pipeline.data import load_data
-from tcc.qas.pipeline.tune import tune
+from engine.paths import QAS_RESULTS_DIR
+from engine.qas.pipeline.config import DataCfg, PipelineCfg, TuneCfg, add_data_args
+from engine.qas.pipeline.data import load_data
+from engine.qas.pipeline.tune import tune
 
 
 def parse_args():

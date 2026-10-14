@@ -16,15 +16,15 @@ import argparse
 
 import pandas as pd
 
-from tcc.common import tracking as xlog
-from tcc.paths import QAS_RESULTS_DIR
-from tcc.qas.pipeline.config import PipelineCfg
-from tcc.qas.registry import QUESTION, RUN_NAME, _rel, common_config, flat_config
+from engine.common import tracking as xlog
+from engine.paths import QAS_RESULTS_DIR
+from engine.qas.pipeline.config import PipelineCfg
+from engine.qas.registry import QUESTION, RUN_NAME, _rel, common_config, flat_config
 
 PIPELINE = QAS_RESULTS_DIR / "pipeline_rxry-20260930-152618"
 SOURCE_COMMIT = "6704684"
 PROVENANCE = (f"{_rel(PIPELINE)} (legacy layout), produced by commit {SOURCE_COMMIT} "
-              "before the tcc package refactor")
+              "before the engine package refactor")
 
 
 def build_rows():

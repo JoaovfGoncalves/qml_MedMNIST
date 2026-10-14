@@ -5,11 +5,11 @@ import json
 import os
 import time
 
-from tcc.qas.pipeline.config import DataCfg, PipelineCfg, SearchCfg, add_data_args
-from tcc.qas.pipeline.data import load_data
-from tcc.qas.pipeline.search import search
-from tcc.qas.pipeline.supernet import load_supernet_weights
-from tcc.qas.search_space import check_gate_set
+from engine.qas.pipeline.config import DataCfg, PipelineCfg, SearchCfg, add_data_args
+from engine.qas.pipeline.data import load_data
+from engine.qas.pipeline.search import search
+from engine.qas.pipeline.supernet import load_supernet_weights
+from engine.qas.search_space import check_gate_set
 
 
 def parse_args():

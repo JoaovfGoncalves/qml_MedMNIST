@@ -1,13 +1,13 @@
 """Pareto winner from one auc_correlation_results.csv (standalone CLI).
 
-Thin wrapper over tcc.qas.select_winner.select_winner; see that module for the method.
+Thin wrapper over engine.qas.select_winner.select_winner; see that module for the method.
 Note the CLI default tie-break is test_auc (kept from the original script), whereas the
 pipeline's SelectCfg breaks ties on validation_loss.
 """
 
 import argparse
 
-from tcc.qas.select_winner import DEFAULT_DIRECTIONS, DEFAULT_PRODUCTION_OBJECTIVES, select_winner
+from engine.qas.select_winner import DEFAULT_DIRECTIONS, DEFAULT_PRODUCTION_OBJECTIVES, select_winner
 
 
 def main():

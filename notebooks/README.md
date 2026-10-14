@@ -16,7 +16,7 @@ registro, aponte só `RUNS_DIR` para uma pasta temporária. No `02_qas`, `RESUME
 pipeline interrompida; o pipeline roda em sua própria sessão de processo e continua se o kernel for
 reiniciado.
 
-**Requisitos.** `pip install -e .` na raiz (para `import tcc`); o kernel `python3` do `.venv`; para
+**Requisitos.** `pip install -e .` na raiz (para `import engine`); o kernel `python3` do `.venv`; para
 as figuras do dataset no 03, `pneumoniamnist.npz` em `~/.medmnist` (baixado pelo `medmnist`).
 
 Os notebooks são versionados sem saídas; os números ficam no registro (`results/runs/`) e as

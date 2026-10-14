@@ -1,12 +1,12 @@
 # Registro de experimentos (`results/runs/`)
 
-Cada execução de um experimento do QSVDD (`notebooks/01_qsvdd.ipynb`, via `tcc.qsvdd`) grava
+Cada execução de um experimento do QSVDD (`notebooks/01_qsvdd.ipynb`, via `engine.qsvdd`) grava
 **um diretório autodescritivo** aqui, mais **uma linha** em `index.csv`. Cada semente concluída
 do pipeline QAS (`scripts/run_pipeline.py`) também ganha uma linha (ver *Linhas do QAS* abaixo). O objetivo é rigor científico:
 qualquer número citado no TCC deve ser rastreável até um artefato versionado no git,
 junto com a configuração, a semente, o commit e o ambiente que o produziram.
 
-Gerado por `tcc/common/tracking.py` (registro) e `tcc/common/figures.py` (figuras).
+Gerado por `engine/common/tracking.py` (registro) e `engine/common/figures.py` (figuras).
 
 ## Estrutura
 
@@ -94,7 +94,7 @@ O esquema **cresce sozinho**: uma execução nova que introduza um campo inédit
 coluna, e as linhas antigas ficam vazias nela sem perder nada. A escrita é atômica.
 
 ```python
-from tcc.common import tracking as xlog
+from engine.common import tracking as xlog
 
 df = xlog.load_index()
 df[df.question == "Q2"][["run_id", "cfg.latent_dim", "m.test_auc"]]
@@ -127,9 +127,9 @@ filtrar os dois pipelines do mesmo jeito; o restante do `PipelineCfg` vem achata
 `cfg.<seção>.<campo>`.
 
 Linhas com `status = "imported"` são a linha de base de 5 sementes de 2026-09-30, produzida antes do
-pacote `tcc` (commit `6704684`) e registrada por `scripts/import_qas_baseline.py` a partir do seu
+pacote `engine` (commit `6704684`) e registrada por `scripts/import_qas_baseline.py` a partir do seu
 `summary.csv`; a coluna `provenance` diz isso. Os parâmetros finais dela reproduzem as AUCs
-registradas (`tcc.qas.inference.test_scores` confere).
+registradas (`engine.qas.inference.test_scores` confere).
 
 ## Convenção de classes (importante)
 

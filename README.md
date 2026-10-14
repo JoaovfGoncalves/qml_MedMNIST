@@ -7,7 +7,7 @@ variacional, em PennyLane) no **PneumoniaMNIST**, e sobre uma **busca de arquite
 ## Estrutura
 
 ```
-tcc/                    pacote Python (o código; os notebooks só orquestram)
+engine/                 pacote Python (o código; os notebooks só orquestram)
   paths.py              locais do repositório (results/, results/qas/, results/figures/tcc/, .cache/)
   common/               registro de execuções (tracking), figuras, pré-processamento compartilhado
   qsvdd/                QSVDD com o QCNN SU(4) do artigo: Q1–Q6 (config, data, circuit, train,
@@ -36,7 +36,7 @@ archive/                notebooks anteriores ao pacote (somente histórico)
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-pip install -e .            # torna `import tcc` disponível em notebooks/ e scripts/
+pip install -e .            # torna `import engine` disponível em notebooks/ e scripts/
 ```
 
 ## Uso
@@ -46,7 +46,7 @@ chave para executar de novo (ver `notebooks/README.md`).
 
 ```bash
 python scripts/run_pipeline.py --seeds 0 1 2 3 4                 # QAS, configuração padrão
-python scripts/run_pipeline.py --config B1_healthy_full          # uma configuração de tcc/qas/configs/
+python scripts/run_pipeline.py --config B1_healthy_full          # uma configuração de engine/qas/configs/
 python scripts/run_pipeline.py --set data.n_train=null --set supernet.epochs=20
 python scripts/run_pipeline.py --out results/qas/<pasta>         # retomar
 ```

@@ -1,7 +1,7 @@
 """Train one architecture over several seeds and aggregate the test AUCs.
 
 Each run is final_train.py's default configuration with its own seed (start_seed + i),
-called in-process through tcc.qas.pipeline.train.final_train.
+called in-process through engine.qas.pipeline.train.final_train.
 """
 
 import argparse
@@ -10,10 +10,10 @@ import os
 
 import numpy as np
 
-from tcc.paths import QAS_RESULTS_DIR
-from tcc.qas.pipeline.config import DataCfg, PipelineCfg, TrainCfg
-from tcc.qas.pipeline.data import load_data
-from tcc.qas.pipeline.train import final_train
+from engine.paths import QAS_RESULTS_DIR
+from engine.qas.pipeline.config import DataCfg, PipelineCfg, TrainCfg
+from engine.qas.pipeline.data import load_data
+from engine.qas.pipeline.train import final_train
 
 
 def run_multiple_experiments(
