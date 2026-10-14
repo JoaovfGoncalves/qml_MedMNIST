@@ -174,6 +174,20 @@ def apply_overrides(cfg: PipelineCfg, overrides: list[str]) -> PipelineCfg:
     return PipelineCfg.from_dict(d)
 
 
+def config_path(name: str) -> str:
+    """A path as given, else a file of that name (with or without .json) in tcc/qas/configs."""
+    import os
+
+    from tcc.qas import CONFIGS_DIR
+
+    if os.path.exists(name):
+        return name
+    for candidate in (CONFIGS_DIR / name, CONFIGS_DIR / f"{name}.json"):
+        if candidate.exists():
+            return str(candidate)
+    raise SystemExit(f"Config '{name}' is neither a file nor a name in {CONFIGS_DIR}")
+
+
 def _optional_int(text: str) -> int | None:
     return None if text.lower() in ("none", "full", "-1") else int(text)
 

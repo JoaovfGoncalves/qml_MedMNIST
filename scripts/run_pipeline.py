@@ -9,6 +9,10 @@ Seeds run in parallel worker processes, each logging to seed_S/log.txt. Every st
 whose output already exists is skipped, so rerunning with the same --out resumes. New
 pipeline folders go to results/qas/ (tcc.paths.QAS_RESULTS_DIR) unless --out is given.
 
+Each finished seed is registered in results/runs/index.csv (name "qas-pipeline", question
+"QAS") by this main process only, so the workers never write the index; a resumed seed that
+is already registered is not added again. --no-register skips this (smoke tests).
+
     python scripts/run_pipeline.py --seeds 0 1 2 3 4
     python scripts/run_pipeline.py --set data.normal_label=0 --set data.n_train=null
     python scripts/run_pipeline.py --config B1_healthy_full     # a name in tcc/qas/configs/
@@ -47,23 +51,17 @@ def parse_args():
     )
     parser.add_argument("--out", type=str, default=None, help="Pipeline folder; reuse one to resume")
     parser.add_argument("--workers", type=int, default=None, help="Parallel seeds (default: all)")
+    parser.add_argument(
+        "--no-register", action="store_true", help="Do not add finished seeds to results/runs"
+    )
+    parser.add_argument(
+        "--runs-dir", type=str, default=None, help="Registry folder (default: results/runs)"
+    )
     return parser.parse_args()
 
 
-def config_path(name: str) -> str:
-    """A path as given, else a file of that name (with or without .json) in tcc/qas/configs."""
-    from tcc.qas import CONFIGS_DIR
-
-    if os.path.exists(name):
-        return name
-    for candidate in (CONFIGS_DIR / name, CONFIGS_DIR / f"{name}.json"):
-        if candidate.exists():
-            return str(candidate)
-    raise SystemExit(f"Config '{name}' is neither a file nor a name in {CONFIGS_DIR}")
-
-
 def resolve_config(args):
-    from tcc.qas.pipeline.config import PipelineCfg, apply_overrides
+    from tcc.qas.pipeline.config import PipelineCfg, apply_overrides, config_path
 
     if args.config:
         args.config = config_path(args.config)
@@ -119,12 +117,29 @@ def main():
                 continue
             rows.append(row)
             print(f"seed {seed}: arch {row['arch']} | final test AUC {row['final_test_auc']:.4f}", flush=True)
+            if not args.no_register:
+                register(cfg, row, args)
 
     if not rows:
         raise SystemExit("No seed finished")
     write_summary(cfg, sorted(rows, key=lambda r: r["seed"]), args.out)
     if len(rows) < len(args.seeds):
         raise SystemExit(f"{len(args.seeds) - len(rows)} seed(s) failed; rerun with --out {args.out}")
+
+
+def register(cfg, row, args):
+    """Add one finished seed to the run registry; a failure here never loses the results."""
+    from tcc.qas.registry import register_seed
+
+    try:
+        run = register_seed(cfg.to_dict(), row, args.out, runs_dir=args.runs_dir)
+    except Exception as e:  # the pipeline outputs are already on disk
+        print(f"seed {row['seed']}: registry write FAILED ({e!r}); results are in {args.out}", flush=True)
+        return
+    if run is None:
+        print(f"seed {row['seed']}: already in the registry", flush=True)
+    else:
+        print(f"seed {row['seed']}: registered as {run.id}", flush=True)
 
 
 def write_summary(cfg, rows, out):
