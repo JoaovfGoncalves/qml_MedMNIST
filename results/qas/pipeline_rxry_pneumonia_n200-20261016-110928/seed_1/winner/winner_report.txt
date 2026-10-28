@@ -1,0 +1,21 @@
+============================================================
+PARETO-BASED ARCHITECTURE SELECTION (production-safe)
+============================================================
+Source CSV:        /home/jvfg/Documents/SCHOOL/TCC/qml_MedMNIST/results/qas/pipeline_rxry_pneumonia_n200-20261016-110928/seed_1/validate/auc_correlation_results.csv
+Total architectures: 448
+Objectives:        {'validation_loss': 'min', 'cnots': 'min', 'entanglement': 'min'}
+Pareto front size: 4 (0.9% of total)
+Tie-break rule:    lowest 'validation_loss' among Pareto-front architectures
+
+WINNER: subnet = 16-65
+  validation_loss     : 0.000812448403442
+  cnots               : 16
+  entanglement        : 0.7311468876287974
+
+[TWO-STAGE FILTERING -- 'test_auc' used as tie-breaker only]
+  Winner's test_auc:            0.8220
+  Best test_auc in Pareto front: 0.8220
+  Best test_auc overall (n=448): 0.8586
+  Mean test_auc in Pareto front: 0.6884 (vs. overall mean: 0.7089)
+  Regret vs. true best test_auc: 0.0367
+============================================================
