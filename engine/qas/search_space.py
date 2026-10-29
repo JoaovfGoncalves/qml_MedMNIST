@@ -19,6 +19,7 @@ ROTATION_SETS = {
     "ryrz": ("ry", "rz"),
     "rxry": ("rx", "ry"),
     "ryrx": ("ry", "rx"),
+    "rxryrz": ("rx", "ry", "rz"),
 }
 GATE_SET = "rxry"
 ROTATIONS = ROTATION_SETS[GATE_SET]
