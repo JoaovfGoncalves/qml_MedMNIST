@@ -3,15 +3,21 @@
 Architecture reproduced exactly from the QSVDD paper / reference notebook: two full conv
 layers (8 wires), two conv layers on the surviving {0,2,4,6} subset, one final conv layer on
 {2,6}. Output is read out on wires (2, 6). Pooling-free variant, 75 parameters.
+
+LAYOUTS also holds a 6-qubit mirror of it (8x8 features, notebook 05): two rings on the 6
+wires, two on {0,2,4}, one final layer on (2,4), read out on (2,4); still 75 parameters.
+Every function defaults to 8 qubits, which reproduces the original gate order exactly.
 """
+
+from functools import lru_cache
 
 import pennylane as qml
 
 from engine.qsvdd.config import N_QUBITS, NUM_PARAMS_PER_CONV
 
 
-def data_embedding(x):
-    qml.AmplitudeEmbedding(x, wires=range(N_QUBITS), normalize=True, pad_with=0.0)
+def data_embedding(x, n_qubits=N_QUBITS):
+    qml.AmplitudeEmbedding(x, wires=range(n_qubits), normalize=True, pad_with=0.0)
 
 
 def U_SU4(params, wires):  # 15 params, arbitrary two-qubit SU(4) unitary
@@ -27,32 +33,33 @@ def U_SU4(params, wires):  # 15 params, arbitrary two-qubit SU(4) unitary
     qml.U3(params[12], params[13], params[14], wires=wires[1])
 
 
-def conv_layer_1(U, params):
-    for i in range(0, 8, 2):
-        U(params, wires=[i, i + 1])
-    for i in range(1, 7, 2):
-        U(params, wires=[i, i + 1])
-    U(params, wires=[7, 0])
+def ring_pairs(n):
+    """Even pairs, then odd pairs, then the wrap-around (n-1, 0): the gate order of the
+    original 8-wire conv layer."""
+    return ([(i, i + 1) for i in range(0, n, 2)]
+            + [(i, i + 1) for i in range(1, n - 1, 2)]
+            + [(n - 1, 0)])
 
 
-def conv_layer_2(U, params):
-    U(params, wires=[2, 4])
-    U(params, wires=[6, 0])
-    U(params, wires=[0, 2])
-    U(params, wires=[4, 6])
+# Per register size: the wire pairs of each of the 5 conv layers (in gate order; one
+# shared SU(4) block per layer) and the two readout wires.
+_SUB8 = [(2, 4), (6, 0), (0, 2), (4, 6)]
+_SUB6 = [(0, 2), (2, 4), (4, 0)]
+LAYOUTS = {
+    8: dict(layers=(ring_pairs(8), ring_pairs(8), _SUB8, _SUB8, [(2, 6)]), readout=(2, 6)),
+    6: dict(layers=(ring_pairs(6), ring_pairs(6), _SUB6, _SUB6, [(2, 4)]), readout=(2, 4)),
+}
 
 
-def conv_layer_3(U, params):
-    U(params, wires=[2, 6])
+def readout_wires(n_qubits=N_QUBITS):
+    return LAYOUTS[n_qubits]["readout"]
 
 
-def qcnn_ansatz(U, params, n_params_per_layer=NUM_PARAMS_PER_CONV):
-    p = [params[i * n_params_per_layer:(i + 1) * n_params_per_layer] for i in range(5)]
-    conv_layer_1(U, p[0])
-    conv_layer_1(U, p[1])
-    conv_layer_2(U, p[2])
-    conv_layer_2(U, p[3])
-    conv_layer_3(U, p[4])
+def qcnn_ansatz(U, params, n_params_per_layer=NUM_PARAMS_PER_CONV, n_qubits=N_QUBITS):
+    for i, pairs in enumerate(LAYOUTS[n_qubits]["layers"]):
+        p = params[i * n_params_per_layer:(i + 1) * n_params_per_layer]
+        for a, b in pairs:
+            U(p, wires=[a, b])
 
 
 # ---------------------------------------------------------------------------
@@ -108,15 +115,19 @@ def get_observables(latent_dim, q1=2, q2=6):
 # every gate), and is used for inference only.
 # ---------------------------------------------------------------------------
 
-def make_qcnn_qnode(device):
+def _expvals(latent_dim, n_qubits):
+    obs = get_observables(latent_dim, *readout_wires(n_qubits))
+    if len(obs) == 1:
+        return qml.expval(obs[0])
+    return [qml.expval(o) for o in obs]
+
+
+def make_qcnn_qnode(device, n_qubits=N_QUBITS):
     @qml.qnode(device, interface="autograd", diff_method="backprop")
     def circuit(x, params, latent_dim):
-        data_embedding(x)
-        qcnn_ansatz(U_SU4, params)
-        obs = get_observables(latent_dim)
-        if len(obs) == 1:
-            return qml.expval(obs[0])
-        return [qml.expval(o) for o in obs]
+        data_embedding(x, n_qubits)
+        qcnn_ansatz(U_SU4, params, n_qubits=n_qubits)
+        return _expvals(latent_dim, n_qubits)
     return circuit
 
 
@@ -127,16 +138,13 @@ def make_noisy_qcnn_circuit(latent_dim, depol_p, n_wires=N_QUBITS):
 
     @qml.qnode(dev)
     def circuit(x, params):
-        data_embedding(x)
+        data_embedding(x, n_wires)
         for w in range(n_wires):
             qml.DepolarizingChannel(depol_p, wires=w)
-        qcnn_ansatz(U_SU4, params)
+        qcnn_ansatz(U_SU4, params, n_qubits=n_wires)
         for w in range(n_wires):
             qml.DepolarizingChannel(depol_p, wires=w)
-        obs = get_observables(latent_dim)
-        if len(obs) == 1:
-            return qml.expval(obs[0])
-        return [qml.expval(o) for o in obs]
+        return _expvals(latent_dim, n_wires)
     return circuit
 
 
@@ -144,10 +152,18 @@ qcnn_device = qml.device("default.qubit", wires=N_QUBITS)
 qcnn_qnode = make_qcnn_qnode(qcnn_device)
 
 
-def draw_qcnn(latent_dim=9, **kwargs):
+@lru_cache(maxsize=None)
+def get_qnode(n_qubits=N_QUBITS):
+    """The noiseless QCNN QNode for a register size; the module-level qcnn_qnode for 8."""
+    if n_qubits == N_QUBITS:
+        return qcnn_qnode
+    return make_qcnn_qnode(qml.device("default.qubit", wires=n_qubits), n_qubits)
+
+
+def draw_qcnn(latent_dim=9, n_qubits=N_QUBITS, **kwargs):
     """Matplotlib drawing of the QCNN for one latent_dim, on a dummy input and parameters."""
     import numpy as np
 
-    fig, ax = qml.draw_mpl(qcnn_qnode, **kwargs)(
-        np.ones(2 ** N_QUBITS) / 2 ** (N_QUBITS / 2), np.zeros(NUM_PARAMS_PER_CONV * 5), latent_dim)
+    fig, ax = qml.draw_mpl(get_qnode(n_qubits), **kwargs)(
+        np.ones(2 ** n_qubits) / 2 ** (n_qubits / 2), np.zeros(NUM_PARAMS_PER_CONV * 5), latent_dim)
     return fig, ax

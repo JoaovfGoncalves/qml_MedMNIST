@@ -143,6 +143,24 @@ def feature_files_md5(name: str) -> dict[str, str]:
     return {f: hashlib.md5((d / f).read_bytes()).hexdigest() for f in FEATURE_FILES}
 
 
+def read_feature_files(name: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """(x_train, lab_train, x_test, lab_test) of experiment_data/<name>, unprocessed.
+
+    The files label +1 = healthy, -1 = pneumonia; the labels are returned in the MedMNIST
+    convention (0 = healthy, 1 = pneumonia).
+    """
+    d = feature_dir(name)
+    x_train = np.loadtxt(d / "x_train.txt")
+    y_train = np.loadtxt(d / "y_train.txt")
+    x_test = np.loadtxt(d / "x_test.txt")
+    y_test = np.loadtxt(d / "y_test.txt")
+    for y in (y_train, y_test):
+        if not set(np.unique(y)) <= {-1.0, 1.0}:
+            raise ValueError(f"{d}: expected labels in {{-1, +1}}, got {np.unique(y)}")
+    to_medmnist = lambda y: (y == -1).astype(int)  # +1 healthy -> 0, -1 pneumonia -> 1
+    return x_train, to_medmnist(y_train), x_test, to_medmnist(y_test)
+
+
 def load_feature_files(
     name: str,
     n_train: int | None = 200,
@@ -165,16 +183,7 @@ def load_feature_files(
     if seed is not None:
         np.random.seed(seed)
 
-    d = feature_dir(name)
-    x_train = np.loadtxt(d / "x_train.txt")
-    y_train = np.loadtxt(d / "y_train.txt")
-    x_test = np.loadtxt(d / "x_test.txt")
-    y_test = np.loadtxt(d / "y_test.txt")
-    for y in (y_train, y_test):
-        if not set(np.unique(y)) <= {-1.0, 1.0}:
-            raise ValueError(f"{d}: expected labels in {{-1, +1}}, got {np.unique(y)}")
-    to_medmnist = lambda y: (y == -1).astype(int)  # +1 healthy -> 0, -1 pneumonia -> 1
-    lab_train, lab_test = to_medmnist(y_train), to_medmnist(y_test)
+    x_train, lab_train, x_test, lab_test = read_feature_files(name)
 
     idx = np.where(lab_train == normal_label)[0]
     _, first = np.unique(x_train[idx], axis=0, return_index=True)

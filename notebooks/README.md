@@ -6,6 +6,7 @@
 | `02_qas.ipynb` | QAS: configura, lança `scripts/run_pipeline.py` em segundo plano, acompanha e analisa | só com `RUN_QAS = True` |
 | `03_comparacoes_figuras.ipynb` | QSVDD × QAS e todas as figuras do TCC em `results/figures/tcc/` | nunca |
 | `04_6qb_qas.ipynb` | QAS em 6 qubits / 3 camadas (`rxry`) nas *features* 8×8 de `experiment_data/`: experimentos E0–E5 e expressividade | só com `RUN[...] = True` / `RUN_E5 = True` |
+| `05_6qb_qsvdd.ipynb` | QSVDD (Q1–Q6) em 6 qubits nas *features* 8×8 de `experiment_data/` (mesmo QCNN de 75 parâmetros, leitura em (2, 4), validação estratificada tirada do treino); execuções com prefixo `6q-` e comparação com a QAS 6q | só com `RUN_… = True` |
 | `classical_analysis.ipynb` | ResNet-18/50 supervisionadas e DSVDD em PyTorch | sim |
 
 Ordem natural: 01 e 02 produzem execuções, 03 só lê. Com as chaves desligadas (padrão), 01 e 02

@@ -63,13 +63,13 @@ def build_classical_encoder(latent_dim, image_size=IMAGE_SIZE):
 
 
 def train_classical_dsvdd(X_train, latent_dim, epochs=CLASSICAL_EPOCHS, lr=1e-3,
-                          batch_size=BATCH_SIZE, seed=SEED):
+                          batch_size=BATCH_SIZE, seed=SEED, image_size=IMAGE_SIZE):
     """One minibatch step per "epoch"; raw (not L2-normalised) pixels, c = 0."""
     import tensorflow as tf
 
     tf.random.set_seed(seed)
     rng = np.random.RandomState(seed)
-    model = build_classical_encoder(latent_dim)
+    model = build_classical_encoder(latent_dim, image_size)
     opt = tf.keras.optimizers.Adam(lr)
     X_train_tf = tf.constant(X_train, dtype=tf.float32)
     n = len(X_train)

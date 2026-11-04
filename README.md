@@ -11,7 +11,8 @@ engine/                 pacote Python (o código; os notebooks só orquestram)
   paths.py              locais do repositório (results/, results/qas/, results/figures/tcc/, .cache/)
   common/               registro de execuções (tracking), figuras, pré-processamento compartilhado
   qsvdd/                QSVDD com o QCNN SU(4) do artigo: Q1–Q6 (config, data, circuit, train,
-                        experiments, questions, baselines, load)
+                        experiments, questions, baselines, load); 8 qubits por padrão, 6 qubits
+                        via Experiments(n_qubits=6, prefix="6q-") e data.load_feature_occ
   qas/                  pipeline QAS: search_space, model, evaluators, dataset, pipeline/ (estágios),
                         launch, load, registry, inference, figures; assets/ e configs/
   compare.py            comparações QSVDD × QAS
@@ -20,6 +21,7 @@ notebooks/
   02_qas.ipynb          QAS: lançar o pipeline em segundo plano e analisar pastas de pipeline
   03_comparacoes_figuras.ipynb   QSVDD × QAS e as figuras do TCC (results/figures/tcc/)
   04_6qb_qas.ipynb      QAS em 6 qubits / 3 camadas nas features 8×8 de experiment_data/ (E0–E5)
+  05_6qb_qsvdd.ipynb    QSVDD (Q1–Q6) em 6 qubits nas mesmas features 8×8, ao lado da QAS 6q
   classical_analysis.ipynb       referências clássicas (ResNet, DSVDD)
 scripts/
   run_pipeline.py       driver do QAS (várias sementes em paralelo, retomável)

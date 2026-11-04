@@ -32,6 +32,11 @@ CENTER_SEEDS = tuple(range(10))   # paired: same seed = same init params and min
 UNTRAINED_BAR = 0.754        # untrained random-parameter control, 20 seeds
 HARDWARE_QML_REF = 0.82      # supervised QML on real IBM hardware (Q4 reference line)
 
+# --- 6-qubit variant (notebook 05): 8x8 features from experiment_data/ ------
+FEATURES_6Q = "pneumoniamnist_224/pneumonia_emeds_64"
+N_VAL_HOLDOUT = 524          # stratified validation holdout carved from train (= MedMNIST val size)
+TRAIN_SIZES_6Q = [50, 150, 200, 300, 600, None]   # 200 = the QAS 6q E1 training size
+
 
 def base_config(data_meta=None, **overrides):
     """Config fields shared by every QSVDD run. `overrides` win.

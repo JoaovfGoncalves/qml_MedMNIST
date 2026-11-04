@@ -4,6 +4,9 @@ Every loader returns the same structure the matching function in engine.qsvdd.qu
 returns when it trains, so a notebook section displays the same tables and figures whether
 it ran (RUN_Qx = True) or loaded (False). "Latest" means the most recent finished run of
 that name in results/runs/index.csv.
+
+`prefix` selects a variant's runs, matching Experiments(prefix=...): "" is the original
+8-qubit study, "6q-" the 6-qubit one (notebook 05).
 """
 
 import json
@@ -25,7 +28,8 @@ def finished_runs(runs_dir=None, **match):
     return idx.sort_values("timestamp")
 
 
-def latest_run_id(name, runs_dir=None, **match):
+def latest_run_id(name, runs_dir=None, prefix="", **match):
+    name = prefix + name
     rows = finished_runs(runs_dir, name=name, **match)
     if rows.empty:
         raise LookupError(f"no finished run named {name!r} matching {match} in the registry")
@@ -72,38 +76,38 @@ def load_trained_run(run_id, runs_dir=None) -> dict:
 # ----------------------------------------------------------------------
 # per-question loaders (same return shape as engine.qsvdd.questions)
 # ----------------------------------------------------------------------
-def load_q1(runs_dir=None):
+def load_q1(runs_dir=None, prefix=""):
     """(run_id, out) of the latest q1-baseline."""
-    run_id = latest_run_id("q1-baseline", runs_dir)
+    run_id = latest_run_id("q1-baseline", runs_dir, prefix)
     return run_id, load_trained_run(run_id, runs_dir)
 
 
-def load_classical_controls(runs_dir=None) -> pd.DataFrame:
-    return load_table(latest_run_id("classical-controls", runs_dir), "controls", runs_dir)
+def load_classical_controls(runs_dir=None, prefix="") -> pd.DataFrame:
+    return load_table(latest_run_id("classical-controls", runs_dir, prefix), "controls", runs_dir)
 
 
-def load_q2(runs_dir=None):
+def load_q2(runs_dir=None, prefix=""):
     """({latent_dim: test_auc}, rows DataFrame) from the latest q2-summary."""
-    t = load_table(latest_run_id("q2-summary", runs_dir), "latent_dim_sweep", runs_dir)
+    t = load_table(latest_run_id("q2-summary", runs_dir, prefix), "latent_dim_sweep", runs_dir)
     return dict(zip(t["latent_dim"].astype(int), t["test_auc"])), t
 
 
-def load_q3(runs_dir=None):
-    t = load_table(latest_run_id("q3-summary", runs_dir), "train_size_sweep", runs_dir)
+def load_q3(runs_dir=None, prefix=""):
+    t = load_table(latest_run_id("q3-summary", runs_dir, prefix), "train_size_sweep", runs_dir)
     return dict(zip(t["n_train"].astype(int), t["test_auc"])), t
 
 
-def load_q4(runs_dir=None):
-    t = load_table(latest_run_id("q4-summary", runs_dir), "noise_sweep", runs_dir)
+def load_q4(runs_dir=None, prefix=""):
+    t = load_table(latest_run_id("q4-summary", runs_dir, prefix), "noise_sweep", runs_dir)
     return dict(zip(t["depol_p"].astype(float), t["test_auc"])), t
 
 
-def load_q5(runs_dir=None):
-    t = load_table(latest_run_id("q5-summary", runs_dir), "qsvdd_vs_dsvdd", runs_dir)
+def load_q5(runs_dir=None, prefix=""):
+    t = load_table(latest_run_id("q5-summary", runs_dir, prefix), "qsvdd_vs_dsvdd", runs_dir)
     return dict(zip(t["latent_dim"].astype(int), t["test_auc"])), t
 
 
-def load_q6(runs_dir=None, with_params=False):
+def load_q6(runs_dir=None, with_params=False, prefix=""):
     """(center_runs, refit_results) as q6_center_ablation / q6b_refit return them.
 
     center_runs[(latent_dim, mode)] comes from the latest per-seed summary of that arm,
@@ -113,7 +117,7 @@ def load_q6(runs_dir=None, with_params=False):
     idx = finished_runs(runs_dir)
     center_runs = {}
     for mode in ("zero", "data"):
-        summ = idx[idx["name"] == f"q6-center-{mode}-summary"]
+        summ = idx[idx["name"] == f"{prefix}q6-center-{mode}-summary"]
         for ld, grp in summ.groupby("m.latent_dim"):
             t = load_table(grp["run_id"].iloc[-1], "per_seed", runs_dir)
             runs = []
@@ -128,7 +132,7 @@ def load_q6(runs_dir=None, with_params=False):
             center_runs[(int(ld), mode)] = runs
 
     refit_results = {}
-    refit = idx[idx["name"].isin(["q6b-refit-early", "q6b-refit-final"])]
+    refit = idx[idx["name"].isin([f"{prefix}q6b-refit-early", f"{prefix}q6b-refit-final"])]
     for (ld, mode), runs in center_runs.items():
         if mode != "zero":
             continue

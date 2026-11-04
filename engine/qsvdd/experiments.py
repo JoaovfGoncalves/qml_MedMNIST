@@ -12,26 +12,43 @@ from sklearn.metrics import roc_auc_score, roc_curve
 
 from engine.common import figures as xfig
 from engine.common import tracking as xlog
-from engine.qsvdd.circuit import make_noisy_qcnn_circuit, qcnn_qnode
-from engine.qsvdd.config import (BATCH_SIZE, EVAL_EVERY, LATENT_DIM, LEARNING_RATE, SEED, SEEDS,
-                              STEPS, base_config)
+from engine.qsvdd.circuit import get_qnode, make_noisy_qcnn_circuit, qcnn_qnode, readout_wires
+from engine.qsvdd.config import (BATCH_SIZE, EVAL_EVERY, LATENT_DIM, LEARNING_RATE, N_QUBITS, SEED,
+                              SEEDS, STEPS, base_config)
 from engine.qsvdd.data import OCCData
 from engine.qsvdd.train import (batch_predict, compute_data_driven_center, evaluate_qsvdd,
                              train_qsvdd)
 
 
 class Experiments:
-    """QSVDD runs on one OCCData, logged under `runs_dir` (default results/runs)."""
+    """QSVDD runs on one OCCData, logged under `runs_dir` (default results/runs).
 
-    def __init__(self, data: OCCData, runs_dir=None):
+    n_qubits picks the circuit layout (engine.qsvdd.circuit.LAYOUTS); 8 is the original study.
+    `prefix` is prepended to every run name and `config` overrides base_config in every run,
+    so a variant (e.g. the 6-qubit one, prefix "6q-") never collides with the 8-qubit runs
+    the loaders in engine.qsvdd.load look up by name. Non-8-qubit runs also get an
+    "<n>q" tag. With the defaults every run is recorded exactly as before.
+    """
+
+    def __init__(self, data: OCCData, runs_dir=None, n_qubits=N_QUBITS, prefix="", config=None):
         self.data = data
         self.runs_dir = runs_dir
+        self.n_qubits = n_qubits
+        self.prefix = prefix
+        self.qnode = get_qnode(n_qubits)
+        self.image_size = int(round(2 ** (n_qubits / 2)))
+        self.config = dict(config or {})
+        if n_qubits != N_QUBITS:
+            self.config = {**dict(n_qubits=n_qubits, readout_wires=readout_wires(n_qubits),
+                                  image_size=self.image_size), **self.config}
 
     def base_config(self, **overrides):
-        return base_config(self.data.meta, **overrides)
+        return base_config(self.data.meta, **{**self.config, **overrides})
 
-    def new_run(self, name, **kw):
-        return xlog.new_run(name, runs_dir=self.runs_dir, **kw)
+    def new_run(self, name, tags=(), **kw):
+        if self.n_qubits != N_QUBITS:
+            tags = tuple(tags) + (f"{self.n_qubits}q",)
+        return xlog.new_run(self.prefix + name, runs_dir=self.runs_dir, tags=tags, **kw)
 
     # ------------------------------------------------------------------
     # logging wrappers: every experiment goes through one of these
@@ -60,21 +77,21 @@ class Experiments:
             params, loss_history, center, val_hist = train_qsvdd(
                 X_train, latent_dim=latent_dim, steps=steps, lr=lr, batch_size=batch_size,
                 seed=seed, X_val=d.X_val, y_val=d.y_val, eval_every=EVAL_EVERY,
-                record=record, **kw)
-            val_auc, *_ = evaluate_qsvdd(params, d.X_val, d.y_val, latent_dim, center)
+                record=record, qnode=self.qnode, **kw)
+            val_auc, *_ = evaluate_qsvdd(params, d.X_val, d.y_val, latent_dim, center, self.qnode)
             test_auc, fpr, tpr, scores = evaluate_qsvdd(params, d.X_test, d.y_test,
-                                                        latent_dim, center)
+                                                        latent_dim, center, self.qnode)
             params_init = record.pop("_params_init")
             params_final = record.pop("_params_final")
             # step 0 (untrained, same center) and step `steps` (no early stopping):
             # together with test_auc these separate what the center does to scoring
             # from what the SVDD objective does to the parameters.
             test_auc_init, *_ = evaluate_qsvdd(params_init, d.X_test, d.y_test,
-                                               latent_dim, center)
+                                               latent_dim, center, self.qnode)
             test_auc_final, *_ = evaluate_qsvdd(params_final, d.X_test, d.y_test,
-                                                latent_dim, center)
+                                                latent_dim, center, self.qnode)
             # collapse diagnostics on the test latents of the selected parameters
-            z = np.array(batch_predict(qcnn_qnode, d.X_test, params, latent_dim), dtype=float)
+            z = np.array(batch_predict(self.qnode, d.X_test, params, latent_dim), dtype=float)
             diag = dict(
                 test_auc_init=float(test_auc_init), test_auc_final=float(test_auc_final),
                 center_norm=float(np.linalg.norm(np.asarray(center, dtype=float))),
@@ -193,10 +210,10 @@ class Experiments:
 # ----------------------------------------------------------------------
 # inference-only helpers (Q4, Q6b) and statistics (Q6)
 # ----------------------------------------------------------------------
-def noisy_scores(params, center, X, latent_dim, depol_p):
+def noisy_scores(params, center, X, latent_dim, depol_p, n_qubits=N_QUBITS):
     """Anomaly scores of fixed parameters under depolarizing noise, one image at a time
     (the default.mixed circuit is not batched)."""
-    noisy_circuit = make_noisy_qcnn_circuit(latent_dim, depol_p)
+    noisy_circuit = make_noisy_qcnn_circuit(latent_dim, depol_p, n_wires=n_qubits)
     scores = []
     for x in X:
         out = noisy_circuit(x, params)
@@ -206,10 +223,10 @@ def noisy_scores(params, center, X, latent_dim, depol_p):
     return scores
 
 
-def refit_center_scores(params, X_train, X_test, y_test, latent_dim):
+def refit_center_scores(params, X_train, X_test, y_test, latent_dim, qnode=qcnn_qnode):
     """Scores against c* = mean training latent under `params`, fitted after training."""
-    c_star = compute_data_driven_center(X_train, latent_dim, params)
-    _, _, _, s = evaluate_qsvdd(params, X_test, y_test, latent_dim, c_star)
+    c_star = compute_data_driven_center(X_train, latent_dim, params, qnode)
+    _, _, _, s = evaluate_qsvdd(params, X_test, y_test, latent_dim, c_star, qnode)
     return s
 
 

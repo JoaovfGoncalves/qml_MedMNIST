@@ -12,7 +12,7 @@ from engine.common import figures as xfig
 from engine.qsvdd.baselines import (classical_controls, evaluate_classical_dsvdd, l2_normalize,
                                  train_classical_dsvdd)
 from engine.qsvdd.config import (BATCH_SIZE, CENTER_LATENT_DIMS, CENTER_MODES, CENTER_SEEDS,
-                              CLASSICAL_EPOCHS, HARDWARE_QML_REF, IMAGE_SIZE, LATENT_DIM,
+                              CLASSICAL_EPOCHS, HARDWARE_QML_REF, LATENT_DIM,
                               LATENT_DIMS, LEARNING_RATE, NOISE_LEVELS, SEED, STEPS,
                               TRAIN_SIZES, UNTRAINED_BAR)
 from engine.qsvdd.data import load_train_all, subsample
@@ -39,7 +39,10 @@ def q1_classical_controls(exp: Experiments, qsvdd_run_id, qsvdd_test_auc,
     """Classical one-class controls and supervised ceilings, logged next to the Q1 run."""
     d = exp.data
     # the full training split (both classes), normalized the same way the circuit sees it
-    X_train_all, y_train_all = load_train_all()
+    if d.X_train_all is not None:
+        X_train_all, y_train_all = d.X_train_all, d.y_train_all
+    else:
+        X_train_all, y_train_all = load_train_all()
     controls = classical_controls(l2_normalize(d.X_train), l2_normalize(d.X_test), d.y_test,
                                   l2_normalize(X_train_all), y_train_all,
                                   latent_dim=latent_dim, seed=seed)
@@ -122,7 +125,8 @@ def q4_noise(exp: Experiments, params, center, parent_run_id, noiseless_auc,
             auc = noiseless_auc
             run_id = parent_run_id
         else:
-            scores = noisy_scores(params, center, exp.data.X_test, latent_dim, p_noise)
+            scores = noisy_scores(params, center, exp.data.X_test, latent_dim, p_noise,
+                                  n_qubits=exp.n_qubits)
             run, auc = exp.eval_and_log(f"q4-noise-p{p_noise}", scores, question="Q4",
                                         parent_run=parent_run_id,
                                         extra_config=dict(depol_p=p_noise, latent_dim=latent_dim,
@@ -154,7 +158,8 @@ def q5_classical_dsvdd(exp: Experiments, qsvdd_sweep_results, latent_dims=LATENT
 
     classical_results, classical_rows = {}, []
     for ld in latent_dims:
-        cfg = dict(model="dsvdd-classical", encoding=f"{IMAGE_SIZE}x{IMAGE_SIZE} raw pixels",
+        side = exp.image_size
+        cfg = dict(model="dsvdd-classical", encoding=f"{side}x{side} raw pixels",
                    latent_dim=ld, seed=seed, epochs=epochs, lr=1e-3,
                    batch_size=BATCH_SIZE, use_data_driven_center=False,
                    model_selection="final epoch (no early stopping)", device="cpu/gpu keras")
@@ -162,7 +167,7 @@ def q5_classical_dsvdd(exp: Experiments, qsvdd_sweep_results, latent_dims=LATENT
                          tags=("baseline", "sweep:latent_dim"),
                          notes="Q5: classical CNN DSVDD baseline, same loss, c = 0.") as run:
             model, loss_history = train_classical_dsvdd(d.X_train, latent_dim=ld, epochs=epochs,
-                                                        seed=seed)
+                                                        seed=seed, image_size=exp.image_size)
             auc_c, scores_c = evaluate_classical_dsvdd(model, d.X_test, d.y_test)
             fpr_c, tpr_c, _ = roc_curve(d.y_test, scores_c)
             run.log_config(n_params=int(model.count_params()))
@@ -219,7 +224,7 @@ def q6b_refit(exp: Experiments, center_runs, latent_dims=CENTER_LATENT_DIMS):
     for ld in latent_dims:
         for r in center_runs[(ld, "zero")]:
             for which, p in (("early", r["params"]), ("final", r["params_final"])):
-                s = refit_center_scores(p, d.X_train, d.X_test, d.y_test, ld)
+                s = refit_center_scores(p, d.X_train, d.X_test, d.y_test, ld, qnode=exp.qnode)
                 _, auc_refit = exp.eval_and_log(
                     f"q6b-refit-{which}", s, question="Q6", parent_run=r["run_id"],
                     extra_config=dict(latent_dim=ld, seed=r["seed"], trained=True,
@@ -279,9 +284,11 @@ def q6_summary_tables(center_runs, refit_results, latent_dims=CENTER_LATENT_DIMS
 
 
 def q6_figures(center_runs, latent_dims=CENTER_LATENT_DIMS, modes=CENTER_MODES,
-               seeds=CENTER_SEEDS, steps=STEPS):
+               seeds=CENTER_SEEDS, steps=STEPS, untrained_bar=UNTRAINED_BAR):
     """One paired slope plot per latent_dim and metric, plus a grouped bar of every arm.
 
+    untrained_bar is the reference line of the paired plots (the 8-qubit untrained control
+    by default; pass the variant's own value, or None for no line).
     Returns (figs_by_name, grouped_bar_fig). Labels follow xfig.LANG.
     """
     pt = xfig.LANG == "pt"
@@ -295,7 +302,7 @@ def q6_figures(center_runs, latent_dims=CENTER_LATENT_DIMS, modes=CENTER_MODES,
             figs[f"paired_d{ld}_{key}"] = xfig.fig_paired(
                 common, [zero[s][key] for s in common], [data[s][key] for s in common],
                 labels=("c = 0", "dados" if pt else "data-driven"),
-                title_suffix=f"d={ld}, {key}", hline=UNTRAINED_BAR,
+                title_suffix=f"d={ld}, {key}", hline=untrained_bar,
                 hline_label="não treinado" if pt else "untrained")
 
     bar = xfig.fig_grouped_bar(
@@ -308,11 +315,11 @@ def q6_figures(center_runs, latent_dims=CENTER_LATENT_DIMS, modes=CENTER_MODES,
 
 
 def q6_summary(exp: Experiments, center_runs, refit_results, latent_dims=CENTER_LATENT_DIMS,
-               modes=CENTER_MODES, seeds=CENTER_SEEDS, steps=STEPS):
+               modes=CENTER_MODES, seeds=CENTER_SEEDS, steps=STEPS, untrained_bar=UNTRAINED_BAR):
     """Q6 summary: paired statistics, figures, and the q6-summary run. Returns (rows, figs)."""
     q6_rows, q6_metrics_out = q6_summary_tables(center_runs, refit_results, latent_dims,
                                                 seeds, steps)
-    figs, bar = q6_figures(center_runs, latent_dims, modes, seeds, steps)
+    figs, bar = q6_figures(center_runs, latent_dims, modes, seeds, steps, untrained_bar)
     summary = exp.log_summary("q6-summary", "Q6", q6_rows, figure=bar,
                               table_name="center_ablation",
                               config=dict(use_data_driven_center="ablation: zero vs data"),
