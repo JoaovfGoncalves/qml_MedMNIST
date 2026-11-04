@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from engine.qas.dataset import load_anomaly_dataset
+from engine.qas.dataset import load_anomaly_dataset, load_feature_files
 from engine.qas.pipeline.config import PipelineCfg
 
 
@@ -25,11 +25,25 @@ class Data:
 
 def load_data(cfg: PipelineCfg) -> Data:
     d = cfg.data
-    train, valid, test, label_test = load_anomaly_dataset(
-        dataset_id=d.dataset_id,
-        n_train=d.n_train,
-        n_valid=d.n_valid,
-        seed=cfg.seed,
-        normal_label=d.normal_label,
-    )
+    if d.features is not None:
+        train, valid, test, label_test = load_feature_files(
+            d.features,
+            n_train=d.n_train,
+            n_valid=d.n_valid,
+            seed=cfg.seed,
+            normal_label=d.normal_label,
+        )
+    else:
+        train, valid, test, label_test = load_anomaly_dataset(
+            dataset_id=d.dataset_id,
+            n_train=d.n_train,
+            n_valid=d.n_valid,
+            seed=cfg.seed,
+            normal_label=d.normal_label,
+        )
+    if train.shape[1] != 2**cfg.n_qubits:
+        raise ValueError(
+            f"{train.shape[1]} features per sample, but amplitude embedding on "
+            f"n_qubits={cfg.n_qubits} needs {2**cfg.n_qubits}"
+        )
     return Data(train, valid, test, label_test, np.random.get_state())

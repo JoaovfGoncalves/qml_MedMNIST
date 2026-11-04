@@ -42,6 +42,12 @@ def run_seed(cfg_dict: dict, seed: int, out_root: str, redirect: bool = True) ->
     if redirect:
         _redirect_output(os.path.join(seed_dir, "log.txt"))
     cfg.to_json(os.path.join(seed_dir, "config.json"))
+    if cfg.data.features is not None:  # experiment_data/ is gitignored: record what was read
+        from engine.qas.dataset import feature_files_md5
+
+        with open(os.path.join(seed_dir, "data_provenance.json"), "w") as f:
+            json.dump({"features": cfg.data.features, "md5": feature_files_md5(cfg.data.features)},
+                      f, indent=2)
 
     timings_path = os.path.join(seed_dir, "timings.json")
     timings = json.load(open(timings_path)) if os.path.exists(timings_path) else {}

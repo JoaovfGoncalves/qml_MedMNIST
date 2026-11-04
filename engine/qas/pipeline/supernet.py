@@ -5,7 +5,7 @@ import pennylane as qml
 from pennylane import numpy as np
 
 from engine.qas.evaluators import cost_fn_qsvdd, expert_qsvdd_evaluator, levy_flight_step, unwrap
-from engine.qas.model import CircuitSearchModel, NAS_search_space
+from engine.qas.model import CircuitSearchModel, pennylane_space
 from engine.qas.pipeline.config import PipelineCfg
 from engine.qas.pipeline.data import Data
 from engine.qas import ASSETS_DIR
@@ -30,6 +30,7 @@ def train_supernet(cfg: PipelineCfg, data: Data, out_dir: str):
     trajectory.npy (and diagnostics.json) to out_dir and returns params_space."""
     s = cfg.supernet
     n_layers, n_experts = cfg.n_layers, cfg.n_experts
+    n_blocks = len(pennylane_space(cfg.n_qubits))
     warmup_epochs = s.warmup_epochs if s.warmup_epochs is not None else max(1, int(0.75 * s.epochs))
     floor = None if s.no_floor else 0.01
 
@@ -93,7 +94,7 @@ def train_supernet(cfg: PipelineCfg, data: Data, out_dir: str):
             if s.nas_limited:
                 subnet = [np.random.choice(ALLOWED_INDICES[i]) for i in range(n_layers)]
             else:
-                subnet = np.random.randint(0, len(NAS_search_space), (n_layers,)).tolist()
+                subnet = np.random.randint(0, n_blocks, (n_layers,)).tolist()
             temp = max(0.5, 2.0 * (1 - epoch / warmup_epochs))
 
             if epoch < warmup_epochs:
@@ -132,7 +133,7 @@ def train_supernet(cfg: PipelineCfg, data: Data, out_dir: str):
         if s.nas_limited:
             previous_subnet = [np.random.choice(ALLOWED_INDICES[i]) for i in range(n_layers)]
         else:
-            previous_subnet = np.random.randint(0, len(NAS_search_space), (n_layers,)).tolist()
+            previous_subnet = np.random.randint(0, n_blocks, (n_layers,)).tolist()
         best_subnet = previous_subnet
         best_loss = float("inf")
         patience_counter = 0
@@ -144,10 +145,10 @@ def train_supernet(cfg: PipelineCfg, data: Data, out_dir: str):
             if epoch < warmup_epochs:
                 epsilon = max(0.05, 1.0 - (epoch / warmup_epochs))
                 if np.random.rand() < epsilon:
-                    subnet = levy_flight_step(previous_subnet, beta=1.5, scale=5.0 * epsilon)
+                    subnet = levy_flight_step(previous_subnet, beta=1.5, scale=5.0 * epsilon, n_blocks=n_blocks)
                     expert_idx = np.random.randint(n_experts)
                 else:
-                    subnet = levy_flight_step(previous_subnet, beta=1.5, scale=1.0)
+                    subnet = levy_flight_step(previous_subnet, beta=1.5, scale=1.0, n_blocks=n_blocks)
                     expert_idx = expert_qsvdd_evaluator(
                         model,
                         subnet,
@@ -158,7 +159,7 @@ def train_supernet(cfg: PipelineCfg, data: Data, out_dir: str):
                         lambda_var=s.lambda_var,
                     )
             else:
-                subnet = levy_flight_step(previous_subnet, beta=1.5, scale=0.5)
+                subnet = levy_flight_step(previous_subnet, beta=1.5, scale=0.5, n_blocks=n_blocks)
                 expert_idx = expert_qsvdd_evaluator(
                     model,
                     subnet,
@@ -201,7 +202,7 @@ def train_supernet(cfg: PipelineCfg, data: Data, out_dir: str):
                     ]
                 else:
                     previous_subnet = np.random.randint(
-                        0, len(NAS_search_space), (n_layers,)
+                        0, n_blocks, (n_layers,)
                     ).tolist()
                 patience_counter = 0
             elif np.random.rand() < 0.2:

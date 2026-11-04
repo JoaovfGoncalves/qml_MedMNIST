@@ -19,6 +19,7 @@ notebooks/
   01_qsvdd.ipynb        QSVDD: Q1–Q6, carregar ou executar
   02_qas.ipynb          QAS: lançar o pipeline em segundo plano e analisar pastas de pipeline
   03_comparacoes_figuras.ipynb   QSVDD × QAS e as figuras do TCC (results/figures/tcc/)
+  04_6qb_qas.ipynb      QAS em 6 qubits / 3 camadas nas features 8×8 de experiment_data/ (E0–E5)
   classical_analysis.ipynb       referências clássicas (ResNet, DSVDD)
 scripts/
   run_pipeline.py       driver do QAS (várias sementes em paralelo, retomável)

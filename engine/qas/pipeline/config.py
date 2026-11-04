@@ -25,6 +25,11 @@ class DataCfg:
     normal_label: int = 1  # the class trained on; 1 = pneumonia, 0 = healthy
     n_train: int | None = 200  # None = the whole official split
     n_valid: int | None = 50
+    # Precomputed features under experiment_data/, e.g. "pneumoniamnist_224/pneumonia_emeds_64"
+    # (x_/y_train.txt, x_/y_test.txt). None = build images from MedMNIST / UCI (dataset_id).
+    # The files have no validation split, so validation is carved from the train file's
+    # normal-class rows; n_features must equal 2**n_qubits (amplitude embedding).
+    features: str | None = None
 
 
 @dataclass

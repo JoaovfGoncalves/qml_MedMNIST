@@ -47,7 +47,11 @@ def common_config(cfg: dict, row: dict) -> dict:
     normal_label = cfg["data"]["normal_label"]
     return dict(
         model="qas-qsvdd",
-        dataset="pneumoniamnist" if cfg["data"]["dataset_id"] == 0 else f"uci-{cfg['data']['dataset_id']}",
+        dataset=(
+            f"pneumoniamnist:{cfg['data']['features']}" if cfg["data"].get("features")
+            else "pneumoniamnist" if cfg["data"]["dataset_id"] == 0
+            else f"uci-{cfg['data']['dataset_id']}"
+        ),
         normal_label=normal_label,
         target_class=NORMAL_CLASS_NAMES.get(normal_label, str(normal_label)),
         anomaly_class=NORMAL_CLASS_NAMES.get(1 - normal_label, "other"),

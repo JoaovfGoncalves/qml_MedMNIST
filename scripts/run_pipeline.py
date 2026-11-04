@@ -29,7 +29,6 @@ for _var in ("OMP_NUM_THREADS", "OPENBLAS_NUM_THREADS", "MKL_NUM_THREADS"):
 import argparse
 import json
 import multiprocessing as mp
-import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 
@@ -77,11 +76,17 @@ def resolve_config(args):
                 "--config/--set, or use a new --out"
             )
         cfg = stored
-    if cfg.gate_set != __import__("engine.qas.search_space", fromlist=["GATE_SET"]).GATE_SET:
+    from engine.qas import search_space
+
+    if cfg.gate_set != search_space.GATE_SET:
         raise SystemExit(
             f"Config gate_set '{cfg.gate_set}' does not match search_space.GATE_SET; the block "
             "indices would name different circuits"
         )
+    try:  # fail here, not in every worker, if this (gate_set, n_qubits) space is unknown
+        search_space.build_space(cfg.n_qubits, cfg.gate_set)
+    except ValueError as e:
+        raise SystemExit(str(e))
     return cfg
 
 
@@ -90,13 +95,9 @@ def main():
     cfg = resolve_config(args)
 
     if args.out is None:
-        from engine.paths import QAS_RESULTS_DIR
+        from engine.qas.launch import default_out
 
-        n = "full" if cfg.data.n_train is None else cfg.data.n_train
-        args.out = str(
-            QAS_RESULTS_DIR
-            / f"pipeline_{cfg.gate_set}_{cfg.normal_class}_n{n}-{time.strftime('%Y%m%d-%H%M%S')}"
-        )
+        args.out = str(default_out(cfg))
     os.makedirs(args.out, exist_ok=True)
     cfg.to_json(os.path.join(args.out, "config.json"))
     print(f"Pipeline folder: {args.out}  (normal class: {cfg.normal_class})", flush=True)
@@ -151,6 +152,9 @@ def write_summary(cfg, rows, out):
     aucs = df["final_test_auc"].values
     summary = {
         "gate_set": cfg.gate_set,
+        "n_qubits": cfg.n_qubits,
+        "n_layers": cfg.n_layers,
+        "features": cfg.data.features,
         "normal_class": cfg.normal_class,
         "n_train": cfg.data.n_train,
         "seeds": [r["seed"] for r in rows],

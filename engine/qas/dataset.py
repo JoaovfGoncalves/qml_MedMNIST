@@ -4,7 +4,7 @@ from sklearn.preprocessing import MinMaxScaler
 from ucimlrepo import fetch_ucirepo
 
 from engine.common.data import NORMAL_CLASS_NAMES, resize_and_flatten
-from engine.paths import CACHE_DIR
+from engine.paths import CACHE_DIR, EXPERIMENT_DATA_DIR
 
 # Raw UCI data is cached here after the first successful fetch.
 # All subsequent calls — even across subprocesses — read from disk instantly.
@@ -121,6 +121,87 @@ def load_pneumoniamnist(
         f"{(label_test == 1).sum()} anomaly)"
     )
 
+    return data_train, data_valid_normal, data_test, label_test
+
+
+FEATURE_FILES = ("x_train.txt", "y_train.txt", "x_test.txt", "y_test.txt")
+
+
+def feature_dir(name: str):
+    """experiment_data/<name>, or name itself if it is an existing directory."""
+    from pathlib import Path
+
+    p = Path(name)
+    return p if p.is_dir() else EXPERIMENT_DATA_DIR / name
+
+
+def feature_files_md5(name: str) -> dict[str, str]:
+    """md5 of each feature file: experiment_data/ is gitignored, so this is the provenance."""
+    import hashlib
+
+    d = feature_dir(name)
+    return {f: hashlib.md5((d / f).read_bytes()).hexdigest() for f in FEATURE_FILES}
+
+
+def load_feature_files(
+    name: str,
+    n_train: int | None = 200,
+    n_valid: int | None = 50,
+    seed: int | None = None,
+    normal_label: int = PNEUMONIA_TARGET_LABEL,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    """Precomputed PneumoniaMNIST features (experiment_data/<name>) as a one-class problem.
+
+    Same 4-tuple and conventions as load_pneumoniamnist. The files hold rows aligned with the
+    MedMNIST train / test splits and labels +1 = healthy (MedMNIST 0), -1 = pneumonia
+    (MedMNIST 1). There is no validation file, so the normal-class train rows are
+    de-duplicated, shuffled with `seed`, and split into validation (the first n_valid) and
+    training (the next n_train; None = all the rest), which keeps the two disjoint. The test
+    set is the whole test file, label_test = 1 for the anomaly class. Rows are L2-normalised
+    for amplitude embedding (which also makes the files' [0, pi] scaling irrelevant).
+    """
+    if n_valid is None:
+        raise ValueError("feature files have no validation split: n_valid must be an int")
+    if seed is not None:
+        np.random.seed(seed)
+
+    d = feature_dir(name)
+    x_train = np.loadtxt(d / "x_train.txt")
+    y_train = np.loadtxt(d / "y_train.txt")
+    x_test = np.loadtxt(d / "x_test.txt")
+    y_test = np.loadtxt(d / "y_test.txt")
+    for y in (y_train, y_test):
+        if not set(np.unique(y)) <= {-1.0, 1.0}:
+            raise ValueError(f"{d}: expected labels in {{-1, +1}}, got {np.unique(y)}")
+    to_medmnist = lambda y: (y == -1).astype(int)  # +1 healthy -> 0, -1 pneumonia -> 1
+    lab_train, lab_test = to_medmnist(y_train), to_medmnist(y_test)
+
+    idx = np.where(lab_train == normal_label)[0]
+    _, first = np.unique(x_train[idx], axis=0, return_index=True)
+    n_dup = len(idx) - len(first)
+    idx = idx[np.sort(first)]
+    np.random.shuffle(idx)
+    if n_valid + (n_train or 0) > len(idx):
+        raise ValueError(f"n_valid + n_train exceeds the {len(idx)} unique normal training rows")
+    valid_idx = idx[:n_valid]
+    train_idx = idx[n_valid:] if n_train is None else idx[n_valid : n_valid + n_train]
+
+    def l2(x: np.ndarray) -> np.ndarray:
+        norms = np.linalg.norm(x, axis=1, keepdims=True)
+        norms[norms == 0] = 1e-10
+        return x / norms
+
+    data_train, data_valid_normal = l2(x_train[train_idx]), l2(x_train[valid_idx])
+    data_test = l2(x_test)
+    label_test = (lab_test != normal_label).astype(int)
+
+    normal_name = NORMAL_CLASS_NAMES[normal_label]
+    print(
+        f"Features {name} ({x_train.shape[1]} per row) — normal (training) class '{normal_name}' | "
+        f"Train: {len(data_train)} | Validation: {len(data_valid_normal)} (carved from train; "
+        f"{n_dup} duplicate rows dropped) | Test: {len(data_test)} "
+        f"({(label_test == 0).sum()} normal / {(label_test == 1).sum()} anomaly)"
+    )
     return data_train, data_valid_normal, data_test, label_test
 
 

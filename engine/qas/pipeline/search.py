@@ -6,7 +6,7 @@ import pennylane as qml
 from pennylane import numpy as np
 
 from engine.qas.evaluators import evaluate_proxy_loss, expert_qsvdd_evaluator, test_fn_qsvdd
-from engine.qas.model import CircuitSearchModel, NAS_search_space
+from engine.qas.model import CircuitSearchModel, pennylane_space
 from engine.qas.pipeline.config import PipelineCfg
 from engine.qas.pipeline.data import Data
 from engine.qas.pipeline.supernet import load_allowed_indices
@@ -22,6 +22,7 @@ def search(cfg: PipelineCfg, data: Data, params_space, out_dir: str) -> list[tup
     """
     s = cfg.search
     n_qubits, n_layers, n_experts = cfg.n_qubits, cfg.n_layers, cfg.n_experts
+    n_blocks = len(pennylane_space(n_qubits))
 
     if s.nas_limited:
         ALLOWED_INDICES = load_allowed_indices("Search restricted to the pruned elite space.")
@@ -73,7 +74,7 @@ def search(cfg: PipelineCfg, data: Data, params_space, out_dir: str) -> list[tup
             if s.nas_limited:
                 subnet = [np.random.choice(ALLOWED_INDICES[j]) for j in range(n_layers)]
             else:
-                subnet = np.random.randint(0, len(NAS_search_space), (n_layers,)).tolist()
+                subnet = np.random.randint(0, n_blocks, (n_layers,)).tolist()
             expert_idx = expert_qsvdd_evaluator(
                 model,
                 subnet,
@@ -100,7 +101,7 @@ def search(cfg: PipelineCfg, data: Data, params_space, out_dir: str) -> list[tup
                 ]
             else:
                 subnet = [
-                    trial.suggest_int(f"layer_{i}", 0, len(NAS_search_space) - 1)
+                    trial.suggest_int(f"layer_{i}", 0, n_blocks - 1)
                     for i in range(n_layers)
                 ]
             expert_idx = expert_qsvdd_evaluator(

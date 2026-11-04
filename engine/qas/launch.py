@@ -16,10 +16,15 @@ DRIVER = REPO_ROOT / "scripts" / "run_pipeline.py"
 
 
 def default_out(cfg) -> Path:
-    """The folder name run_pipeline.py would pick for this PipelineCfg."""
+    """The folder name run_pipeline.py picks for this PipelineCfg.
+
+    8-qubit, 2-layer runs keep the original pipeline_<gates>_<class>_n<N>-<stamp> name; other
+    shapes add <q>q<l>l after the gate set, e.g. pipeline_rxry_6q3l_pneumonia_n200-<stamp>.
+    """
     n = "full" if cfg.data.n_train is None else cfg.data.n_train
     stamp = time.strftime("%Y%m%d-%H%M%S")
-    return QAS_RESULTS_DIR / f"pipeline_{cfg.gate_set}_{cfg.normal_class}_n{n}-{stamp}"
+    shape = "" if (cfg.n_qubits, cfg.n_layers) == (8, 2) else f"_{cfg.n_qubits}q{cfg.n_layers}l"
+    return QAS_RESULTS_DIR / f"pipeline_{cfg.gate_set}{shape}_{cfg.normal_class}_n{n}-{stamp}"
 
 
 def start_pipeline(config=None, overrides=(), seeds=(0, 1, 2, 3, 4), out=None, workers=None,

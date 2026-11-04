@@ -12,3 +12,4 @@ RUNS_DIR = RESULTS_DIR / "runs"
 QAS_RESULTS_DIR = RESULTS_DIR / "qas"
 TCC_FIGURES_DIR = RESULTS_DIR / "figures" / "tcc"
 CACHE_DIR = REPO_ROOT / ".cache"
+EXPERIMENT_DATA_DIR = REPO_ROOT / "experiment_data"  # gitignored; runs record file md5s

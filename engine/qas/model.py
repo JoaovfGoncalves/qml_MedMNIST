@@ -1,16 +1,31 @@
+from functools import lru_cache
 from typing import Sequence
 
 import pennylane as qml
 from pennylane import numpy as np
 
-from engine.qas.search_space import FIXED_CNOTS, NAS_SEARCH_SPACE, N_CNOT_SUBSETS, N_ROTATION_TUPLES
+from engine.qas.search_space import (
+    N_CNOT_SUBSETS,
+    N_QUBITS,
+    build_space,
+    n_rotation_tuples,
+    ring_cnots,
+)
 
 _ROTATION_GATES = {"rx": qml.RX, "ry": qml.RY, "rz": qml.RZ}
 
-NAS_search_space = [
-    (tuple(_ROTATION_GATES[name] for name in rotations), cnots)
-    for rotations, cnots in NAS_SEARCH_SPACE
-]
+
+@lru_cache(maxsize=None)
+def pennylane_space(n_qubits: int = N_QUBITS) -> list:
+    """build_space(n_qubits) with gate names mapped to PennyLane classes, same order."""
+    return [
+        (tuple(_ROTATION_GATES[name] for name in rotations), cnots)
+        for rotations, cnots in build_space(n_qubits)
+    ]
+
+
+# the 8-qubit default space, for callers that predate other qubit counts
+NAS_search_space = pennylane_space(N_QUBITS)
 
 # An architecture is one block index per layer, written "37-200" on the command line and
 # carried as a tuple inside the QNode so the tape cache can key on it. CircuitModel
@@ -30,7 +45,7 @@ def layer(params: np.ndarray, j: int, n_qubits: int) -> None:
     """Fixed non-searched layer. params is (n_layers, n_qubits); j selects the row."""
     for i in range(n_qubits):
         qml.RY(params[j, i], wires=i)
-    for conn in FIXED_CNOTS:
+    for conn in ring_cnots(n_qubits):
         qml.CNOT(wires=conn)
 
 
@@ -38,16 +53,21 @@ def qas_layer(
     params: np.ndarray,
     j: int,
     n_qubits: int,
-    Rs: Rotations = (qml.RY,) * 8,
-    CNOTs: Couplings = FIXED_CNOTS,
+    Rs: Rotations | None = None,
+    CNOTs: Couplings | None = None,
     R_idx: int | None = None,
 ) -> None:
     """One searched layer: a rotation per wire, then the block's CNOTs.
 
-    R_idx is None for CircuitModel, whose params are (n_layers, n_qubits). For the
-    supernet it is the rotation-tuple index, so params are (n_layers, 256, n_qubits)
-    and the weights are shared by every block using that tuple.
+    Rs / CNOTs default to RY on every wire and the fixed ring. R_idx is None for
+    CircuitModel, whose params are (n_layers, n_qubits). For the supernet it is the
+    rotation-tuple index, so params are (n_layers, n_rotation_tuples, n_qubits) and the
+    weights are shared by every block using that tuple.
     """
+    if Rs is None:
+        Rs = (qml.RY,) * n_qubits
+    if CNOTs is None:
+        CNOTs = ring_cnots(n_qubits)
     for i in range(n_qubits):
         if R_idx is None:
             Rs[i](params[j, i], wires=i)
@@ -76,16 +96,11 @@ def circuit(
             layer(params, j, n_qubits)
         return [qml.expval(qml.PauliZ(i)) for i in range(n_qubits)]
     else:
+        space = pennylane_space(n_qubits)
         for j in range(n_encode_layers):
             encode_layer(feature, n_qubits)
         for j in range(n_layers):
-            qas_layer(
-                params,
-                j,
-                n_qubits,
-                NAS_search_space[arch[j]][0],
-                NAS_search_space[arch[j]][1],
-            )
+            qas_layer(params, j, n_qubits, space[arch[j]][0], space[arch[j]][1])
         return [qml.expval(qml.PauliZ(i)) for i in range(n_qubits)]
 
 
@@ -99,10 +114,11 @@ def circuit_search(
 ) -> Measurements:
     """Supernet circuit: <Z_i> on every qubit.
 
-    params is one expert slice, (n_layers, 256, n_qubits). Block index i draws its
-    weights from row i // N_CNOT_SUBSETS; with the single fixed CNOT arrangement that is
-    row i, so each block has its own weights.
+    params is one expert slice, (n_layers, n_rotation_tuples, n_qubits). Block index i
+    draws its weights from row i // N_CNOT_SUBSETS; with the single fixed CNOT arrangement
+    that is row i, so each block has its own weights.
     """
+    space = pennylane_space(n_qubits)
     for j in range(n_encode_layers):
         encode_layer(feature, n_qubits)
     for j in range(n_layers):
@@ -110,8 +126,8 @@ def circuit_search(
             params,
             j,
             n_qubits,
-            NAS_search_space[arch[j]][0],
-            NAS_search_space[arch[j]][1],
+            space[arch[j]][0],
+            space[arch[j]][1],
             R_idx=arch[j] // N_CNOT_SUBSETS,
         )
     return [qml.expval(qml.PauliZ(i)) for i in range(n_qubits)]
@@ -136,6 +152,10 @@ class CircuitModel:
         if arch != "":
             self.arch = [int(x) for x in arch.split("-")]
             assert len(self.arch) == n_layers
+            n_blocks = len(pennylane_space(n_qubits))
+            assert all(0 <= b < n_blocks for b in self.arch), (
+                f"arch {arch} has a block outside the {n_qubits}-qubit space (0..{n_blocks - 1})"
+            )
         else:
             self.arch = ""
         self.params = np.random.uniform(0, np.pi * 2, (n_layers, n_qubits))
@@ -158,7 +178,7 @@ class CircuitModel:
 class CircuitSearchModel:
     """Weight-sharing supernet.
 
-    params_space is (n_experts, n_layers, 256, n_qubits): weights are shared per
+    params_space is (n_experts, n_layers, n_rotation_tuples, n_qubits): weights are shared per
     (layer, rotation tuple), so block index i uses slice i // N_CNOT_SUBSETS. Callers pick one
     expert by assigning self.params = self.params_space[expert_idx].
     """
@@ -178,7 +198,7 @@ class CircuitSearchModel:
         self.n_layers = n_layers
         self.n_experts = n_experts
         self.params_space = np.random.uniform(
-            0, np.pi * 2, (n_experts, n_layers, N_ROTATION_TUPLES, n_qubits)
+            0, np.pi * 2, (n_experts, n_layers, n_rotation_tuples(n_qubits), n_qubits)
         )
         self.params = None
         self._qnode = qml.QNode(circuit_search, dev, diff_method=diff_method)

@@ -5,7 +5,7 @@ import pennylane as qml
 from pennylane import numpy as np
 
 from engine.qas.evaluators import expert_qsvdd_evaluator, test_fn_qsvdd
-from engine.qas.model import CircuitSearchModel, NAS_search_space, N_CNOT_SUBSETS, encode_layer, qas_layer
+from engine.qas.model import CircuitSearchModel, N_CNOT_SUBSETS, encode_layer, pennylane_space, qas_layer
 from engine.qas.pipeline.config import PipelineCfg
 from engine.qas.pipeline.data import Data
 from engine.qas.utils.correlations import calculate_robust_mann_whitney
@@ -20,10 +20,11 @@ def get_entanglement_and_cnots(
     actually reaches rather than a random one.
     """
     indices_arch = [int(x) for x in subnet_str.split("-")]
+    space = pennylane_space(n_qubits)
 
     total_cnots = 0
     for idx in indices_arch:
-        total_cnots += len(NAS_search_space[idx][1])
+        total_cnots += len(space[idx][1])
 
     @qml.qnode(dev_state)
     def mount_circuit(x, weights):
@@ -32,8 +33,8 @@ def get_entanglement_and_cnots(
 
         for j in range(n_layers):
             idx = indices_arch[j]
-            Rs_list = NAS_search_space[idx][0]
-            CNOTs_list = NAS_search_space[idx][1]
+            Rs_list = space[idx][0]
+            CNOTs_list = space[idx][1]
             qas_layer(weights, j, n_qubits, Rs=Rs_list, CNOTs=CNOTs_list, R_idx=None)
 
         return [qml.expval(qml.PauliZ(i)) for i in range(n_qubits)], qml.state()

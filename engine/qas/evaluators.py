@@ -172,9 +172,15 @@ def expert_qsvdd_evaluator(
 
 
 def levy_flight_step(
-    previous_subnet: Sequence[int], beta: float = 1.5, scale: float = 1.0
+    previous_subnet: Sequence[int],
+    beta: float = 1.5,
+    scale: float = 1.0,
+    n_blocks: int | None = None,
 ) -> list[int]:
-    """Mantegna Levy step in block-index space, clipped to the 216-block range."""
+    """Mantegna Levy step in block-index space, clipped to [0, n_blocks - 1].
+
+    n_blocks defaults to the 8-qubit space's size.
+    """
     size = len(previous_subnet)
 
     # Mantegna algorithm
@@ -191,7 +197,7 @@ def levy_flight_step(
 
     new_subnet = np.array(previous_subnet) + scale * step
 
-    max_idx = len(NAS_search_space) - 1
+    max_idx = (len(NAS_search_space) if n_blocks is None else n_blocks) - 1
     new_subnet = np.clip(np.round(new_subnet), 0, max_idx).astype(int)
 
     return new_subnet.tolist()
