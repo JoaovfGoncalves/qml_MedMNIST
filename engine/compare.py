@@ -608,17 +608,22 @@ def fig_head_to_head(panels, ylabel=None, ncols=None, width=FULL_WIDTH, panel_he
 # paired slopes: per-seed lines across stages, one panel per group
 # ----------------------------------------------------------------------
 def fig_slopes(panels, stages, ylabel=None, title=None, ref=None, ref_label=None,
-               width=FULL_WIDTH, height=2.8):
+               width=FULL_WIDTH, height=2.8, ncols=None):
     """panels: list of dict(title, family, n_qubits, df) with one column per stage key in
     `stages` ({key: tick label}) and one row per seed. Thin lines = seeds, thick = mean, with
     the per-stage 95 % CI as error bars. Shared y axis.
 
     Optional per panel: deltas=[(key_from, key_to, stats)] draws a bracket between two stages
     labelled with stats["delta"] [ci_lo; ci_hi]; ref=(value, label) draws a dashed line.
+    ncols: panels per row (default: all in one row); height is per row.
     """
     keys = list(stages)
-    fig, axes = plt.subplots(1, len(panels), figsize=(width, height), sharey=True, squeeze=False)
-    axes = axes[0]
+    ncols = ncols or len(panels)
+    nrows = int(np.ceil(len(panels) / ncols))
+    fig, grid = plt.subplots(nrows, ncols, figsize=(width, height * nrows), sharey=True, squeeze=False)
+    axes = list(grid.flat)
+    for ax in axes[len(panels):]:
+        ax.set_visible(False)
     x = np.arange(len(keys))
     for ax, p in zip(axes, panels):
         color = FAMILY_COLORS[p["family"]]
@@ -658,7 +663,8 @@ def fig_slopes(panels, stages, ylabel=None, title=None, ref=None, ref_label=None
                 ax.text(j0 - 0.22, yb + 0.008,
                         f"Δ {s['delta']:+.3f} [{s['ci_lo']:+.2f}; {s['ci_hi']:+.2f}]",
                         transform=tr, ha="left", va="bottom", fontsize=6.3, color=INK)
-    axes[0].set_ylabel(ylabel or _t("auc"))
+    for row in grid:
+        row[0].set_ylabel(ylabel or _t("auc"))
     if title:
         fig.suptitle(title, x=0.01, ha="left", fontsize=9.5)
     fig.tight_layout()

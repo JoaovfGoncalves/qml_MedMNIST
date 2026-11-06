@@ -1,0 +1,263 @@
+[stage] supernet skipped (found /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/supernet/supernet_weights.npy)
+[stage] search started
+PneumoniaMNIST prepared — normal (training) class 'pneumonia' | Train: 200 | Validation: 50 | Test: 624 (390 normal / 234 anomaly)
+[RANDOM] Loading Supernet setup: 8 Qubits, 2  Layers, 5 Experts
+
+=============================================
+ STARTING ARCHITECTURE SEARCH: RANDOM
+=============================================
+
+50/500: subnet: [58, 25], Proxy Loss: 0.020665
+100/500: subnet: [42, 231], Proxy Loss: 0.013161
+150/500: subnet: [115, 189], Proxy Loss: 0.006674
+200/500: subnet: [122, 119], Proxy Loss: 0.009142
+250/500: subnet: [92, 255], Proxy Loss: 0.013785
+300/500: subnet: [12, 252], Proxy Loss: 0.031532
+350/500: subnet: [184, 138], Proxy Loss: 0.018987
+400/500: subnet: [35, 137], Proxy Loss: 0.016944
+450/500: subnet: [179, 146], Proxy Loss: 0.005798
+500/500: subnet: [1, 241], Proxy Loss: 0.014097
+
+=== FINAL AUC EVALUATION (UNSEEN TEST DATA) ===
+Search Strategy : RANDOM
+Best Architecture: 110-164
+Proxy Loss (Valid): 0.001153
+AUC (Mixed Test) : 0.8197
+================================================
+
+Full results saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/search
+[stage] search done in 1.2 min
+[stage] validate started
+[8 Qubits | 2 Layers | 5 Experts]
+
+Total architectures to evaluate: 498
+
+Starting final AUC, Entanglement and CNOTs evaluation...
+Progress: 10/498 evaluated...
+Progress: 20/498 evaluated...
+Progress: 30/498 evaluated...
+Progress: 40/498 evaluated...
+Progress: 50/498 evaluated...
+Progress: 60/498 evaluated...
+Progress: 70/498 evaluated...
+Progress: 80/498 evaluated...
+Progress: 90/498 evaluated...
+Progress: 100/498 evaluated...
+Progress: 110/498 evaluated...
+Progress: 120/498 evaluated...
+Progress: 130/498 evaluated...
+Progress: 140/498 evaluated...
+Progress: 150/498 evaluated...
+Progress: 160/498 evaluated...
+Progress: 170/498 evaluated...
+Progress: 180/498 evaluated...
+Progress: 190/498 evaluated...
+Progress: 200/498 evaluated...
+Progress: 210/498 evaluated...
+Progress: 220/498 evaluated...
+Progress: 230/498 evaluated...
+Progress: 240/498 evaluated...
+Progress: 250/498 evaluated...
+Progress: 260/498 evaluated...
+Progress: 270/498 evaluated...
+Progress: 280/498 evaluated...
+Progress: 290/498 evaluated...
+Progress: 300/498 evaluated...
+Progress: 310/498 evaluated...
+Progress: 320/498 evaluated...
+Progress: 330/498 evaluated...
+Progress: 340/498 evaluated...
+Progress: 350/498 evaluated...
+Progress: 360/498 evaluated...
+Progress: 370/498 evaluated...
+Progress: 380/498 evaluated...
+Progress: 390/498 evaluated...
+Progress: 400/498 evaluated...
+Progress: 410/498 evaluated...
+Progress: 420/498 evaluated...
+Progress: 430/498 evaluated...
+Progress: 440/498 evaluated...
+Progress: 450/498 evaluated...
+Progress: 460/498 evaluated...
+Progress: 470/498 evaluated...
+Progress: 480/498 evaluated...
+Progress: 490/498 evaluated...
+
+Success! Results saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/validate/auc_correlation_results.csv
+
+Running robust (bootstrapped) Mann-Whitney analysis...
+=== ROBUST ANALYSIS (BOOTSTRAPPED MANN-WHITNEY) ===
+Iterations:                  1000
+Mean Absolute Gain (Top-N vs Rnd-N): 0.0265 (std: 0.0088)
+Mean p-value across iterations:      7.5315e-02
+Median p-value:                       5.0786e-02
+Significance Rate (p < 0.05):       49.20%
+
+[WARNING]: Superiority is observed, but shows sampling-dependent variance.
+====================================================
+
+[INFO] Robust Mann-Whitney results saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/validate/robust_pvalue_results.json
+[stage] validate done in 2.5 min
+[stage] select started
+============================================================
+PARETO-BASED ARCHITECTURE SELECTION (production-safe)
+============================================================
+Source CSV:        /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/validate/auc_correlation_results.csv
+Total architectures: 498
+Objectives:        {'validation_loss': 'min', 'cnots': 'min', 'entanglement': 'min'}
+Pareto front size: 8 (1.6% of total)
+Tie-break rule:    lowest 'validation_loss' among Pareto-front architectures
+
+WINNER: subnet = 110-164
+  validation_loss     : 0.0011528564052563
+  cnots               : 16
+  entanglement        : 3.396453551923767
+
+[TWO-STAGE FILTERING -- 'test_auc' used as tie-breaker only]
+  Winner's test_auc:            0.6832
+  Best test_auc in Pareto front: 0.8265
+  Best test_auc overall (n=498): 0.8542
+  Mean test_auc in Pareto front: 0.6776 (vs. overall mean: 0.7057)
+  Regret vs. true best test_auc: 0.1710
+============================================================
+
+[INFO] Pareto front saved to:  /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/winner/pareto_front.csv
+[INFO] Report saved to:        /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/winner/winner_report.txt
+[INFO] Winner record saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/winner/winner.json
+[stage] select done in 0.0 min
+[stage] tune started
+=== Fine tuning 110-164 ===
+Output folder: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/tune
+
+--- Testing C=0.1 | Gamma(L)=0.1 ---
+Test AUC for this configuration: 0.7803
+
+--- Testing C=0.1 | Gamma(L)=0.01 ---
+Test AUC for this configuration: 0.7592
+
+--- Testing C=0.1 | Gamma(L)=0.001 ---
+Test AUC for this configuration: 0.8099
+
+--- Testing C=0.01 | Gamma(L)=0.1 ---
+[!] Early stopping at epoch 303. best local valid loss: 0.000943
+Test AUC for this configuration: 0.6665
+
+--- Testing C=0.01 | Gamma(L)=0.01 ---
+[!] Early stopping at epoch 379. best local valid loss: 0.000454
+Test AUC for this configuration: 0.6975
+
+--- Testing C=0.01 | Gamma(L)=0.001 ---
+Test AUC for this configuration: 0.6813
+
+--- Testing C=0.001 | Gamma(L)=0.1 ---
+Test AUC for this configuration: 0.6997
+
+--- Testing C=0.001 | Gamma(L)=0.01 ---
+[!] Early stopping at epoch 80. best local valid loss: 0.082085
+Test AUC for this configuration: 0.6500
+
+--- Testing C=0.001 | Gamma(L)=0.001 ---
+Test AUC for this configuration: 0.6629
+
+==================================================
+=== Final test of the best combination ===
+Best hyperparameters: C=0.001, Gamma=0.001
+Winning weight file: weight_110-164_C0001L0001DS0.npy
+Test AUC of the winner: 0.6629
+==================================================
+
+Detailed report saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_random_pneumonia_n200-20261106-064415/seed_26/tune/best_tunning_results.json
+[stage] tune done in 15.0 min
+[stage] train started
+Optimizer: Adam
+Epoch: 0, valid loss: 0.034320
+Epoch: 1, valid loss: 0.034688
+Epoch: 2, valid loss: 0.035155
+Epoch: 3, valid loss: 0.035502
+Epoch: 4, valid loss: 0.035985
+Epoch: 5, valid loss: 0.036433
+Epoch: 6, valid loss: 0.036874
+Epoch: 7, valid loss: 0.037469
+Epoch: 8, valid loss: 0.037987
+Epoch: 9, valid loss: 0.038495
+Epoch: 10, valid loss: 0.038927
+Epoch: 11, valid loss: 0.039344
+Epoch: 12, valid loss: 0.039801
+Epoch: 13, valid loss: 0.040291
+Epoch: 14, valid loss: 0.040744
+Epoch: 15, valid loss: 0.041142
+Epoch: 16, valid loss: 0.041568
+Epoch: 17, valid loss: 0.042052
+Epoch: 18, valid loss: 0.042433
+Epoch: 19, valid loss: 0.042822
+Epoch: 20, valid loss: 0.043284
+Epoch: 21, valid loss: 0.043675
+Epoch: 22, valid loss: 0.044124
+Epoch: 23, valid loss: 0.044543
+Epoch: 24, valid loss: 0.044916
+Epoch: 25, valid loss: 0.045278
+Epoch: 26, valid loss: 0.045678
+Epoch: 27, valid loss: 0.046164
+Epoch: 28, valid loss: 0.046591
+Epoch: 29, valid loss: 0.046993
+Epoch: 30, valid loss: 0.047329
+Epoch: 31, valid loss: 0.047611
+Epoch: 32, valid loss: 0.047921
+Epoch: 33, valid loss: 0.048301
+Epoch: 34, valid loss: 0.048656
+Epoch: 35, valid loss: 0.049000
+Epoch: 36, valid loss: 0.049303
+Epoch: 37, valid loss: 0.049652
+Epoch: 38, valid loss: 0.050028
+Epoch: 39, valid loss: 0.050445
+Epoch: 40, valid loss: 0.050864
+Epoch: 41, valid loss: 0.051187
+Epoch: 42, valid loss: 0.051567
+Epoch: 43, valid loss: 0.051974
+Epoch: 44, valid loss: 0.052336
+Epoch: 45, valid loss: 0.052589
+Epoch: 46, valid loss: 0.052897
+Epoch: 47, valid loss: 0.053179
+Epoch: 48, valid loss: 0.053401
+Epoch: 49, valid loss: 0.053720
+Epoch: 50, valid loss: 0.054016
+Epoch: 51, valid loss: 0.054292
+Epoch: 52, valid loss: 0.054624
+Epoch: 53, valid loss: 0.054940
+Epoch: 54, valid loss: 0.055204
+Epoch: 55, valid loss: 0.055528
+Epoch: 56, valid loss: 0.055855
+Epoch: 57, valid loss: 0.056241
+Epoch: 58, valid loss: 0.056563
+Epoch: 59, valid loss: 0.056869
+Epoch: 60, valid loss: 0.057188
+Epoch: 61, valid loss: 0.057475
+Epoch: 62, valid loss: 0.057715
+Epoch: 63, valid loss: 0.057977
+Epoch: 64, valid loss: 0.058250
+Epoch: 65, valid loss: 0.058516
+Epoch: 66, valid loss: 0.058775
+Epoch: 67, valid loss: 0.059026
+Epoch: 68, valid loss: 0.059285
+Epoch: 69, valid loss: 0.059490
+Epoch: 70, valid loss: 0.059743
+Epoch: 71, valid loss: 0.059984
+Epoch: 72, valid loss: 0.060229
+Epoch: 73, valid loss: 0.060505
+Epoch: 74, valid loss: 0.060768
+Epoch: 75, valid loss: 0.061053
+Epoch: 76, valid loss: 0.061293
+Epoch: 77, valid loss: 0.061549
+Epoch: 78, valid loss: 0.061837
+Epoch: 79, valid loss: 0.062064
+Epoch: 80, valid loss: 0.062307
+
+[!] Early stopping triggered at epoch 80
+
+==================================================
+=== FINAL EVALUATION OF THE OPTIMAL ARCHITECTURE ===
+Test AUC: 0.6813
+==================================================
+
+[stage] train done in 0.4 min
+[seed] 26 finished: arch 110-164 | final test AUC 0.6813
