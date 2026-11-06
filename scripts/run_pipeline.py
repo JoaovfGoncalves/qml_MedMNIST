@@ -95,9 +95,9 @@ def main():
     cfg = resolve_config(args)
 
     if args.out is None:
-        from engine.qas.launch import default_out
+        from engine.qas.launch import claim_out
 
-        args.out = str(default_out(cfg))
+        args.out = str(claim_out(cfg))   # a new folder, never one another launch is using
     os.makedirs(args.out, exist_ok=True)
     cfg.to_json(os.path.join(args.out, "config.json"))
     print(f"Pipeline folder: {args.out}  (normal class: {cfg.normal_class})", flush=True)
