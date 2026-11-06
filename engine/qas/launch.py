@@ -19,12 +19,36 @@ def default_out(cfg) -> Path:
     """The folder name run_pipeline.py picks for this PipelineCfg.
 
     8-qubit, 2-layer runs keep the original pipeline_<gates>_<class>_n<N>-<stamp> name; other
-    shapes add <q>q<l>l after the gate set, e.g. pipeline_rxry_6q3l_pneumonia_n200-<stamp>.
+    shapes add <q>q<l>l after the gate set, e.g. pipeline_rxry_6q3l_pneumonia_n200-<stamp>, and a
+    non-default searcher is named too (pipeline_rxry_6q3l_random_pneumonia_n200-<stamp>).
+    The name is not reserved: use claim_out() to create it, so that two launches in the same
+    second never share a folder.
     """
     n = "full" if cfg.data.n_train is None else cfg.data.n_train
     stamp = time.strftime("%Y%m%d-%H%M%S")
     shape = "" if (cfg.n_qubits, cfg.n_layers) == (8, 2) else f"_{cfg.n_qubits}q{cfg.n_layers}l"
-    return QAS_RESULTS_DIR / f"pipeline_{cfg.gate_set}{shape}_{cfg.normal_class}_n{n}-{stamp}"
+    searcher = "" if cfg.search.searcher == "tpe" else f"_{cfg.search.searcher}"
+    return QAS_RESULTS_DIR / f"pipeline_{cfg.gate_set}{shape}{searcher}_{cfg.normal_class}_n{n}-{stamp}"
+
+
+def claim_out(cfg) -> Path:
+    """Create and return a NEW pipeline folder for cfg: default_out(cfg), or the same name with
+    -2, -3, ... when it already exists. mkdir(exist_ok=False) makes the claim atomic, so
+    concurrent launches (e.g. E1 and E2 started together) get distinct folders.
+
+    (On 2026-11-04 two launches in the same second shared
+    pipeline_rxry_6q3l_pneumonia_n200-20261104-154412, the second requested_config.json
+    overwrote the first, and both ran the random searcher.)
+    """
+    base = default_out(cfg)
+    for k in range(1, 1000):
+        out = base if k == 1 else base.with_name(f"{base.name}-{k}")
+        try:
+            out.mkdir(parents=True, exist_ok=False)
+            return out
+        except FileExistsError:
+            continue
+    raise RuntimeError(f"could not claim a new folder next to {base}")
 
 
 def start_pipeline(config=None, overrides=(), seeds=(0, 1, 2, 3, 4), out=None, workers=None,
@@ -40,10 +64,16 @@ def start_pipeline(config=None, overrides=(), seeds=(0, 1, 2, 3, 4), out=None, w
     if isinstance(config, PipelineCfg):
         cfg = config
         if out is None:
-            out = default_out(cfg)
+            out = claim_out(cfg)
         Path(out).mkdir(parents=True, exist_ok=True)
         cfg_path = Path(out) / "requested_config.json"
-        cfg.to_json(str(cfg_path))
+        if cfg_path.exists():
+            # resuming: the folder must have been started with this very config
+            if PipelineCfg.from_json(str(cfg_path)).to_dict() != cfg.to_dict():
+                raise ValueError(f"{cfg_path} differs from the requested config; pass out=None "
+                                 "for a new folder, or resume with the config it was started with")
+        else:
+            cfg.to_json(str(cfg_path))
         cmd += ["--config", str(cfg_path)]
     elif config is not None:
         cmd += ["--config", str(config)]
@@ -54,7 +84,7 @@ def start_pipeline(config=None, overrides=(), seeds=(0, 1, 2, 3, 4), out=None, w
         from engine.qas.pipeline.config import apply_overrides, config_path
 
         base = PipelineCfg.from_json(config_path(str(config))) if config else PipelineCfg()
-        out = default_out(apply_overrides(base, list(overrides)))
+        out = claim_out(apply_overrides(base, list(overrides)))
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     cmd += ["--out", str(out)]

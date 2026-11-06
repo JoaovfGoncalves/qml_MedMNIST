@@ -1,0 +1,1005 @@
+[stage] supernet started
+Features pneumoniamnist_224/pneumonia_emeds_64 (64 per row) — normal (training) class 'pneumonia' | Train: 200 | Validation: 50 (carved from train; 17 duplicate rows dropped) | Test: 624 (390 normal / 234 anomaly)
+
+==============================
+ STARTING SUPERNET TRAINING
+==============================
+
+Baseline Strategy: Uniform Sampling with Gumbel-Softmax
+Epoch 000 | Loss: 0.092001 | Expert: 1
+Epoch 010 | Loss: 0.148933 | Expert: 1
+Epoch 020 | Loss: 0.035618 | Expert: 3
+Epoch 030 | Loss: 0.090713 | Expert: 0
+Epoch 040 | Loss: 0.222374 | Expert: 0
+Epoch 050 | Loss: 0.077374 | Expert: 1
+Epoch 060 | Loss: 0.068485 | Expert: 1
+Epoch 070 | Loss: 0.078260 | Expert: 0
+Epoch 080 | Loss: 0.066726 | Expert: 1
+Epoch 090 | Loss: 0.095946 | Expert: 4
+Epoch 100 | Loss: 0.087414 | Expert: 3
+Epoch 110 | Loss: 0.107520 | Expert: 1
+Epoch 120 | Loss: 0.278979 | Expert: 1
+Epoch 130 | Loss: 0.276152 | Expert: 2
+Epoch 140 | Loss: 0.123823 | Expert: 0
+Epoch 150 | Loss: 0.149430 | Expert: 1
+Epoch 160 | Loss: 0.056859 | Expert: 0
+Epoch 170 | Loss: 0.154259 | Expert: 3
+Epoch 180 | Loss: 0.106463 | Expert: 0
+Epoch 190 | Loss: 0.056437 | Expert: 1
+Epoch 200 | Loss: 0.099557 | Expert: 0
+Epoch 210 | Loss: 0.064974 | Expert: 0
+Epoch 220 | Loss: 0.177184 | Expert: 3
+Epoch 230 | Loss: 0.136402 | Expert: 3
+Epoch 240 | Loss: 0.088573 | Expert: 4
+Epoch 250 | Loss: 0.147016 | Expert: 4
+Epoch 260 | Loss: 0.078223 | Expert: 4
+Epoch 270 | Loss: 0.098548 | Expert: 1
+Epoch 280 | Loss: 0.079633 | Expert: 3
+Epoch 290 | Loss: 0.108200 | Expert: 4
+Epoch 300 | Loss: 0.054801 | Expert: 4
+Epoch 310 | Loss: 0.083367 | Expert: 1
+Epoch 320 | Loss: 0.110347 | Expert: 3
+Epoch 330 | Loss: 0.152340 | Expert: 4
+Epoch 340 | Loss: 0.086817 | Expert: 3
+Epoch 350 | Loss: 0.106364 | Expert: 0
+Epoch 360 | Loss: 0.144273 | Expert: 1
+Epoch 370 | Loss: 0.091981 | Expert: 0
+Epoch 380 | Loss: 0.068301 | Expert: 1
+Epoch 390 | Loss: 0.081274 | Expert: 1
+
+Saving supernet weights...
+Success! Supernet training complete. Output folder: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/supernet
+floor active in 98.8% of evaluations
+median Delta: 0.003282
+[stage] supernet done in 0.2 min
+[stage] search started
+[I 2026-11-06 04:35:35,763] A new study created in memory with name: no-name-627904ae-6bd5-4257-8b23-04b5c2c07edc
+[I 2026-11-06 04:35:35,803] Trial 0 finished with value: 0.004723287606389794 and parameters: {'layer_0': 26, 'layer_1': 46, 'layer_2': 0}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:35,853] Trial 1 finished with value: 0.010642473949907437 and parameters: {'layer_0': 19, 'layer_1': 9, 'layer_2': 5}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:35,899] Trial 2 finished with value: 0.008568783528738308 and parameters: {'layer_0': 11, 'layer_1': 22, 'layer_2': 25}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:35,943] Trial 3 finished with value: 0.008879251910698126 and parameters: {'layer_0': 34, 'layer_1': 26, 'layer_2': 43}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:35,989] Trial 4 finished with value: 0.010096252449757835 and parameters: {'layer_0': 13, 'layer_1': 56, 'layer_2': 1}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,031] Trial 5 finished with value: 0.006564903032431807 and parameters: {'layer_0': 42, 'layer_1': 26, 'layer_2': 35}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,075] Trial 6 finished with value: 0.006008478589458175 and parameters: {'layer_0': 8, 'layer_1': 12, 'layer_2': 51}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,116] Trial 7 finished with value: 0.008937678419082242 and parameters: {'layer_0': 61, 'layer_1': 20, 'layer_2': 44}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,152] Trial 8 finished with value: 0.011470346499376392 and parameters: {'layer_0': 56, 'layer_1': 57, 'layer_2': 5}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,197] Trial 9 finished with value: 0.008925542942712222 and parameters: {'layer_0': 2, 'layer_1': 10, 'layer_2': 56}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,246] Trial 10 finished with value: 0.007145576919724604 and parameters: {'layer_0': 24, 'layer_1': 46, 'layer_2': 18}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,296] Trial 11 finished with value: 0.007733793904755069 and parameters: {'layer_0': 2, 'layer_1': 40, 'layer_2': 60}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,341] Trial 12 finished with value: 0.010606566264320612 and parameters: {'layer_0': 32, 'layer_1': 1, 'layer_2': 17}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,382] Trial 13 finished with value: 0.005261987353121423 and parameters: {'layer_0': 45, 'layer_1': 38, 'layer_2': 48}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,428] Trial 14 finished with value: 0.004782499630528354 and parameters: {'layer_0': 45, 'layer_1': 36, 'layer_2': 34}. Best is trial 0 with value: 0.004723287606389794.
+[I 2026-11-06 04:35:36,474] Trial 15 finished with value: 0.004517754164443278 and parameters: {'layer_0': 43, 'layer_1': 47, 'layer_2': 33}. Best is trial 15 with value: 0.004517754164443278.
+[I 2026-11-06 04:35:36,514] Trial 16 finished with value: 0.009543748777041393 and parameters: {'layer_0': 27, 'layer_1': 49, 'layer_2': 25}. Best is trial 15 with value: 0.004517754164443278.
+[I 2026-11-06 04:35:36,560] Trial 17 finished with value: 0.004915031811040691 and parameters: {'layer_0': 38, 'layer_1': 61, 'layer_2': 16}. Best is trial 15 with value: 0.004517754164443278.
+[I 2026-11-06 04:35:36,603] Trial 18 finished with value: 0.00951116879949314 and parameters: {'layer_0': 53, 'layer_1': 47, 'layer_2': 26}. Best is trial 15 with value: 0.004517754164443278.
+[I 2026-11-06 04:35:36,647] Trial 19 finished with value: 0.00819734818562044 and parameters: {'layer_0': 21, 'layer_1': 52, 'layer_2': 40}. Best is trial 15 with value: 0.004517754164443278.
+[I 2026-11-06 04:35:36,688] Trial 20 finished with value: 0.004595712120047678 and parameters: {'layer_0': 50, 'layer_1': 42, 'layer_2': 11}. Best is trial 15 with value: 0.004517754164443278.
+[I 2026-11-06 04:35:36,729] Trial 21 finished with value: 0.012771357352802245 and parameters: {'layer_0': 51, 'layer_1': 41, 'layer_2': 10}. Best is trial 15 with value: 0.004517754164443278.
+[I 2026-11-06 04:35:36,780] Trial 22 finished with value: 0.004194242010844571 and parameters: {'layer_0': 38, 'layer_1': 33, 'layer_2': 0}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:36,827] Trial 23 finished with value: 0.004575656850810859 and parameters: {'layer_0': 40, 'layer_1': 33, 'layer_2': 10}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:36,874] Trial 24 finished with value: 0.00732073804419449 and parameters: {'layer_0': 38, 'layer_1': 32, 'layer_2': 10}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:36,919] Trial 25 finished with value: 0.006533775931106236 and parameters: {'layer_0': 38, 'layer_1': 34, 'layer_2': 29}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:36,968] Trial 26 finished with value: 0.007011261574359241 and parameters: {'layer_0': 46, 'layer_1': 28, 'layer_2': 19}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,011] Trial 27 finished with value: 0.009686530082549386 and parameters: {'layer_0': 32, 'layer_1': 19, 'layer_2': 5}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,061] Trial 28 finished with value: 0.016919485208002797 and parameters: {'layer_0': 62, 'layer_1': 29, 'layer_2': 13}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,108] Trial 29 finished with value: 0.00821888355807148 and parameters: {'layer_0': 29, 'layer_1': 53, 'layer_2': 2}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,155] Trial 30 finished with value: 0.00977271302066462 and parameters: {'layer_0': 36, 'layer_1': 45, 'layer_2': 0}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,203] Trial 31 finished with value: 0.006280914508989776 and parameters: {'layer_0': 50, 'layer_1': 44, 'layer_2': 10}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,248] Trial 32 finished with value: 0.006219021524550656 and parameters: {'layer_0': 41, 'layer_1': 42, 'layer_2': 8}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,293] Trial 33 finished with value: 0.009023300809987873 and parameters: {'layer_0': 57, 'layer_1': 35, 'layer_2': 21}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,333] Trial 34 finished with value: 0.008348231499233163 and parameters: {'layer_0': 48, 'layer_1': 31, 'layer_2': 13}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,375] Trial 35 finished with value: 0.012073127344259213 and parameters: {'layer_0': 42, 'layer_1': 23, 'layer_2': 23}. Best is trial 22 with value: 0.004194242010844571.
+[I 2026-11-06 04:35:37,426] Trial 36 finished with value: 0.004040175193603015 and parameters: {'layer_0': 54, 'layer_1': 38, 'layer_2': 38}. Best is trial 36 with value: 0.004040175193603015.
+[I 2026-11-06 04:35:37,475] Trial 37 finished with value: 0.009126080135248191 and parameters: {'layer_0': 57, 'layer_1': 39, 'layer_2': 39}. Best is trial 36 with value: 0.004040175193603015.
+[I 2026-11-06 04:35:37,520] Trial 38 finished with value: 0.01016463098456541 and parameters: {'layer_0': 54, 'layer_1': 24, 'layer_2': 31}. Best is trial 36 with value: 0.004040175193603015.
+[I 2026-11-06 04:35:37,570] Trial 39 finished with value: 0.0035230041384791706 and parameters: {'layer_0': 41, 'layer_1': 17, 'layer_2': 37}. Best is trial 39 with value: 0.0035230041384791706.
+[I 2026-11-06 04:35:37,622] Trial 40 finished with value: 0.008476910225456854 and parameters: {'layer_0': 34, 'layer_1': 17, 'layer_2': 35}. Best is trial 39 with value: 0.0035230041384791706.
+[I 2026-11-06 04:35:37,670] Trial 41 finished with value: 0.0033235870813815723 and parameters: {'layer_0': 41, 'layer_1': 37, 'layer_2': 41}. Best is trial 41 with value: 0.0033235870813815723.
+[I 2026-11-06 04:35:37,716] Trial 42 finished with value: 0.008055698206027022 and parameters: {'layer_0': 44, 'layer_1': 16, 'layer_2': 45}. Best is trial 41 with value: 0.0033235870813815723.
+[I 2026-11-06 04:35:37,770] Trial 43 finished with value: 0.008289245835966434 and parameters: {'layer_0': 34, 'layer_1': 37, 'layer_2': 38}. Best is trial 41 with value: 0.0033235870813815723.
+[I 2026-11-06 04:35:37,822] Trial 44 finished with value: 0.0033155506470272946 and parameters: {'layer_0': 47, 'layer_1': 50, 'layer_2': 42}. Best is trial 44 with value: 0.0033155506470272946.
+[I 2026-11-06 04:35:37,864] Trial 45 finished with value: 0.0033985056404601437 and parameters: {'layer_0': 60, 'layer_1': 4, 'layer_2': 52}. Best is trial 44 with value: 0.0033155506470272946.
+[I 2026-11-06 04:35:37,910] Trial 46 finished with value: 0.006581311510218208 and parameters: {'layer_0': 60, 'layer_1': 4, 'layer_2': 53}. Best is trial 44 with value: 0.0033155506470272946.
+[I 2026-11-06 04:35:37,960] Trial 47 finished with value: 0.0028355481441740614 and parameters: {'layer_0': 60, 'layer_1': 5, 'layer_2': 46}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,008] Trial 48 finished with value: 0.007942207750011707 and parameters: {'layer_0': 63, 'layer_1': 6, 'layer_2': 48}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,048] Trial 49 finished with value: 0.011161232815067899 and parameters: {'layer_0': 60, 'layer_1': 11, 'layer_2': 63}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,098] Trial 50 finished with value: 0.010989534547052992 and parameters: {'layer_0': 14, 'layer_1': 14, 'layer_2': 55}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,142] Trial 51 finished with value: 0.012339092519977122 and parameters: {'layer_0': 55, 'layer_1': 0, 'layer_2': 42}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,193] Trial 52 finished with value: 0.005699524339175187 and parameters: {'layer_0': 58, 'layer_1': 7, 'layer_2': 47}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,243] Trial 53 finished with value: 0.013883600560833691 and parameters: {'layer_0': 52, 'layer_1': 3, 'layer_2': 42}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,289] Trial 54 finished with value: 0.011666581892806642 and parameters: {'layer_0': 48, 'layer_1': 13, 'layer_2': 51}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,343] Trial 55 finished with value: 0.008502457314755943 and parameters: {'layer_0': 59, 'layer_1': 5, 'layer_2': 37}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,391] Trial 56 finished with value: 0.004289589625753993 and parameters: {'layer_0': 47, 'layer_1': 61, 'layer_2': 45}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,432] Trial 57 finished with value: 0.0062536859584573475 and parameters: {'layer_0': 55, 'layer_1': 57, 'layer_2': 59}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,478] Trial 58 finished with value: 0.006460787566061035 and parameters: {'layer_0': 50, 'layer_1': 2, 'layer_2': 51}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,523] Trial 59 finished with value: 0.0066934707388249335 and parameters: {'layer_0': 63, 'layer_1': 7, 'layer_2': 37}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,571] Trial 60 finished with value: 0.0041283327296691855 and parameters: {'layer_0': 55, 'layer_1': 8, 'layer_2': 40}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,618] Trial 61 finished with value: 0.006514871111532282 and parameters: {'layer_0': 53, 'layer_1': 9, 'layer_2': 41}. Best is trial 47 with value: 0.0028355481441740614.
+[I 2026-11-06 04:35:38,667] Trial 62 finished with value: 0.002801107376000047 and parameters: {'layer_0': 55, 'layer_1': 9, 'layer_2': 44}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:38,716] Trial 63 finished with value: 0.006874196334952831 and parameters: {'layer_0': 61, 'layer_1': 10, 'layer_2': 47}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:38,757] Trial 64 finished with value: 0.007967917845740394 and parameters: {'layer_0': 58, 'layer_1': 20, 'layer_2': 44}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:38,801] Trial 65 finished with value: 0.0069495612253907815 and parameters: {'layer_0': 49, 'layer_1': 53, 'layer_2': 33}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:38,845] Trial 66 finished with value: 0.0046309913428823615 and parameters: {'layer_0': 52, 'layer_1': 49, 'layer_2': 50}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:38,891] Trial 67 finished with value: 0.008208702640162185 and parameters: {'layer_0': 44, 'layer_1': 26, 'layer_2': 35}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:38,939] Trial 68 finished with value: 0.01179475100552905 and parameters: {'layer_0': 45, 'layer_1': 0, 'layer_2': 31}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:38,991] Trial 69 finished with value: 0.015567262616233118 and parameters: {'layer_0': 40, 'layer_1': 14, 'layer_2': 49}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,037] Trial 70 finished with value: 0.008510258879958436 and parameters: {'layer_0': 47, 'layer_1': 2, 'layer_2': 43}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,083] Trial 71 finished with value: 0.010686610052633496 and parameters: {'layer_0': 56, 'layer_1': 9, 'layer_2': 40}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,128] Trial 72 finished with value: 0.005871424227285929 and parameters: {'layer_0': 52, 'layer_1': 6, 'layer_2': 45}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,177] Trial 73 finished with value: 0.006407885298467517 and parameters: {'layer_0': 54, 'layer_1': 7, 'layer_2': 37}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,214] Trial 74 finished with value: 0.007601709090746517 and parameters: {'layer_0': 56, 'layer_1': 30, 'layer_2': 40}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,261] Trial 75 finished with value: 0.011168016974624911 and parameters: {'layer_0': 59, 'layer_1': 17, 'layer_2': 46}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,302] Trial 76 finished with value: 0.004821041944722084 and parameters: {'layer_0': 61, 'layer_1': 12, 'layer_2': 29}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,343] Trial 77 finished with value: 0.0051677628028142285 and parameters: {'layer_0': 50, 'layer_1': 9, 'layer_2': 54}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,390] Trial 78 finished with value: 0.006775598955357492 and parameters: {'layer_0': 29, 'layer_1': 43, 'layer_2': 43}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,431] Trial 79 finished with value: 0.003998139898281412 and parameters: {'layer_0': 42, 'layer_1': 4, 'layer_2': 36}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,478] Trial 80 finished with value: 0.006531770941905378 and parameters: {'layer_0': 42, 'layer_1': 4, 'layer_2': 36}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,522] Trial 81 finished with value: 0.005169737251739404 and parameters: {'layer_0': 40, 'layer_1': 39, 'layer_2': 38}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,565] Trial 82 finished with value: 0.003716937756133278 and parameters: {'layer_0': 37, 'layer_1': 63, 'layer_2': 33}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,607] Trial 83 finished with value: 0.00969059579686129 and parameters: {'layer_0': 37, 'layer_1': 50, 'layer_2': 27}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,651] Trial 84 finished with value: 0.005419390223551887 and parameters: {'layer_0': 35, 'layer_1': 63, 'layer_2': 33}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,694] Trial 85 finished with value: 0.007488436570345057 and parameters: {'layer_0': 39, 'layer_1': 55, 'layer_2': 29}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,740] Trial 86 finished with value: 0.009264256582120116 and parameters: {'layer_0': 43, 'layer_1': 58, 'layer_2': 34}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,787] Trial 87 finished with value: 0.003678148643738367 and parameters: {'layer_0': 33, 'layer_1': 4, 'layer_2': 57}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,834] Trial 88 finished with value: 0.007297865313502305 and parameters: {'layer_0': 31, 'layer_1': 4, 'layer_2': 61}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,877] Trial 89 finished with value: 0.007841875582110287 and parameters: {'layer_0': 33, 'layer_1': 2, 'layer_2': 58}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,924] Trial 90 finished with value: 0.0073832865702575965 and parameters: {'layer_0': 36, 'layer_1': 47, 'layer_2': 53}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:39,970] Trial 91 finished with value: 0.003294349913899031 and parameters: {'layer_0': 30, 'layer_1': 5, 'layer_2': 57}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,022] Trial 92 finished with value: 0.00601585113565573 and parameters: {'layer_0': 26, 'layer_1': 5, 'layer_2': 58}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,064] Trial 93 finished with value: 0.0059377801161779 and parameters: {'layer_0': 22, 'layer_1': 3, 'layer_2': 57}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,113] Trial 94 finished with value: 0.0077599703830558584 and parameters: {'layer_0': 29, 'layer_1': 0, 'layer_2': 55}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,149] Trial 95 finished with value: 0.008453048573246545 and parameters: {'layer_0': 37, 'layer_1': 6, 'layer_2': 62}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,196] Trial 96 finished with value: 0.007089278556963343 and parameters: {'layer_0': 30, 'layer_1': 1, 'layer_2': 49}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,243] Trial 97 finished with value: 0.005997665367254929 and parameters: {'layer_0': 24, 'layer_1': 12, 'layer_2': 42}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,280] Trial 98 finished with value: 0.006047665749569472 and parameters: {'layer_0': 33, 'layer_1': 5, 'layer_2': 52}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,325] Trial 99 finished with value: 0.005292794379475059 and parameters: {'layer_0': 39, 'layer_1': 11, 'layer_2': 47}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,369] Trial 100 finished with value: 0.0035769560660170348 and parameters: {'layer_0': 5, 'layer_1': 8, 'layer_2': 39}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,415] Trial 101 finished with value: 0.003979322944693966 and parameters: {'layer_0': 11, 'layer_1': 7, 'layer_2': 39}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,466] Trial 102 finished with value: 0.007481740176134271 and parameters: {'layer_0': 0, 'layer_1': 7, 'layer_2': 41}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,509] Trial 103 finished with value: 0.007706467106286377 and parameters: {'layer_0': 8, 'layer_1': 15, 'layer_2': 39}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,555] Trial 104 finished with value: 0.006552788671748074 and parameters: {'layer_0': 16, 'layer_1': 11, 'layer_2': 44}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,596] Trial 105 finished with value: 0.007265492003201574 and parameters: {'layer_0': 7, 'layer_1': 9, 'layer_2': 39}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,642] Trial 106 finished with value: 0.00398633569829083 and parameters: {'layer_0': 5, 'layer_1': 8, 'layer_2': 56}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,689] Trial 107 finished with value: 0.007403828892150098 and parameters: {'layer_0': 18, 'layer_1': 3, 'layer_2': 43}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,735] Trial 108 finished with value: 0.0035292495348237074 and parameters: {'layer_0': 12, 'layer_1': 59, 'layer_2': 32}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,778] Trial 109 finished with value: 0.010188352014758746 and parameters: {'layer_0': 5, 'layer_1': 61, 'layer_2': 31}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,825] Trial 110 finished with value: 0.011420728048852009 and parameters: {'layer_0': 10, 'layer_1': 59, 'layer_2': 34}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,873] Trial 111 finished with value: 0.005012090640873723 and parameters: {'layer_0': 11, 'layer_1': 63, 'layer_2': 60}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,934] Trial 112 finished with value: 0.005376896764649345 and parameters: {'layer_0': 14, 'layer_1': 62, 'layer_2': 41}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:40,981] Trial 113 finished with value: 0.007062122440966571 and parameters: {'layer_0': 4, 'layer_1': 55, 'layer_2': 46}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:41,043] Trial 114 finished with value: 0.005582277579117308 and parameters: {'layer_0': 12, 'layer_1': 59, 'layer_2': 32}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:41,084] Trial 115 finished with value: 0.0045646810312417185 and parameters: {'layer_0': 8, 'layer_1': 6, 'layer_2': 36}. Best is trial 62 with value: 0.002801107376000047.
+[I 2026-11-06 04:35:41,127] Trial 116 finished with value: 0.002770952567916967 and parameters: {'layer_0': 2, 'layer_1': 8, 'layer_2': 38}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,176] Trial 117 finished with value: 0.006474734773657272 and parameters: {'layer_0': 2, 'layer_1': 20, 'layer_2': 30}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,217] Trial 118 finished with value: 0.006826426330133805 and parameters: {'layer_0': 3, 'layer_1': 10, 'layer_2': 35}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,270] Trial 119 finished with value: 0.0054786390035614745 and parameters: {'layer_0': 0, 'layer_1': 8, 'layer_2': 49}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,311] Trial 120 finished with value: 0.007272861709810515 and parameters: {'layer_0': 46, 'layer_1': 28, 'layer_2': 38}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,359] Trial 121 finished with value: 0.009308344936688653 and parameters: {'layer_0': 1, 'layer_1': 24, 'layer_2': 41}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,405] Trial 122 finished with value: 0.0075996645210724715 and parameters: {'layer_0': 62, 'layer_1': 1, 'layer_2': 37}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,454] Trial 123 finished with value: 0.006488291124884389 and parameters: {'layer_0': 19, 'layer_1': 60, 'layer_2': 42}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,496] Trial 124 finished with value: 0.006793156408585116 and parameters: {'layer_0': 41, 'layer_1': 7, 'layer_2': 39}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,547] Trial 125 finished with value: 0.00783053375564123 and parameters: {'layer_0': 35, 'layer_1': 5, 'layer_2': 45}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,593] Trial 126 finished with value: 0.005886283024831705 and parameters: {'layer_0': 6, 'layer_1': 3, 'layer_2': 32}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,635] Trial 127 finished with value: 0.012890234894166764 and parameters: {'layer_0': 10, 'layer_1': 18, 'layer_2': 54}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,682] Trial 128 finished with value: 0.0047978567766292345 and parameters: {'layer_0': 59, 'layer_1': 51, 'layer_2': 40}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,726] Trial 129 finished with value: 0.005295618025411622 and parameters: {'layer_0': 44, 'layer_1': 8, 'layer_2': 44}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,766] Trial 130 finished with value: 0.0077896316642970835 and parameters: {'layer_0': 57, 'layer_1': 45, 'layer_2': 35}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,812] Trial 131 finished with value: 0.00622043898119546 and parameters: {'layer_0': 3, 'layer_1': 8, 'layer_2': 56}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,854] Trial 132 finished with value: 0.005735812221696866 and parameters: {'layer_0': 7, 'layer_1': 10, 'layer_2': 59}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,902] Trial 133 finished with value: 0.007399057641891124 and parameters: {'layer_0': 9, 'layer_1': 5, 'layer_2': 57}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,946] Trial 134 finished with value: 0.006869107593341569 and parameters: {'layer_0': 5, 'layer_1': 14, 'layer_2': 52}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:41,989] Trial 135 finished with value: 0.008417687354459738 and parameters: {'layer_0': 4, 'layer_1': 13, 'layer_2': 37}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,032] Trial 136 finished with value: 0.0054674586445397225 and parameters: {'layer_0': 37, 'layer_1': 6, 'layer_2': 57}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,069] Trial 137 finished with value: 0.006300988845355482 and parameters: {'layer_0': 15, 'layer_1': 2, 'layer_2': 55}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,111] Trial 138 finished with value: 0.008632413419760591 and parameters: {'layer_0': 35, 'layer_1': 4, 'layer_2': 39}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,153] Trial 139 finished with value: 0.0037106457201765254 and parameters: {'layer_0': 2, 'layer_1': 8, 'layer_2': 34}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,203] Trial 140 finished with value: 0.009891818172410487 and parameters: {'layer_0': 1, 'layer_1': 10, 'layer_2': 33}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,251] Trial 141 finished with value: 0.008309689318976262 and parameters: {'layer_0': 27, 'layer_1': 8, 'layer_2': 36}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,301] Trial 142 finished with value: 0.011061207241935477 and parameters: {'layer_0': 2, 'layer_1': 6, 'layer_2': 26}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,344] Trial 143 finished with value: 0.0065012550836036406 and parameters: {'layer_0': 5, 'layer_1': 35, 'layer_2': 43}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,395] Trial 144 finished with value: 0.004487063859587079 and parameters: {'layer_0': 6, 'layer_1': 4, 'layer_2': 34}. Best is trial 116 with value: 0.002770952567916967.
+[I 2026-11-06 04:35:42,439] Trial 145 finished with value: 0.002463879931769806 and parameters: {'layer_0': 3, 'layer_1': 11, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,495] Trial 146 finished with value: 0.003966925576187435 and parameters: {'layer_0': 3, 'layer_1': 12, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,541] Trial 147 finished with value: 0.0050541277810795876 and parameters: {'layer_0': 0, 'layer_1': 16, 'layer_2': 41}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,578] Trial 148 finished with value: 0.002463879931769806 and parameters: {'layer_0': 3, 'layer_1': 11, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,621] Trial 149 finished with value: 0.005744020202470248 and parameters: {'layer_0': 39, 'layer_1': 13, 'layer_2': 35}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,669] Trial 150 finished with value: 0.004815874580315413 and parameters: {'layer_0': 1, 'layer_1': 11, 'layer_2': 37}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,713] Trial 151 finished with value: 0.003966925576187435 and parameters: {'layer_0': 3, 'layer_1': 12, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,752] Trial 152 finished with value: 0.003987514344649388 and parameters: {'layer_0': 4, 'layer_1': 11, 'layer_2': 40}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,799] Trial 153 finished with value: 0.006859004320965882 and parameters: {'layer_0': 3, 'layer_1': 56, 'layer_2': 33}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,847] Trial 154 finished with value: 0.004322125583988869 and parameters: {'layer_0': 60, 'layer_1': 9, 'layer_2': 36}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,893] Trial 155 finished with value: 0.010315089100503296 and parameters: {'layer_0': 2, 'layer_1': 53, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,941] Trial 156 finished with value: 0.006751501274918475 and parameters: {'layer_0': 32, 'layer_1': 15, 'layer_2': 28}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:42,988] Trial 157 finished with value: 0.005189738457640735 and parameters: {'layer_0': 41, 'layer_1': 9, 'layer_2': 42}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,037] Trial 158 finished with value: 0.005201788625666978 and parameters: {'layer_0': 6, 'layer_1': 48, 'layer_2': 46}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,093] Trial 159 finished with value: 0.005531946117648365 and parameters: {'layer_0': 1, 'layer_1': 12, 'layer_2': 34}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,135] Trial 160 finished with value: 0.007612720657358564 and parameters: {'layer_0': 63, 'layer_1': 22, 'layer_2': 31}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,187] Trial 161 finished with value: 0.014503872348733347 and parameters: {'layer_0': 3, 'layer_1': 11, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,229] Trial 162 finished with value: 0.007409969148197183 and parameters: {'layer_0': 4, 'layer_1': 12, 'layer_2': 40}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,268] Trial 163 finished with value: 0.005779816018915347 and parameters: {'layer_0': 2, 'layer_1': 13, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,315] Trial 164 finished with value: 0.006924581634350118 and parameters: {'layer_0': 48, 'layer_1': 9, 'layer_2': 37}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,366] Trial 165 finished with value: 0.008381456987903282 and parameters: {'layer_0': 3, 'layer_1': 63, 'layer_2': 35}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,404] Trial 166 finished with value: 0.006918029243089062 and parameters: {'layer_0': 7, 'layer_1': 7, 'layer_2': 42}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,456] Trial 167 finished with value: 0.006311570688382699 and parameters: {'layer_0': 0, 'layer_1': 41, 'layer_2': 39}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,501] Trial 168 finished with value: 0.00360233614584859 and parameters: {'layer_0': 43, 'layer_1': 5, 'layer_2': 36}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,551] Trial 169 finished with value: 0.006360605325947627 and parameters: {'layer_0': 43, 'layer_1': 6, 'layer_2': 36}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,592] Trial 170 finished with value: 0.005577066403415667 and parameters: {'layer_0': 46, 'layer_1': 2, 'layer_2': 33}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,639] Trial 171 finished with value: 0.006196837391662729 and parameters: {'layer_0': 42, 'layer_1': 10, 'layer_2': 40}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,686] Trial 172 finished with value: 0.005380709905356703 and parameters: {'layer_0': 40, 'layer_1': 5, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,739] Trial 173 finished with value: 0.005425728047976887 and parameters: {'layer_0': 44, 'layer_1': 3, 'layer_2': 32}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,786] Trial 174 finished with value: 0.00727149171894984 and parameters: {'layer_0': 4, 'layer_1': 7, 'layer_2': 41}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,827] Trial 175 finished with value: 0.006526086395354227 and parameters: {'layer_0': 38, 'layer_1': 8, 'layer_2': 44}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,870] Trial 176 finished with value: 0.006550021001819704 and parameters: {'layer_0': 58, 'layer_1': 5, 'layer_2': 30}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,916] Trial 177 finished with value: 0.0066403323950968715 and parameters: {'layer_0': 2, 'layer_1': 61, 'layer_2': 36}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:43,964] Trial 178 finished with value: 0.005918062299799198 and parameters: {'layer_0': 41, 'layer_1': 33, 'layer_2': 43}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,014] Trial 179 finished with value: 0.006102815191611821 and parameters: {'layer_0': 5, 'layer_1': 15, 'layer_2': 34}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,058] Trial 180 finished with value: 0.006015653612139885 and parameters: {'layer_0': 51, 'layer_1': 10, 'layer_2': 37}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,113] Trial 181 finished with value: 0.009878333285567769 and parameters: {'layer_0': 21, 'layer_1': 7, 'layer_2': 39}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,160] Trial 182 finished with value: 0.0037407904703573277 and parameters: {'layer_0': 18, 'layer_1': 4, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,201] Trial 183 finished with value: 0.006252191464750478 and parameters: {'layer_0': 33, 'layer_1': 4, 'layer_2': 37}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,246] Trial 184 finished with value: 0.009951050833392735 and parameters: {'layer_0': 18, 'layer_1': 6, 'layer_2': 35}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,293] Trial 185 finished with value: 0.007377431590745453 and parameters: {'layer_0': 30, 'layer_1': 4, 'layer_2': 39}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,337] Trial 186 finished with value: 0.0045395704573650796 and parameters: {'layer_0': 61, 'layer_1': 0, 'layer_2': 41}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,379] Trial 187 finished with value: 0.010018814458794946 and parameters: {'layer_0': 25, 'layer_1': 12, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,418] Trial 188 finished with value: 0.004706235571137728 and parameters: {'layer_0': 13, 'layer_1': 3, 'layer_2': 40}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,461] Trial 189 finished with value: 0.009584140145673627 and parameters: {'layer_0': 36, 'layer_1': 57, 'layer_2': 48}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,508] Trial 190 finished with value: 0.01079149390692028 and parameters: {'layer_0': 8, 'layer_1': 8, 'layer_2': 60}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,557] Trial 191 finished with value: 0.0039038780927410687 and parameters: {'layer_0': 11, 'layer_1': 6, 'layer_2': 39}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,601] Trial 192 finished with value: 0.009430858038986318 and parameters: {'layer_0': 6, 'layer_1': 5, 'layer_2': 37}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,650] Trial 193 finished with value: 0.00773019179809596 and parameters: {'layer_0': 1, 'layer_1': 9, 'layer_2': 36}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,699] Trial 194 finished with value: 0.005226629405652988 and parameters: {'layer_0': 3, 'layer_1': 1, 'layer_2': 40}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,748] Trial 195 finished with value: 0.0066093539056174735 and parameters: {'layer_0': 16, 'layer_1': 6, 'layer_2': 63}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,797] Trial 196 finished with value: 0.00887564135806272 and parameters: {'layer_0': 23, 'layer_1': 3, 'layer_2': 42}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,851] Trial 197 finished with value: 0.006017826526081955 and parameters: {'layer_0': 38, 'layer_1': 7, 'layer_2': 35}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,895] Trial 198 finished with value: 0.0053403476112203595 and parameters: {'layer_0': 12, 'layer_1': 59, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,942] Trial 199 finished with value: 0.006751030863122664 and parameters: {'layer_0': 43, 'layer_1': 10, 'layer_2': 39}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:44,984] Trial 200 finished with value: 0.0029395293707771674 and parameters: {'layer_0': 2, 'layer_1': 5, 'layer_2': 33}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,026] Trial 201 finished with value: 0.009109329766096975 and parameters: {'layer_0': 2, 'layer_1': 5, 'layer_2': 33}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,078] Trial 202 finished with value: 0.004738683919108119 and parameters: {'layer_0': 4, 'layer_1': 2, 'layer_2': 34}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,129] Trial 203 finished with value: 0.006865682853678735 and parameters: {'layer_0': 0, 'layer_1': 6, 'layer_2': 32}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,179] Trial 204 finished with value: 0.0057541585585655615 and parameters: {'layer_0': 2, 'layer_1': 8, 'layer_2': 36}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,234] Trial 205 finished with value: 0.00870983029401695 and parameters: {'layer_0': 5, 'layer_1': 4, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,277] Trial 206 finished with value: 0.003664961296981147 and parameters: {'layer_0': 56, 'layer_1': 14, 'layer_2': 30}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,324] Trial 207 finished with value: 0.006499374897349085 and parameters: {'layer_0': 57, 'layer_1': 9, 'layer_2': 30}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,368] Trial 208 finished with value: 0.004661400250121462 and parameters: {'layer_0': 55, 'layer_1': 5, 'layer_2': 28}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,423] Trial 209 finished with value: 0.004124324379776593 and parameters: {'layer_0': 60, 'layer_1': 14, 'layer_2': 31}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,473] Trial 210 finished with value: 0.004228128015817909 and parameters: {'layer_0': 40, 'layer_1': 37, 'layer_2': 51}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,516] Trial 211 finished with value: 0.00629803013728921 and parameters: {'layer_0': 53, 'layer_1': 12, 'layer_2': 34}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,582] Trial 212 finished with value: 0.005311074267354802 and parameters: {'layer_0': 3, 'layer_1': 13, 'layer_2': 41}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,641] Trial 213 finished with value: 0.012336972594570676 and parameters: {'layer_0': 59, 'layer_1': 11, 'layer_2': 45}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,687] Trial 214 finished with value: 0.008091808095735524 and parameters: {'layer_0': 10, 'layer_1': 7, 'layer_2': 32}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,734] Trial 215 finished with value: 0.006986817366134928 and parameters: {'layer_0': 62, 'layer_1': 16, 'layer_2': 38}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,775] Trial 216 finished with value: 0.007423802546303184 and parameters: {'layer_0': 45, 'layer_1': 10, 'layer_2': 35}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,828] Trial 217 finished with value: 0.007019589284916605 and parameters: {'layer_0': 20, 'layer_1': 13, 'layer_2': 30}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,872] Trial 218 finished with value: 0.007478491349687243 and parameters: {'layer_0': 4, 'layer_1': 3, 'layer_2': 58}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,917] Trial 219 finished with value: 0.006889447911556825 and parameters: {'layer_0': 56, 'layer_1': 8, 'layer_2': 37}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:45,960] Trial 220 finished with value: 0.009516515849260866 and parameters: {'layer_0': 1, 'layer_1': 54, 'layer_2': 43}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:46,004] Trial 221 finished with value: 0.008926525197857624 and parameters: {'layer_0': 12, 'layer_1': 6, 'layer_2': 39}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:46,054] Trial 222 finished with value: 0.010298826812510174 and parameters: {'layer_0': 9, 'layer_1': 11, 'layer_2': 41}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:46,104] Trial 223 finished with value: 0.008098578324126688 and parameters: {'layer_0': 0, 'layer_1': 7, 'layer_2': 39}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:46,144] Trial 224 finished with value: 0.003414964400482804 and parameters: {'layer_0': 3, 'layer_1': 4, 'layer_2': 40}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:46,190] Trial 225 finished with value: 0.005741852337211279 and parameters: {'layer_0': 3, 'layer_1': 4, 'layer_2': 40}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:46,244] Trial 226 finished with value: 0.007776331433296131 and parameters: {'layer_0': 6, 'layer_1': 26, 'layer_2': 53}. Best is trial 145 with value: 0.002463879931769806.
+[I 2026-11-06 04:35:46,287] Trial 227 finished with value: 0.0022365907645286657 and parameters: {'layer_0': 2, 'layer_1': 2, 'layer_2': 36}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,338] Trial 228 finished with value: 0.006903548412269162 and parameters: {'layer_0': 2, 'layer_1': 1, 'layer_2': 35}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,385] Trial 229 finished with value: 0.005401838784407925 and parameters: {'layer_0': 1, 'layer_1': 2, 'layer_2': 33}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,435] Trial 230 finished with value: 0.007523115165502305 and parameters: {'layer_0': 17, 'layer_1': 4, 'layer_2': 36}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,481] Trial 231 finished with value: 0.005864182796542889 and parameters: {'layer_0': 4, 'layer_1': 3, 'layer_2': 37}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,527] Trial 232 finished with value: 0.0036265029191667863 and parameters: {'layer_0': 3, 'layer_1': 5, 'layer_2': 40}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,585] Trial 233 finished with value: 0.006427493062726248 and parameters: {'layer_0': 27, 'layer_1': 5, 'layer_2': 42}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,639] Trial 234 finished with value: 0.009111760092239867 and parameters: {'layer_0': 5, 'layer_1': 2, 'layer_2': 40}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,683] Trial 235 finished with value: 0.005099223708282007 and parameters: {'layer_0': 2, 'layer_1': 5, 'layer_2': 39}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,729] Trial 236 finished with value: 0.005142581706042591 and parameters: {'layer_0': 34, 'layer_1': 6, 'layer_2': 43}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,782] Trial 237 finished with value: 0.003338197661945094 and parameters: {'layer_0': 3, 'layer_1': 4, 'layer_2': 56}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,830] Trial 238 finished with value: 0.00807097908487812 and parameters: {'layer_0': 1, 'layer_1': 4, 'layer_2': 55}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,890] Trial 239 finished with value: 0.007828930427473747 and parameters: {'layer_0': 58, 'layer_1': 3, 'layer_2': 55}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:46,943] Trial 240 finished with value: 0.004362645066408316 and parameters: {'layer_0': 49, 'layer_1': 1, 'layer_2': 57}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,005] Trial 241 finished with value: 0.007170471694472817 and parameters: {'layer_0': 4, 'layer_1': 4, 'layer_2': 58}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,070] Trial 242 finished with value: 0.009837718912072949 and parameters: {'layer_0': 3, 'layer_1': 6, 'layer_2': 56}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,132] Trial 243 finished with value: 0.006715314584600533 and parameters: {'layer_0': 3, 'layer_1': 62, 'layer_2': 59}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,190] Trial 244 finished with value: 0.004509950053401858 and parameters: {'layer_0': 2, 'layer_1': 5, 'layer_2': 37}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,244] Trial 245 finished with value: 0.005761397634354028 and parameters: {'layer_0': 39, 'layer_1': 7, 'layer_2': 42}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,297] Trial 246 finished with value: 0.0038147311620364737 and parameters: {'layer_0': 42, 'layer_1': 9, 'layer_2': 40}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,347] Trial 247 finished with value: 0.008751257633475458 and parameters: {'layer_0': 41, 'layer_1': 9, 'layer_2': 41}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,397] Trial 248 finished with value: 0.006757293740373231 and parameters: {'layer_0': 42, 'layer_1': 46, 'layer_2': 40}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,456] Trial 249 finished with value: 0.008867109494119733 and parameters: {'layer_0': 43, 'layer_1': 8, 'layer_2': 33}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,505] Trial 250 finished with value: 0.007993619079119232 and parameters: {'layer_0': 45, 'layer_1': 51, 'layer_2': 39}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,559] Trial 251 finished with value: 0.003296919666671734 and parameters: {'layer_0': 36, 'layer_1': 2, 'layer_2': 34}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,614] Trial 252 finished with value: 0.005098604112526831 and parameters: {'layer_0': 31, 'layer_1': 2, 'layer_2': 31}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,674] Trial 253 finished with value: 0.008905829494869611 and parameters: {'layer_0': 41, 'layer_1': 0, 'layer_2': 34}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,730] Trial 254 finished with value: 0.006194594717357399 and parameters: {'layer_0': 37, 'layer_1': 3, 'layer_2': 32}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,777] Trial 255 finished with value: 0.00858614933986537 and parameters: {'layer_0': 36, 'layer_1': 1, 'layer_2': 44}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,823] Trial 256 finished with value: 0.004498865402874482 and parameters: {'layer_0': 33, 'layer_1': 3, 'layer_2': 61}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,878] Trial 257 finished with value: 0.008516034550644966 and parameters: {'layer_0': 39, 'layer_1': 4, 'layer_2': 36}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,935] Trial 258 finished with value: 0.006338360954951004 and parameters: {'layer_0': 47, 'layer_1': 18, 'layer_2': 34}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:47,990] Trial 259 finished with value: 0.01045860484138661 and parameters: {'layer_0': 35, 'layer_1': 2, 'layer_2': 29}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,046] Trial 260 finished with value: 0.005073256189783579 and parameters: {'layer_0': 1, 'layer_1': 31, 'layer_2': 54}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,101] Trial 261 finished with value: 0.0067659321818175685 and parameters: {'layer_0': 60, 'layer_1': 5, 'layer_2': 35}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,148] Trial 262 finished with value: 0.004452610450145308 and parameters: {'layer_0': 37, 'layer_1': 9, 'layer_2': 33}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,203] Trial 263 finished with value: 0.012191156058706165 and parameters: {'layer_0': 5, 'layer_1': 4, 'layer_2': 46}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,257] Trial 264 finished with value: 0.008329039956549203 and parameters: {'layer_0': 44, 'layer_1': 60, 'layer_2': 50}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,310] Trial 265 finished with value: 0.00405554346768398 and parameters: {'layer_0': 53, 'layer_1': 7, 'layer_2': 36}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,364] Trial 266 finished with value: 0.00579183931404538 and parameters: {'layer_0': 61, 'layer_1': 6, 'layer_2': 42}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,407] Trial 267 finished with value: 0.01104902202192042 and parameters: {'layer_0': 38, 'layer_1': 44, 'layer_2': 37}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,460] Trial 268 finished with value: 0.00754246800354405 and parameters: {'layer_0': 0, 'layer_1': 10, 'layer_2': 41}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,515] Trial 269 finished with value: 0.005275778699153102 and parameters: {'layer_0': 42, 'layer_1': 40, 'layer_2': 38}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,568] Trial 270 finished with value: 0.006342762840859371 and parameters: {'layer_0': 2, 'layer_1': 2, 'layer_2': 57}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,615] Trial 271 finished with value: 0.007835924827900452 and parameters: {'layer_0': 34, 'layer_1': 8, 'layer_2': 35}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,664] Trial 272 finished with value: 0.003924610143214284 and parameters: {'layer_0': 4, 'layer_1': 5, 'layer_2': 32}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,706] Trial 273 finished with value: 0.0042332752491192425 and parameters: {'layer_0': 40, 'layer_1': 3, 'layer_2': 40}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,758] Trial 274 finished with value: 0.00487883562177204 and parameters: {'layer_0': 7, 'layer_1': 4, 'layer_2': 59}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,806] Trial 275 finished with value: 0.0035124254454169746 and parameters: {'layer_0': 32, 'layer_1': 7, 'layer_2': 44}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,852] Trial 276 finished with value: 0.004152902958424894 and parameters: {'layer_0': 31, 'layer_1': 6, 'layer_2': 46}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,901] Trial 277 finished with value: 0.005409966460261268 and parameters: {'layer_0': 57, 'layer_1': 7, 'layer_2': 43}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,950] Trial 278 finished with value: 0.007040467794680239 and parameters: {'layer_0': 30, 'layer_1': 5, 'layer_2': 31}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:48,998] Trial 279 finished with value: 0.007007812440798868 and parameters: {'layer_0': 33, 'layer_1': 0, 'layer_2': 2}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,046] Trial 280 finished with value: 0.005411322391330143 and parameters: {'layer_0': 32, 'layer_1': 58, 'layer_2': 45}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,099] Trial 281 finished with value: 0.007255598056165039 and parameters: {'layer_0': 51, 'layer_1': 21, 'layer_2': 47}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,150] Trial 282 finished with value: 0.008288258605973238 and parameters: {'layer_0': 36, 'layer_1': 29, 'layer_2': 44}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,194] Trial 283 finished with value: 0.005787768223462649 and parameters: {'layer_0': 63, 'layer_1': 7, 'layer_2': 34}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,245] Trial 284 finished with value: 0.00562626990634582 and parameters: {'layer_0': 28, 'layer_1': 5, 'layer_2': 29}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,289] Trial 285 finished with value: 0.008775556194591689 and parameters: {'layer_0': 3, 'layer_1': 49, 'layer_2': 36}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,341] Trial 286 finished with value: 0.005824410793416757 and parameters: {'layer_0': 55, 'layer_1': 3, 'layer_2': 52}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,380] Trial 287 finished with value: 0.007126406317023899 and parameters: {'layer_0': 1, 'layer_1': 8, 'layer_2': 44}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,430] Trial 288 finished with value: 0.006174795388470528 and parameters: {'layer_0': 5, 'layer_1': 6, 'layer_2': 37}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,477] Trial 289 finished with value: 0.004106041499480269 and parameters: {'layer_0': 2, 'layer_1': 1, 'layer_2': 56}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,528] Trial 290 finished with value: 0.005772823835323384 and parameters: {'layer_0': 35, 'layer_1': 4, 'layer_2': 48}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,577] Trial 291 finished with value: 0.014043680691834544 and parameters: {'layer_0': 4, 'layer_1': 62, 'layer_2': 34}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,625] Trial 292 finished with value: 0.0032821762355336463 and parameters: {'layer_0': 0, 'layer_1': 2, 'layer_2': 33}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,672] Trial 293 finished with value: 0.003754726847180989 and parameters: {'layer_0': 0, 'layer_1': 2, 'layer_2': 32}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,714] Trial 294 finished with value: 0.00999838650727351 and parameters: {'layer_0': 0, 'layer_1': 2, 'layer_2': 30}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,757] Trial 295 finished with value: 0.01778650056581255 and parameters: {'layer_0': 59, 'layer_1': 0, 'layer_2': 33}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,807] Trial 296 finished with value: 0.008535484515518325 and parameters: {'layer_0': 3, 'layer_1': 10, 'layer_2': 32}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,859] Trial 297 finished with value: 0.004704944336167017 and parameters: {'layer_0': 2, 'layer_1': 8, 'layer_2': 6}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,905] Trial 298 finished with value: 0.006997355247225877 and parameters: {'layer_0': 1, 'layer_1': 5, 'layer_2': 35}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:49,956] Trial 299 finished with value: 0.01017196987382315 and parameters: {'layer_0': 32, 'layer_1': 6, 'layer_2': 33}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:50,008] Trial 300 finished with value: 0.007065725483673983 and parameters: {'layer_0': 49, 'layer_1': 55, 'layer_2': 43}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:50,058] Trial 301 finished with value: 0.007488781911146273 and parameters: {'layer_0': 0, 'layer_1': 3, 'layer_2': 30}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:50,112] Trial 302 finished with value: 0.0068674364026770525 and parameters: {'layer_0': 2, 'layer_1': 15, 'layer_2': 54}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:50,153] Trial 303 finished with value: 0.004817288983954867 and parameters: {'layer_0': 6, 'layer_1': 7, 'layer_2': 35}. Best is trial 227 with value: 0.0022365907645286657.
+[I 2026-11-06 04:35:50,210] Trial 304 finished with value: 0.0022216013618483023 and parameters: {'layer_0': 4, 'layer_1': 11, 'layer_2': 58}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,257] Trial 305 finished with value: 0.008206535906399654 and parameters: {'layer_0': 4, 'layer_1': 11, 'layer_2': 58}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,311] Trial 306 finished with value: 0.003097526749084856 and parameters: {'layer_0': 5, 'layer_1': 9, 'layer_2': 61}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,362] Trial 307 finished with value: 0.012875713482924161 and parameters: {'layer_0': 7, 'layer_1': 11, 'layer_2': 59}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,416] Trial 308 finished with value: 0.010024794104253812 and parameters: {'layer_0': 6, 'layer_1': 12, 'layer_2': 61}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,462] Trial 309 finished with value: 0.00975143911129966 and parameters: {'layer_0': 4, 'layer_1': 42, 'layer_2': 63}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,511] Trial 310 finished with value: 0.0064192096887484154 and parameters: {'layer_0': 5, 'layer_1': 9, 'layer_2': 60}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,555] Trial 311 finished with value: 0.010459264579106902 and parameters: {'layer_0': 29, 'layer_1': 9, 'layer_2': 62}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,604] Trial 312 finished with value: 0.012643390221786913 and parameters: {'layer_0': 54, 'layer_1': 14, 'layer_2': 60}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,648] Trial 313 finished with value: 0.0063825358393213094 and parameters: {'layer_0': 3, 'layer_1': 35, 'layer_2': 58}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,691] Trial 314 finished with value: 0.005673808905750334 and parameters: {'layer_0': 6, 'layer_1': 25, 'layer_2': 27}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,740] Trial 315 finished with value: 0.004561364196214106 and parameters: {'layer_0': 46, 'layer_1': 10, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,786] Trial 316 finished with value: 0.005272348713028598 and parameters: {'layer_0': 4, 'layer_1': 1, 'layer_2': 22}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,836] Trial 317 finished with value: 0.00917316267143833 and parameters: {'layer_0': 57, 'layer_1': 4, 'layer_2': 55}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,887] Trial 318 finished with value: 0.011239710053314677 and parameters: {'layer_0': 62, 'layer_1': 13, 'layer_2': 57}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,934] Trial 319 finished with value: 0.009677883802356244 and parameters: {'layer_0': 2, 'layer_1': 3, 'layer_2': 62}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:50,988] Trial 320 finished with value: 0.007852985385007512 and parameters: {'layer_0': 59, 'layer_1': 7, 'layer_2': 42}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,035] Trial 321 finished with value: 0.015540349556984284 and parameters: {'layer_0': 5, 'layer_1': 11, 'layer_2': 45}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,086] Trial 322 finished with value: 0.006693872404336889 and parameters: {'layer_0': 1, 'layer_1': 52, 'layer_2': 53}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,134] Trial 323 finished with value: 0.002752288837257719 and parameters: {'layer_0': 8, 'layer_1': 5, 'layer_2': 56}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,178] Trial 324 finished with value: 0.005062644375859233 and parameters: {'layer_0': 8, 'layer_1': 5, 'layer_2': 56}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,229] Trial 325 finished with value: 0.011260489057671042 and parameters: {'layer_0': 8, 'layer_1': 8, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,279] Trial 326 finished with value: 0.0029942480418348955 and parameters: {'layer_0': 6, 'layer_1': 7, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,331] Trial 327 finished with value: 0.0025440142326384756 and parameters: {'layer_0': 6, 'layer_1': 6, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,379] Trial 328 finished with value: 0.004411969597177818 and parameters: {'layer_0': 6, 'layer_1': 6, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,426] Trial 329 finished with value: 0.014152015554040248 and parameters: {'layer_0': 8, 'layer_1': 7, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,474] Trial 330 finished with value: 0.005495228182482548 and parameters: {'layer_0': 6, 'layer_1': 8, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,521] Trial 331 finished with value: 0.0072306640738182635 and parameters: {'layer_0': 7, 'layer_1': 6, 'layer_2': 17}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,595] Trial 332 finished with value: 0.007971642413525862 and parameters: {'layer_0': 9, 'layer_1': 3, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,648] Trial 333 finished with value: 0.003042420129906225 and parameters: {'layer_0': 4, 'layer_1': 9, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,708] Trial 334 finished with value: 0.007534671925937779 and parameters: {'layer_0': 4, 'layer_1': 10, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,747] Trial 335 finished with value: 0.010062601071056122 and parameters: {'layer_0': 5, 'layer_1': 9, 'layer_2': 13}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,802] Trial 336 finished with value: 0.004260894665214759 and parameters: {'layer_0': 7, 'layer_1': 9, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,844] Trial 337 finished with value: 0.0054017716053537685 and parameters: {'layer_0': 5, 'layer_1': 8, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,894] Trial 338 finished with value: 0.007197916349396724 and parameters: {'layer_0': 6, 'layer_1': 7, 'layer_2': 42}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,939] Trial 339 finished with value: 0.007380694856475027 and parameters: {'layer_0': 4, 'layer_1': 38, 'layer_2': 59}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:51,987] Trial 340 finished with value: 0.0032197051700060876 and parameters: {'layer_0': 3, 'layer_1': 10, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,037] Trial 341 finished with value: 0.0042830013292182 and parameters: {'layer_0': 3, 'layer_1': 10, 'layer_2': 44}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,085] Trial 342 finished with value: 0.006758558588336135 and parameters: {'layer_0': 3, 'layer_1': 2, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,138] Trial 343 finished with value: 0.005442882806061434 and parameters: {'layer_0': 1, 'layer_1': 10, 'layer_2': 43}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,178] Trial 344 finished with value: 0.011276127930453786 and parameters: {'layer_0': 2, 'layer_1': 12, 'layer_2': 57}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,225] Trial 345 finished with value: 0.01724155340163477 and parameters: {'layer_0': 4, 'layer_1': 1, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,271] Trial 346 finished with value: 0.0056424210728021435 and parameters: {'layer_0': 0, 'layer_1': 11, 'layer_2': 54}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,314] Trial 347 finished with value: 0.006448473361008039 and parameters: {'layer_0': 5, 'layer_1': 4, 'layer_2': 56}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,368] Trial 348 finished with value: 0.004105773072357766 and parameters: {'layer_0': 3, 'layer_1': 6, 'layer_2': 46}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,420] Trial 349 finished with value: 0.003926832023142338 and parameters: {'layer_0': 6, 'layer_1': 8, 'layer_2': 51}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,473] Trial 350 finished with value: 0.005027582417125008 and parameters: {'layer_0': 9, 'layer_1': 32, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,521] Trial 351 finished with value: 0.006685544356235032 and parameters: {'layer_0': 2, 'layer_1': 5, 'layer_2': 42}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,586] Trial 352 finished with value: 0.008098169960194948 and parameters: {'layer_0': 25, 'layer_1': 7, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,631] Trial 353 finished with value: 0.008194648200278008 and parameters: {'layer_0': 1, 'layer_1': 27, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,673] Trial 354 finished with value: 0.007188431789419012 and parameters: {'layer_0': 4, 'layer_1': 10, 'layer_2': 49}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,719] Trial 355 finished with value: 0.01112418767848363 and parameters: {'layer_0': 3, 'layer_1': 0, 'layer_2': 61}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,767] Trial 356 finished with value: 0.015748529268065956 and parameters: {'layer_0': 7, 'layer_1': 23, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,820] Trial 357 finished with value: 0.007544594771421418 and parameters: {'layer_0': 5, 'layer_1': 47, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,869] Trial 358 finished with value: 0.00382165983222082 and parameters: {'layer_0': 0, 'layer_1': 9, 'layer_2': 43}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,925] Trial 359 finished with value: 0.005355660342154885 and parameters: {'layer_0': 2, 'layer_1': 4, 'layer_2': 55}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:52,975] Trial 360 finished with value: 0.00476500872459191 and parameters: {'layer_0': 47, 'layer_1': 19, 'layer_2': 53}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,027] Trial 361 finished with value: 0.005597861500888687 and parameters: {'layer_0': 5, 'layer_1': 2, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,076] Trial 362 finished with value: 0.008685449509774942 and parameters: {'layer_0': 61, 'layer_1': 6, 'layer_2': 58}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,127] Trial 363 finished with value: 0.012249313761286457 and parameters: {'layer_0': 3, 'layer_1': 3, 'layer_2': 44}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,173] Trial 364 finished with value: 0.008048065599733666 and parameters: {'layer_0': 1, 'layer_1': 9, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,222] Trial 365 finished with value: 0.004625759586851554 and parameters: {'layer_0': 14, 'layer_1': 7, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,267] Trial 366 finished with value: 0.0051752058563797314 and parameters: {'layer_0': 4, 'layer_1': 11, 'layer_2': 45}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,311] Trial 367 finished with value: 0.0030875580714029745 and parameters: {'layer_0': 7, 'layer_1': 4, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,362] Trial 368 finished with value: 0.00713128294926691 and parameters: {'layer_0': 7, 'layer_1': 4, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,408] Trial 369 finished with value: 0.008893125967408306 and parameters: {'layer_0': 8, 'layer_1': 2, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,457] Trial 370 finished with value: 0.008914662087276348 and parameters: {'layer_0': 50, 'layer_1': 5, 'layer_2': 42}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,507] Trial 371 finished with value: 0.003958064083799217 and parameters: {'layer_0': 52, 'layer_1': 4, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,551] Trial 372 finished with value: 0.006526278028547923 and parameters: {'layer_0': 6, 'layer_1': 8, 'layer_2': 60}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,601] Trial 373 finished with value: 0.010559704889922016 and parameters: {'layer_0': 3, 'layer_1': 6, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,649] Trial 374 finished with value: 0.006642145721929363 and parameters: {'layer_0': 2, 'layer_1': 3, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,701] Trial 375 finished with value: 0.006247768016761132 and parameters: {'layer_0': 5, 'layer_1': 5, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,744] Trial 376 finished with value: 0.0041867688139618645 and parameters: {'layer_0': 1, 'layer_1': 2, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,797] Trial 377 finished with value: 0.0042789915019072955 and parameters: {'layer_0': 4, 'layer_1': 6, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,846] Trial 378 finished with value: 0.004841615479861451 and parameters: {'layer_0': 6, 'layer_1': 7, 'layer_2': 47}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,888] Trial 379 finished with value: 0.005370800168077105 and parameters: {'layer_0': 58, 'layer_1': 11, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,935] Trial 380 finished with value: 0.004799180013315063 and parameters: {'layer_0': 7, 'layer_1': 1, 'layer_2': 42}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:53,981] Trial 381 finished with value: 0.0054117772003246375 and parameters: {'layer_0': 0, 'layer_1': 4, 'layer_2': 56}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,028] Trial 382 finished with value: 0.003084422041194348 and parameters: {'layer_0': 2, 'layer_1': 13, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,073] Trial 383 finished with value: 0.011208430201424514 and parameters: {'layer_0': 2, 'layer_1': 13, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,123] Trial 384 finished with value: 0.00515989259951944 and parameters: {'layer_0': 3, 'layer_1': 12, 'layer_2': 44}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,173] Trial 385 finished with value: 0.006683516204762308 and parameters: {'layer_0': 4, 'layer_1': 9, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,220] Trial 386 finished with value: 0.004483208838205989 and parameters: {'layer_0': 1, 'layer_1': 10, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,265] Trial 387 finished with value: 0.007329149846735267 and parameters: {'layer_0': 2, 'layer_1': 9, 'layer_2': 59}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,311] Trial 388 finished with value: 0.0046816948418635556 and parameters: {'layer_0': 4, 'layer_1': 5, 'layer_2': 43}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,356] Trial 389 finished with value: 0.0036692721825013434 and parameters: {'layer_0': 9, 'layer_1': 0, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,405] Trial 390 finished with value: 0.003173656855310349 and parameters: {'layer_0': 5, 'layer_1': 8, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,451] Trial 391 finished with value: 0.003745403669402035 and parameters: {'layer_0': 6, 'layer_1': 11, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,504] Trial 392 finished with value: 0.007139042924190126 and parameters: {'layer_0': 3, 'layer_1': 8, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,555] Trial 393 finished with value: 0.0037329031994928156 and parameters: {'layer_0': 5, 'layer_1': 3, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,605] Trial 394 finished with value: 0.0042648664323377845 and parameters: {'layer_0': 5, 'layer_1': 12, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,654] Trial 395 finished with value: 0.007329741776976618 and parameters: {'layer_0': 7, 'layer_1': 10, 'layer_2': 57}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,705] Trial 396 finished with value: 0.0056878797634589435 and parameters: {'layer_0': 0, 'layer_1': 34, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,749] Trial 397 finished with value: 0.005919531445691778 and parameters: {'layer_0': 4, 'layer_1': 2, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,803] Trial 398 finished with value: 0.006741003296351626 and parameters: {'layer_0': 2, 'layer_1': 6, 'layer_2': 35}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,843] Trial 399 finished with value: 0.005852823446995928 and parameters: {'layer_0': 3, 'layer_1': 8, 'layer_2': 52}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,897] Trial 400 finished with value: 0.005601748786138038 and parameters: {'layer_0': 63, 'layer_1': 4, 'layer_2': 62}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,946] Trial 401 finished with value: 0.002654035827569742 and parameters: {'layer_0': 5, 'layer_1': 13, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:54,993] Trial 402 finished with value: 0.010058361678456584 and parameters: {'layer_0': 8, 'layer_1': 13, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,035] Trial 403 finished with value: 0.006911634328655441 and parameters: {'layer_0': 6, 'layer_1': 13, 'layer_2': 35}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,085] Trial 404 finished with value: 0.0037079733152664517 and parameters: {'layer_0': 6, 'layer_1': 12, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,134] Trial 405 finished with value: 0.008169297870491298 and parameters: {'layer_0': 5, 'layer_1': 15, 'layer_2': 55}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,190] Trial 406 finished with value: 0.00990401319700745 and parameters: {'layer_0': 10, 'layer_1': 11, 'layer_2': 34}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,239] Trial 407 finished with value: 0.006958445012626181 and parameters: {'layer_0': 61, 'layer_1': 9, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,288] Trial 408 finished with value: 0.011847171935908406 and parameters: {'layer_0': 8, 'layer_1': 10, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,335] Trial 409 finished with value: 0.011324703606507064 and parameters: {'layer_0': 4, 'layer_1': 12, 'layer_2': 59}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,382] Trial 410 finished with value: 0.011423173816999773 and parameters: {'layer_0': 1, 'layer_1': 44, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,431] Trial 411 finished with value: 0.0053666825234394925 and parameters: {'layer_0': 5, 'layer_1': 14, 'layer_2': 50}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,476] Trial 412 finished with value: 0.004995986926331047 and parameters: {'layer_0': 2, 'layer_1': 8, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,525] Trial 413 finished with value: 0.003535838505272682 and parameters: {'layer_0': 7, 'layer_1': 17, 'layer_2': 35}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,575] Trial 414 finished with value: 0.00693133364621488 and parameters: {'layer_0': 3, 'layer_1': 10, 'layer_2': 58}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,623] Trial 415 finished with value: 0.005469617816122687 and parameters: {'layer_0': 0, 'layer_1': 7, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,668] Trial 416 finished with value: 0.004493742161946656 and parameters: {'layer_0': 60, 'layer_1': 11, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,717] Trial 417 finished with value: 0.003181173970904341 and parameters: {'layer_0': 22, 'layer_1': 6, 'layer_2': 54}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,768] Trial 418 finished with value: 0.018571189820850226 and parameters: {'layer_0': 27, 'layer_1': 9, 'layer_2': 57}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,808] Trial 419 finished with value: 0.009072392267934694 and parameters: {'layer_0': 24, 'layer_1': 7, 'layer_2': 54}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,858] Trial 420 finished with value: 0.006259187589185457 and parameters: {'layer_0': 4, 'layer_1': 14, 'layer_2': 56}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,905] Trial 421 finished with value: 0.010824090110532097 and parameters: {'layer_0': 21, 'layer_1': 6, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:55,961] Trial 422 finished with value: 0.007781838266201322 and parameters: {'layer_0': 7, 'layer_1': 30, 'layer_2': 35}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,012] Trial 423 finished with value: 0.007218500988765739 and parameters: {'layer_0': 23, 'layer_1': 36, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,065] Trial 424 finished with value: 0.006531332525747585 and parameters: {'layer_0': 9, 'layer_1': 8, 'layer_2': 61}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,114] Trial 425 finished with value: 0.007095194024839154 and parameters: {'layer_0': 5, 'layer_1': 9, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,154] Trial 426 finished with value: 0.006086991190298387 and parameters: {'layer_0': 2, 'layer_1': 5, 'layer_2': 56}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,210] Trial 427 finished with value: 0.006706285237520575 and parameters: {'layer_0': 6, 'layer_1': 10, 'layer_2': 42}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,260] Trial 428 finished with value: 0.00489546944047152 and parameters: {'layer_0': 1, 'layer_1': 7, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,308] Trial 429 finished with value: 0.005342661922970934 and parameters: {'layer_0': 4, 'layer_1': 12, 'layer_2': 33}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,358] Trial 430 finished with value: 0.005219662421201163 and parameters: {'layer_0': 3, 'layer_1': 5, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,402] Trial 431 finished with value: 0.0059798203361243665 and parameters: {'layer_0': 10, 'layer_1': 6, 'layer_2': 34}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,450] Trial 432 finished with value: 0.005755428406487739 and parameters: {'layer_0': 48, 'layer_1': 3, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,495] Trial 433 finished with value: 0.0027220018230192868 and parameters: {'layer_0': 2, 'layer_1': 8, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,549] Trial 434 finished with value: 0.005270351763880892 and parameters: {'layer_0': 19, 'layer_1': 8, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,599] Trial 435 finished with value: 0.004804985523473899 and parameters: {'layer_0': 0, 'layer_1': 9, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,653] Trial 436 finished with value: 0.006826186563717745 and parameters: {'layer_0': 2, 'layer_1': 11, 'layer_2': 34}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,697] Trial 437 finished with value: 0.006710101747965958 and parameters: {'layer_0': 1, 'layer_1': 39, 'layer_2': 35}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,747] Trial 438 finished with value: 0.006912103106066514 and parameters: {'layer_0': 5, 'layer_1': 10, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,796] Trial 439 finished with value: 0.004345414140100086 and parameters: {'layer_0': 4, 'layer_1': 8, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,840] Trial 440 finished with value: 0.003904823566108481 and parameters: {'layer_0': 6, 'layer_1': 41, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,888] Trial 441 finished with value: 0.008394275390671252 and parameters: {'layer_0': 2, 'layer_1': 7, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,933] Trial 442 finished with value: 0.01302581781878342 and parameters: {'layer_0': 7, 'layer_1': 13, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:56,981] Trial 443 finished with value: 0.0074330653140764445 and parameters: {'layer_0': 0, 'layer_1': 10, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,031] Trial 444 finished with value: 0.006677610812745666 and parameters: {'layer_0': 3, 'layer_1': 9, 'layer_2': 42}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,084] Trial 445 finished with value: 0.006842476159986726 and parameters: {'layer_0': 8, 'layer_1': 16, 'layer_2': 63}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,129] Trial 446 finished with value: 0.005434778882893813 and parameters: {'layer_0': 5, 'layer_1': 6, 'layer_2': 34}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,178] Trial 447 finished with value: 0.00486885810889477 and parameters: {'layer_0': 26, 'layer_1': 8, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,225] Trial 448 finished with value: 0.003884609124437531 and parameters: {'layer_0': 54, 'layer_1': 11, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,270] Trial 449 finished with value: 0.00727149171894984 and parameters: {'layer_0': 4, 'layer_1': 7, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,320] Trial 450 finished with value: 0.005171215870401556 and parameters: {'layer_0': 1, 'layer_1': 9, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,363] Trial 451 finished with value: 0.004916955519093353 and parameters: {'layer_0': 2, 'layer_1': 1, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,409] Trial 452 finished with value: 0.006911634328655441 and parameters: {'layer_0': 6, 'layer_1': 13, 'layer_2': 35}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,453] Trial 453 finished with value: 0.005160193804952961 and parameters: {'layer_0': 51, 'layer_1': 6, 'layer_2': 20}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,500] Trial 454 finished with value: 0.008755436244280275 and parameters: {'layer_0': 3, 'layer_1': 11, 'layer_2': 33}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,552] Trial 455 finished with value: 0.006074046780880674 and parameters: {'layer_0': 5, 'layer_1': 8, 'layer_2': 60}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,599] Trial 456 finished with value: 0.0054560892114498445 and parameters: {'layer_0': 2, 'layer_1': 15, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,652] Trial 457 finished with value: 0.00538627963268163 and parameters: {'layer_0': 0, 'layer_1': 5, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,701] Trial 458 finished with value: 0.006506671216482556 and parameters: {'layer_0': 45, 'layer_1': 7, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,749] Trial 459 finished with value: 0.004230671297345083 and parameters: {'layer_0': 4, 'layer_1': 10, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,797] Trial 460 finished with value: 0.009535758255333567 and parameters: {'layer_0': 30, 'layer_1': 12, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,843] Trial 461 finished with value: 0.007928184877845064 and parameters: {'layer_0': 7, 'layer_1': 49, 'layer_2': 42}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,894] Trial 462 finished with value: 0.0047862514462801145 and parameters: {'layer_0': 3, 'layer_1': 6, 'layer_2': 32}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:57,955] Trial 463 finished with value: 0.002758508899177771 and parameters: {'layer_0': 38, 'layer_1': 46, 'layer_2': 43}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,004] Trial 464 finished with value: 0.005919557946455695 and parameters: {'layer_0': 1, 'layer_1': 48, 'layer_2': 43}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,046] Trial 465 finished with value: 0.009070328102122644 and parameters: {'layer_0': 4, 'layer_1': 2, 'layer_2': 45}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,093] Trial 466 finished with value: 0.0066865175569413736 and parameters: {'layer_0': 5, 'layer_1': 51, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,141] Trial 467 finished with value: 0.0048339652944821895 and parameters: {'layer_0': 9, 'layer_1': 52, 'layer_2': 58}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,186] Trial 468 finished with value: 0.009583861300754733 and parameters: {'layer_0': 17, 'layer_1': 3, 'layer_2': 35}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,233] Trial 469 finished with value: 0.015994585000785003 and parameters: {'layer_0': 2, 'layer_1': 9, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,285] Trial 470 finished with value: 0.018644119232922717 and parameters: {'layer_0': 6, 'layer_1': 45, 'layer_2': 43}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,337] Trial 471 finished with value: 0.00686479381083851 and parameters: {'layer_0': 3, 'layer_1': 0, 'layer_2': 47}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,391] Trial 472 finished with value: 0.0065002759513529814 and parameters: {'layer_0': 35, 'layer_1': 5, 'layer_2': 34}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,444] Trial 473 finished with value: 0.005712529860773681 and parameters: {'layer_0': 15, 'layer_1': 54, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,492] Trial 474 finished with value: 0.0048419565462218825 and parameters: {'layer_0': 1, 'layer_1': 46, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,537] Trial 475 finished with value: 0.007243486424521235 and parameters: {'layer_0': 38, 'layer_1': 11, 'layer_2': 46}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,590] Trial 476 finished with value: 0.00962964035025974 and parameters: {'layer_0': 22, 'layer_1': 8, 'layer_2': 44}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,637] Trial 477 finished with value: 0.02016601244364958 and parameters: {'layer_0': 8, 'layer_1': 14, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,685] Trial 478 finished with value: 0.004704046550406846 and parameters: {'layer_0': 4, 'layer_1': 7, 'layer_2': 33}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,733] Trial 479 finished with value: 0.0032483039668824384 and parameters: {'layer_0': 2, 'layer_1': 4, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,784] Trial 480 finished with value: 0.004168892264503752 and parameters: {'layer_0': 0, 'layer_1': 4, 'layer_2': 60}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,830] Trial 481 finished with value: 0.004370919698422269 and parameters: {'layer_0': 2, 'layer_1': 3, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,876] Trial 482 finished with value: 0.008528352640984263 and parameters: {'layer_0': 3, 'layer_1': 1, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,921] Trial 483 finished with value: 0.006935654528641355 and parameters: {'layer_0': 28, 'layer_1': 5, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:58,977] Trial 484 finished with value: 0.004031197738848396 and parameters: {'layer_0': 2, 'layer_1': 4, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,032] Trial 485 finished with value: 0.004293471084669949 and parameters: {'layer_0': 5, 'layer_1': 6, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,076] Trial 486 finished with value: 0.004782170508499955 and parameters: {'layer_0': 0, 'layer_1': 9, 'layer_2': 35}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,126] Trial 487 finished with value: 0.01130299736002869 and parameters: {'layer_0': 11, 'layer_1': 3, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,179] Trial 488 finished with value: 0.005849270725526825 and parameters: {'layer_0': 4, 'layer_1': 2, 'layer_2': 31}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,223] Trial 489 finished with value: 0.007061580914515997 and parameters: {'layer_0': 1, 'layer_1': 6, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,271] Trial 490 finished with value: 0.004003477433357638 and parameters: {'layer_0': 7, 'layer_1': 7, 'layer_2': 58}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,316] Trial 491 finished with value: 0.0043196639896131645 and parameters: {'layer_0': 3, 'layer_1': 10, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,371] Trial 492 finished with value: 0.00532692792309436 and parameters: {'layer_0': 6, 'layer_1': 4, 'layer_2': 34}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,413] Trial 493 finished with value: 0.007965178885122381 and parameters: {'layer_0': 2, 'layer_1': 5, 'layer_2': 61}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,463] Trial 494 finished with value: 0.003864348156561511 and parameters: {'layer_0': 20, 'layer_1': 8, 'layer_2': 36}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,518] Trial 495 finished with value: 0.011263935968085718 and parameters: {'layer_0': 5, 'layer_1': 12, 'layer_2': 40}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,568] Trial 496 finished with value: 0.006383926936600139 and parameters: {'layer_0': 3, 'layer_1': 5, 'layer_2': 38}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,613] Trial 497 finished with value: 0.00785944314324806 and parameters: {'layer_0': 13, 'layer_1': 9, 'layer_2': 37}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,664] Trial 498 finished with value: 0.0051295155069389356 and parameters: {'layer_0': 1, 'layer_1': 3, 'layer_2': 41}. Best is trial 304 with value: 0.0022216013618483023.
+[I 2026-11-06 04:35:59,710] Trial 499 finished with value: 0.006737656046015582 and parameters: {'layer_0': 4, 'layer_1': 1, 'layer_2': 39}. Best is trial 304 with value: 0.0022216013618483023.
+[TPE] Loading Supernet setup: 6 Qubits, 3  Layers, 5 Experts
+
+=============================================
+ STARTING ARCHITECTURE SEARCH: TPE
+=============================================
+
+
+TPE search completed.
+Best proxy loss found: 0.002222
+
+=== FINAL AUC EVALUATION (UNSEEN TEST DATA) ===
+Search Strategy : TPE
+Best Architecture: 2-2-36
+Proxy Loss (Valid): 0.002237
+AUC (Mixed Test) : 0.8131
+================================================
+
+Full results saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/search
+[stage] search done in 0.4 min
+[stage] validate started
+[6 Qubits | 3 Layers | 5 Experts]
+
+Total architectures to evaluate: 480
+
+Starting final AUC, Entanglement and CNOTs evaluation...
+Progress: 10/480 evaluated...
+Progress: 20/480 evaluated...
+Progress: 30/480 evaluated...
+Progress: 40/480 evaluated...
+Progress: 50/480 evaluated...
+Progress: 60/480 evaluated...
+Progress: 70/480 evaluated...
+Progress: 80/480 evaluated...
+Progress: 90/480 evaluated...
+Progress: 100/480 evaluated...
+Progress: 110/480 evaluated...
+Progress: 120/480 evaluated...
+Progress: 130/480 evaluated...
+Progress: 140/480 evaluated...
+Progress: 150/480 evaluated...
+Progress: 160/480 evaluated...
+Progress: 170/480 evaluated...
+Progress: 180/480 evaluated...
+Progress: 190/480 evaluated...
+Progress: 200/480 evaluated...
+Progress: 210/480 evaluated...
+Progress: 220/480 evaluated...
+Progress: 230/480 evaluated...
+Progress: 240/480 evaluated...
+Progress: 250/480 evaluated...
+Progress: 260/480 evaluated...
+Progress: 270/480 evaluated...
+Progress: 280/480 evaluated...
+Progress: 290/480 evaluated...
+Progress: 300/480 evaluated...
+Progress: 310/480 evaluated...
+Progress: 320/480 evaluated...
+Progress: 330/480 evaluated...
+Progress: 340/480 evaluated...
+Progress: 350/480 evaluated...
+Progress: 360/480 evaluated...
+Progress: 370/480 evaluated...
+Progress: 380/480 evaluated...
+Progress: 390/480 evaluated...
+Progress: 400/480 evaluated...
+Progress: 410/480 evaluated...
+Progress: 420/480 evaluated...
+Progress: 430/480 evaluated...
+Progress: 440/480 evaluated...
+Progress: 450/480 evaluated...
+Progress: 460/480 evaluated...
+Progress: 470/480 evaluated...
+Progress: 480/480 evaluated...
+
+Success! Results saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/validate/auc_correlation_results.csv
+
+Running robust (bootstrapped) Mann-Whitney analysis...
+=== ROBUST ANALYSIS (BOOTSTRAPPED MANN-WHITNEY) ===
+Iterations:                  1000
+Mean Absolute Gain (Top-N vs Rnd-N): 0.0138 (std: 0.0079)
+Mean p-value across iterations:      1.6659e-01
+Median p-value:                       1.1185e-01
+Significance Rate (p < 0.05):       30.40%
+
+[WARNING]: Superiority is observed, but shows sampling-dependent variance.
+====================================================
+
+[INFO] Robust Mann-Whitney results saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/validate/robust_pvalue_results.json
+[stage] validate done in 0.6 min
+[stage] select started
+============================================================
+PARETO-BASED ARCHITECTURE SELECTION (production-safe)
+============================================================
+Source CSV:        /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/validate/auc_correlation_results.csv
+Total architectures: 480
+Objectives:        {'validation_loss': 'min', 'cnots': 'min', 'entanglement': 'min'}
+Pareto front size: 5 (1.0% of total)
+Tie-break rule:    lowest 'validation_loss' among Pareto-front architectures
+
+WINNER: subnet = 2-2-36
+  validation_loss     : 0.0022365907645286
+  cnots               : 18
+  entanglement        : 2.033102687089965
+
+[TWO-STAGE FILTERING -- 'test_auc' used as tie-breaker only]
+  Winner's test_auc:            0.8094
+  Best test_auc in Pareto front: 0.8094
+  Best test_auc overall (n=480): 0.8602
+  Mean test_auc in Pareto front: 0.7091 (vs. overall mean: 0.7389)
+  Regret vs. true best test_auc: 0.0507
+============================================================
+
+[INFO] Pareto front saved to:  /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/winner/pareto_front.csv
+[INFO] Report saved to:        /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/winner/winner_report.txt
+[INFO] Winner record saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/winner/winner.json
+[stage] select done in 0.0 min
+[stage] tune started
+=== Fine tuning 2-2-36 ===
+Output folder: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/tune
+
+--- Testing C=0.1 | Gamma(L)=0.1 ---
+Test AUC for this configuration: 0.7530
+
+--- Testing C=0.1 | Gamma(L)=0.01 ---
+Test AUC for this configuration: 0.7946
+
+--- Testing C=0.1 | Gamma(L)=0.001 ---
+Test AUC for this configuration: 0.7261
+
+--- Testing C=0.01 | Gamma(L)=0.1 ---
+[!] Early stopping at epoch 374. best local valid loss: 0.001689
+Test AUC for this configuration: 0.7228
+
+--- Testing C=0.01 | Gamma(L)=0.01 ---
+[!] Early stopping at epoch 370. best local valid loss: 0.000458
+Test AUC for this configuration: 0.7829
+
+--- Testing C=0.01 | Gamma(L)=0.001 ---
+Test AUC for this configuration: 0.7107
+
+--- Testing C=0.001 | Gamma(L)=0.1 ---
+Test AUC for this configuration: 0.8255
+
+--- Testing C=0.001 | Gamma(L)=0.01 ---
+Test AUC for this configuration: 0.7272
+
+--- Testing C=0.001 | Gamma(L)=0.001 ---
+[!] Early stopping at epoch 363. best local valid loss: 0.000204
+Test AUC for this configuration: 0.8107
+
+==================================================
+=== Final test of the best combination ===
+Best hyperparameters: C=0.1, Gamma=0.001
+Winning weight file: weight_2-2-36_C01L0001DS0.npy
+Test AUC of the winner: 0.7261
+==================================================
+
+Detailed report saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q3l_pneumonia_n200-20261106-043519/seed_1/tune/best_tunning_results.json
+[stage] tune done in 7.7 min
+[stage] train started
+Optimizer: Adam
+Epoch: 0, valid loss: 0.004381
+Epoch: 1, valid loss: 0.004294
+Epoch: 2, valid loss: 0.004236
+Epoch: 3, valid loss: 0.004162
+Epoch: 4, valid loss: 0.004116
+Epoch: 5, valid loss: 0.003997
+Epoch: 6, valid loss: 0.003874
+Epoch: 7, valid loss: 0.003756
+Epoch: 8, valid loss: 0.003636
+Epoch: 9, valid loss: 0.003505
+Epoch: 10, valid loss: 0.003375
+Epoch: 11, valid loss: 0.003255
+Epoch: 12, valid loss: 0.003162
+Epoch: 13, valid loss: 0.003075
+Epoch: 14, valid loss: 0.002976
+Epoch: 15, valid loss: 0.002871
+Epoch: 16, valid loss: 0.002748
+Epoch: 17, valid loss: 0.002638
+Epoch: 18, valid loss: 0.002586
+Epoch: 19, valid loss: 0.002565
+Epoch: 20, valid loss: 0.002520
+Epoch: 21, valid loss: 0.002464
+Epoch: 22, valid loss: 0.002406
+Epoch: 23, valid loss: 0.002370
+Epoch: 24, valid loss: 0.002333
+Epoch: 25, valid loss: 0.002297
+Epoch: 26, valid loss: 0.002252
+Epoch: 27, valid loss: 0.002218
+Epoch: 28, valid loss: 0.002194
+Epoch: 29, valid loss: 0.002150
+Epoch: 30, valid loss: 0.002117
+Epoch: 31, valid loss: 0.002085
+Epoch: 32, valid loss: 0.002057
+Epoch: 33, valid loss: 0.002006
+Epoch: 34, valid loss: 0.001946
+Epoch: 35, valid loss: 0.001932
+Epoch: 36, valid loss: 0.001911
+Epoch: 37, valid loss: 0.001899
+Epoch: 38, valid loss: 0.001862
+Epoch: 39, valid loss: 0.001794
+Epoch: 40, valid loss: 0.001771
+Epoch: 41, valid loss: 0.001736
+Epoch: 42, valid loss: 0.001710
+Epoch: 43, valid loss: 0.001669
+Epoch: 44, valid loss: 0.001607
+Epoch: 45, valid loss: 0.001586
+Epoch: 46, valid loss: 0.001565
+Epoch: 47, valid loss: 0.001516
+Epoch: 48, valid loss: 0.001479
+Epoch: 49, valid loss: 0.001444
+Epoch: 50, valid loss: 0.001418
+Epoch: 51, valid loss: 0.001393
+Epoch: 52, valid loss: 0.001351
+Epoch: 53, valid loss: 0.001328
+Epoch: 54, valid loss: 0.001299
+Epoch: 55, valid loss: 0.001272
+Epoch: 56, valid loss: 0.001247
+Epoch: 57, valid loss: 0.001216
+Epoch: 58, valid loss: 0.001196
+Epoch: 59, valid loss: 0.001180
+Epoch: 60, valid loss: 0.001170
+Epoch: 61, valid loss: 0.001159
+Epoch: 62, valid loss: 0.001135
+Epoch: 63, valid loss: 0.001109
+Epoch: 64, valid loss: 0.001084
+Epoch: 65, valid loss: 0.001051
+Epoch: 66, valid loss: 0.001025
+Epoch: 67, valid loss: 0.000998
+Epoch: 68, valid loss: 0.000969
+Epoch: 69, valid loss: 0.000959
+Epoch: 70, valid loss: 0.000940
+Epoch: 71, valid loss: 0.000940
+Epoch: 72, valid loss: 0.000921
+Epoch: 73, valid loss: 0.000900
+Epoch: 74, valid loss: 0.000891
+Epoch: 75, valid loss: 0.000873
+Epoch: 76, valid loss: 0.000860
+Epoch: 77, valid loss: 0.000846
+Epoch: 78, valid loss: 0.000835
+Epoch: 79, valid loss: 0.000816
+Epoch: 80, valid loss: 0.000810
+Epoch: 81, valid loss: 0.000807
+Epoch: 82, valid loss: 0.000800
+Epoch: 83, valid loss: 0.000785
+Epoch: 84, valid loss: 0.000782
+Epoch: 85, valid loss: 0.000779
+Epoch: 86, valid loss: 0.000769
+Epoch: 87, valid loss: 0.000767
+Epoch: 88, valid loss: 0.000759
+Epoch: 89, valid loss: 0.000747
+Epoch: 90, valid loss: 0.000738
+Epoch: 91, valid loss: 0.000728
+Epoch: 92, valid loss: 0.000709
+Epoch: 93, valid loss: 0.000701
+Epoch: 94, valid loss: 0.000690
+Epoch: 95, valid loss: 0.000673
+Epoch: 96, valid loss: 0.000660
+Epoch: 97, valid loss: 0.000654
+Epoch: 98, valid loss: 0.000644
+Epoch: 99, valid loss: 0.000628
+Epoch: 100, valid loss: 0.000614
+Epoch: 101, valid loss: 0.000607
+Epoch: 102, valid loss: 0.000599
+Epoch: 103, valid loss: 0.000587
+Epoch: 104, valid loss: 0.000578
+Epoch: 105, valid loss: 0.000574
+Epoch: 106, valid loss: 0.000566
+Epoch: 107, valid loss: 0.000550
+Epoch: 108, valid loss: 0.000534
+Epoch: 109, valid loss: 0.000532
+Epoch: 110, valid loss: 0.000537
+Epoch: 111, valid loss: 0.000529
+Epoch: 112, valid loss: 0.000519
+Epoch: 113, valid loss: 0.000516
+Epoch: 114, valid loss: 0.000516
+Epoch: 115, valid loss: 0.000503
+Epoch: 116, valid loss: 0.000492
+Epoch: 117, valid loss: 0.000476
+Epoch: 118, valid loss: 0.000473
+Epoch: 119, valid loss: 0.000475
+Epoch: 120, valid loss: 0.000483
+Epoch: 121, valid loss: 0.000482
+Epoch: 122, valid loss: 0.000460
+Epoch: 123, valid loss: 0.000420
+Epoch: 124, valid loss: 0.000396
+Epoch: 125, valid loss: 0.000385
+Epoch: 126, valid loss: 0.000385
+Epoch: 127, valid loss: 0.000376
+Epoch: 128, valid loss: 0.000378
+Epoch: 129, valid loss: 0.000358
+Epoch: 130, valid loss: 0.000337
+Epoch: 131, valid loss: 0.000331
+Epoch: 132, valid loss: 0.000326
+Epoch: 133, valid loss: 0.000318
+Epoch: 134, valid loss: 0.000300
+Epoch: 135, valid loss: 0.000302
+Epoch: 136, valid loss: 0.000313
+Epoch: 137, valid loss: 0.000306
+Epoch: 138, valid loss: 0.000291
+Epoch: 139, valid loss: 0.000280
+Epoch: 140, valid loss: 0.000286
+Epoch: 141, valid loss: 0.000289
+Epoch: 142, valid loss: 0.000274
+Epoch: 143, valid loss: 0.000274
+Epoch: 144, valid loss: 0.000272
+Epoch: 145, valid loss: 0.000270
+Epoch: 146, valid loss: 0.000278
+Epoch: 147, valid loss: 0.000278
+Epoch: 148, valid loss: 0.000275
+Epoch: 149, valid loss: 0.000280
+Epoch: 150, valid loss: 0.000279
+Epoch: 151, valid loss: 0.000268
+Epoch: 152, valid loss: 0.000262
+Epoch: 153, valid loss: 0.000259
+Epoch: 154, valid loss: 0.000275
+Epoch: 155, valid loss: 0.000299
+Epoch: 156, valid loss: 0.000303
+Epoch: 157, valid loss: 0.000294
+Epoch: 158, valid loss: 0.000296
+Epoch: 159, valid loss: 0.000273
+Epoch: 160, valid loss: 0.000263
+Epoch: 161, valid loss: 0.000259
+Epoch: 162, valid loss: 0.000268
+Epoch: 163, valid loss: 0.000261
+Epoch: 164, valid loss: 0.000258
+Epoch: 165, valid loss: 0.000272
+Epoch: 166, valid loss: 0.000286
+Epoch: 167, valid loss: 0.000262
+Epoch: 168, valid loss: 0.000244
+Epoch: 169, valid loss: 0.000242
+Epoch: 170, valid loss: 0.000259
+Epoch: 171, valid loss: 0.000253
+Epoch: 172, valid loss: 0.000248
+Epoch: 173, valid loss: 0.000249
+Epoch: 174, valid loss: 0.000251
+Epoch: 175, valid loss: 0.000248
+Epoch: 176, valid loss: 0.000245
+Epoch: 177, valid loss: 0.000243
+Epoch: 178, valid loss: 0.000247
+Epoch: 179, valid loss: 0.000255
+Epoch: 180, valid loss: 0.000264
+Epoch: 181, valid loss: 0.000253
+Epoch: 182, valid loss: 0.000255
+Epoch: 183, valid loss: 0.000244
+Epoch: 184, valid loss: 0.000251
+Epoch: 185, valid loss: 0.000250
+Epoch: 186, valid loss: 0.000246
+Epoch: 187, valid loss: 0.000249
+Epoch: 188, valid loss: 0.000244
+Epoch: 189, valid loss: 0.000240
+Epoch: 190, valid loss: 0.000230
+Epoch: 191, valid loss: 0.000230
+Epoch: 192, valid loss: 0.000243
+Epoch: 193, valid loss: 0.000253
+Epoch: 194, valid loss: 0.000254
+Epoch: 195, valid loss: 0.000237
+Epoch: 196, valid loss: 0.000232
+Epoch: 197, valid loss: 0.000229
+Epoch: 198, valid loss: 0.000237
+Epoch: 199, valid loss: 0.000237
+Epoch: 200, valid loss: 0.000261
+Epoch: 201, valid loss: 0.000266
+Epoch: 202, valid loss: 0.000241
+Epoch: 203, valid loss: 0.000241
+Epoch: 204, valid loss: 0.000258
+Epoch: 205, valid loss: 0.000264
+Epoch: 206, valid loss: 0.000254
+Epoch: 207, valid loss: 0.000266
+Epoch: 208, valid loss: 0.000275
+Epoch: 209, valid loss: 0.000253
+Epoch: 210, valid loss: 0.000238
+Epoch: 211, valid loss: 0.000245
+Epoch: 212, valid loss: 0.000267
+Epoch: 213, valid loss: 0.000249
+Epoch: 214, valid loss: 0.000244
+Epoch: 215, valid loss: 0.000262
+Epoch: 216, valid loss: 0.000244
+Epoch: 217, valid loss: 0.000235
+Epoch: 218, valid loss: 0.000239
+Epoch: 219, valid loss: 0.000233
+Epoch: 220, valid loss: 0.000239
+Epoch: 221, valid loss: 0.000261
+Epoch: 222, valid loss: 0.000276
+Epoch: 223, valid loss: 0.000261
+Epoch: 224, valid loss: 0.000240
+Epoch: 225, valid loss: 0.000243
+Epoch: 226, valid loss: 0.000257
+Epoch: 227, valid loss: 0.000255
+Epoch: 228, valid loss: 0.000252
+Epoch: 229, valid loss: 0.000256
+Epoch: 230, valid loss: 0.000260
+Epoch: 231, valid loss: 0.000241
+Epoch: 232, valid loss: 0.000239
+Epoch: 233, valid loss: 0.000236
+Epoch: 234, valid loss: 0.000254
+Epoch: 235, valid loss: 0.000264
+Epoch: 236, valid loss: 0.000267
+Epoch: 237, valid loss: 0.000270
+Epoch: 238, valid loss: 0.000267
+Epoch: 239, valid loss: 0.000258
+Epoch: 240, valid loss: 0.000260
+Epoch: 241, valid loss: 0.000273
+Epoch: 242, valid loss: 0.000283
+Epoch: 243, valid loss: 0.000262
+Epoch: 244, valid loss: 0.000243
+Epoch: 245, valid loss: 0.000240
+Epoch: 246, valid loss: 0.000239
+Epoch: 247, valid loss: 0.000237
+Epoch: 248, valid loss: 0.000235
+Epoch: 249, valid loss: 0.000232
+Epoch: 250, valid loss: 0.000253
+Epoch: 251, valid loss: 0.000251
+Epoch: 252, valid loss: 0.000258
+Epoch: 253, valid loss: 0.000255
+Epoch: 254, valid loss: 0.000254
+Epoch: 255, valid loss: 0.000246
+Epoch: 256, valid loss: 0.000246
+Epoch: 257, valid loss: 0.000250
+Epoch: 258, valid loss: 0.000264
+Epoch: 259, valid loss: 0.000264
+Epoch: 260, valid loss: 0.000249
+Epoch: 261, valid loss: 0.000243
+Epoch: 262, valid loss: 0.000247
+Epoch: 263, valid loss: 0.000240
+Epoch: 264, valid loss: 0.000254
+Epoch: 265, valid loss: 0.000263
+Epoch: 266, valid loss: 0.000273
+Epoch: 267, valid loss: 0.000281
+Epoch: 268, valid loss: 0.000254
+Epoch: 269, valid loss: 0.000253
+Epoch: 270, valid loss: 0.000258
+Epoch: 271, valid loss: 0.000263
+Epoch: 272, valid loss: 0.000265
+Epoch: 273, valid loss: 0.000274
+Epoch: 274, valid loss: 0.000264
+Epoch: 275, valid loss: 0.000254
+Epoch: 276, valid loss: 0.000268
+Epoch: 277, valid loss: 0.000282
+
+[!] Early stopping triggered at epoch 277
+
+==================================================
+=== FINAL EVALUATION OF THE OPTIMAL ARCHITECTURE ===
+Test AUC: 0.7561
+==================================================
+
+[stage] train done in 0.7 min
+[seed] 1 finished: arch 2-2-36 | final test AUC 0.7561
