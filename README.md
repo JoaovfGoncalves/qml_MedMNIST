@@ -15,11 +15,12 @@ engine/                 pacote Python (o código; os notebooks só orquestram)
                         via Experiments(n_qubits=6, prefix="6q-") e data.load_feature_occ
   qas/                  pipeline QAS: search_space, model, evaluators, dataset, pipeline/ (estágios),
                         launch, load, registry, inference, figures; assets/ e configs/
-  compare.py            comparações QSVDD × QAS
+  compare.py            comparações QSVDD × QAS: estilo, carregamento com proveniência e figuras do 03
 notebooks/
   01_qsvdd.ipynb        QSVDD: Q1–Q6, carregar ou executar
   02_qas.ipynb          QAS: lançar o pipeline em segundo plano e analisar pastas de pipeline
-  03_comparacoes_figuras.ipynb   QSVDD × QAS e as figuras do TCC (results/figures/tcc/)
+  03_comparacoes_figuras.ipynb   achados do TCC (QSVDD × QAS, 8 e 6 qubits) e as figuras do texto
+                                 (results/figures/tcc/, PNG 300 dpi + PDF)
   04_6qb_qas.ipynb      QAS em 6 qubits / 3 camadas nas features 8×8 de experiment_data/ (E0–E5)
   05_6qb_qsvdd.ipynb    QSVDD (Q1–Q6) em 6 qubits nas mesmas features 8×8, ao lado da QAS 6q
   classical_analysis.ipynb       referências clássicas (ResNet, DSVDD)
