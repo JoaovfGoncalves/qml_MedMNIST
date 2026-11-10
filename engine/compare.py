@@ -912,9 +912,11 @@ def fig_delta_forest(panels, rows, xlabel, width=FULL_WIDTH, sharex=True):
 # ROC: mean curve with the seed band, the protocol-selected seed dashed; one panel per register
 # ----------------------------------------------------------------------
 def fig_roc_panels(panels, width=FULL_WIDTH):
-    """panels: {n_qubits: [dict(label, family, curves=[(y, scores), ...], selected=index)]}.
+    """panels: {n_qubits: [dict(label, family, curves=[(y, scores), ...], selected=index,
+    selected_label=optional)]}.
     Per model: the vertically averaged ROC over seeds (mean TPR on a common FPR grid), the band
-    of the 2.5-97.5 % seed percentiles, and the seed the protocol selects as a thin dashed line."""
+    of the 2.5-97.5 % seed percentiles, and one highlighted seed (the one the protocol selects,
+    or e.g. the median seed when nothing is selected) as a thin dashed line."""
     pt = _pt()
     grid = np.linspace(0, 1, 201)
     fig, axes = plt.subplots(1, len(panels), figsize=(width, width / len(panels) + 1.25),
@@ -934,7 +936,8 @@ def fig_roc_panels(panels, width=FULL_WIDTH):
             ax.fill_between(grid, lo, hi, color=color, alpha=0.15, lw=0)
             ax.plot(grid, tprs.mean(axis=0), color=color, lw=2,
                     label=f"{m['label']}: {'média' if pt else 'mean'} {np.mean(aucs):.3f}; "
-                          f"{'escolhida' if pt else 'selected'} {aucs[m['selected']]:.3f} (n={len(aucs)})")
+                          f"{m.get('selected_label', 'escolhida' if pt else 'selected')} "
+                          f"{aucs[m['selected']]:.3f} (n={len(aucs)})")
             y, s = m["curves"][m["selected"]]
             fpr, tpr, _ = roc_curve(y, s)
             ax.plot(fpr, tpr, color=color, lw=0.9, ls=(0, (3, 2)))
