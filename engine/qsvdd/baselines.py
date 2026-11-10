@@ -1,9 +1,9 @@
 """Classical references for QSVDD: one-class controls, supervised ceilings, and the Keras
 DSVDD of Q5 (same loss, c = 0, a small CNN encoder instead of the circuit).
 
-The supervised ceilings encode `y_train_all != 1` as the anomaly, which matches
-y_test_anomaly only for normal_label = 1 (kept from the original notebook).
-The Keras encoder is NOT reproducible from `seed`: tf.random.set_seed does not seed
+The supervised ceilings label `y_train_all != normal_label` as the anomaly, the same
+convention as y_test_anomaly. The Keras encoder (Q5 until 2026-11-10, superseded by
+engine.qsvdd.dsvdd) is NOT reproducible from `seed`: tf.random.set_seed does not seed
 Keras 3 initializers, so each call starts from different weights.
 """
 
@@ -23,7 +23,7 @@ def l2_normalize(x):
 
 
 def classical_controls(X_train_target, X_test, y_test_anomaly, X_train_all=None,
-                       y_train_all=None, latent_dim=LATENT_DIM, seed=SEED):
+                       y_train_all=None, latent_dim=LATENT_DIM, seed=SEED, normal_label=1):
     """One-class baselines (QSVDD's real competition) + supervised information ceiling."""
     rows = {}
     c = X_train_target.mean(axis=0)
@@ -38,7 +38,7 @@ def classical_controls(X_train_target, X_test, y_test_anomaly, X_train_all=None,
     rows[f"one-class: PCA-{latent_dim} reconstruction error"] = roc_auc_score(
         y_test_anomaly, ((X_test - rec) ** 2).sum(axis=1))
     if X_train_all is not None:
-        y_sup = (y_train_all != 1).astype(int)   # match y_test_anomaly convention
+        y_sup = (y_train_all != normal_label).astype(int)   # match y_test_anomaly convention
         for name, clf in [("logistic regression", LogisticRegression(max_iter=5000)),
                           ("random forest", RandomForestClassifier(n_estimators=300,
                                                                    random_state=seed, n_jobs=-1))]:
