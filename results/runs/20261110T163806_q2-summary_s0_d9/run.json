@@ -1,0 +1,97 @@
+{
+  "run_id": "20261110T163806_q2-summary_s0_d9",
+  "name": "q2-summary",
+  "question": "Q2",
+  "status": "finished",
+  "tags": [
+    "summary"
+  ],
+  "notes": "",
+  "parent_run": null,
+  "started_at": "2026-11-10T16:38:06.231708-03:00",
+  "started_at_utc": "2026-11-10T19:38:06.231708+00:00",
+  "duration_s": 0.145,
+  "config": {
+    "model": "qsvdd",
+    "dataset": "pneumoniamnist",
+    "encoding": "16x16 bilinear + AmplitudeEmbedding (L2-normalized)",
+    "n_qubits": 8,
+    "image_size": 16,
+    "n_params": 75,
+    "latent_dim": 9,
+    "steps": 500,
+    "lr": 0.01,
+    "batch_size": 32,
+    "seed": 0,
+    "eval_every": 25,
+    "use_data_driven_center": true,
+    "model_selection": "final step (no early stopping); validation AUC logged as a diagnostic only",
+    "readout_wires": [
+      2,
+      6
+    ],
+    "device": "default.qubit",
+    "diff_method": "backprop",
+    "normal_label": 1,
+    "target_class": "pneumonia",
+    "anomaly_class": "normal",
+    "n_train_target": 3494,
+    "n_val": 524,
+    "n_val_anomaly": 135,
+    "n_test": 624,
+    "n_test_target": 390,
+    "n_test_anomaly": 234,
+    "kind": "summary",
+    "supersedes": "20261110T153536_q2-summary_s0_d9",
+    "rerun_latent_dims": [
+      3,
+      6,
+      9,
+      12,
+      15
+    ],
+    "rerun_reason": "retrained with the original seed to add params_final / test_auc_final (the reported metric since 2026-11-10)."
+  },
+  "metrics": {
+    "best_latent_dim": 3,
+    "best_test_auc": 0.8454854262546571
+  },
+  "env": {
+    "git_sha": "36174be58b5c8983d4c02f089a6582b85e09b6dd",
+    "git_sha_short": "36174be",
+    "git_branch": "fase3-protocolo",
+    "git_dirty": true,
+    "git_dirty_files": [
+      "M engine/compare.py",
+      " M notebooks/01_qsvdd.ipynb",
+      " M notebooks/04_6qb_qas.ipynb",
+      " M notebooks/05_6qb_qsvdd.ipynb",
+      " M notebooks/classical_analysis.ipynb",
+      " M results/runs/index.csv",
+      "?? results/runs/20261110T163202_q2-latent-dim_s0_d3/",
+      "?? results/runs/20261110T163312_q2-latent-dim_s0_d6/",
+      "?? results/runs/20261110T163422_q2-latent-dim_s0_d9/",
+      "?? results/runs/20261110T163535_q2-latent-dim_s0_d12/",
+      "?? results/runs/20261110T163649_q2-latent-dim_s0_d15/"
+    ],
+    "python": "3.12.10",
+    "platform": "macOS-27.2-arm64-arm-64bit",
+    "hostname": "jvfg-Air.local",
+    "cwd": "/Users/jvfg/Code/qml_MedMNIST",
+    "packages": {
+      "pennylane": "0.44.1",
+      "numpy": "2.4.4",
+      "scikit-learn": "1.8.0",
+      "tensorflow": "2.21.0",
+      "matplotlib": "3.10.8",
+      "pandas": "3.0.2",
+      "medmnist": "3.0.2"
+    }
+  },
+  "artifacts": [
+    "fig_latent_dim_sweep.pdf",
+    "fig_latent_dim_sweep.png",
+    "latent_dim_sweep.csv"
+  ],
+  "error": null
+}
