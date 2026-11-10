@@ -30,11 +30,21 @@ def pqsvdd_parts(
     dispersion_floor: float | None = 0.01,
     eps: float = 1e-8,
 ) -> tuple[Traced, Diagnostics]:
-    """Single definition of the PQSVDD loss. R is detached, as in the original.
+    """Single definition of the PQSVDD loss (this project's own loss). R is detached.
+
+    loss = R + C * mean(max(0, d - R)) + lambda_var * (R + eps) / max(Delta, floor), with d the
+    squared distances to the batch mean, R their q-quantile and Delta their mean.
 
     phi is (n_samples, n_qubits). The returned loss stays traced so it can be
     differentiated; the diagnostics are plain numbers. dispersion_floor=None
     selects the unbounded Delta + eps form.
+
+    Note (2026-11-10): with R detached, the repulsion term has zero gradient whenever
+    Delta < dispersion_floor, because max() then returns the constant floor. On the PQSVDD
+    runs Delta is ~1e-4 to 7e-3, below the 0.01 floor in >= 99.9 % of the final-training steps
+    of 38 of the 40 canonical seeds (PipelineRun.floor_diagnostics), so the loss that trains is
+    effectively R + C * hinge and lambda_var only shifts the loss value. Kept unchanged so the
+    recorded runs stay reproducible.
     """
     c = np.mean(phi, axis=0)
     dist_sq = np.sum((phi - c) ** 2, axis=1)

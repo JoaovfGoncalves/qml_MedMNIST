@@ -22,10 +22,11 @@ _L = {
     "top":        {"pt": "Top-50", "en": "Top-50"},
     "rest":       {"pt": "demais", "en": "rest"},
     "entangle":   {"pt": "Entropia de emaranhamento (bits)", "en": "Entanglement entropy (bits)"},
-    "pareto_t":   {"pt": "Frente de Pareto (semente {s})", "en": "Pareto front (seed {s})"},
+    "pareto_t":   {"pt": "Perda proxy × emaranhamento (semente {s})",
+                   "en": "Proxy loss vs. entanglement (seed {s})"},
     "cands":      {"pt": "candidatas", "en": "candidates"},
-    "front":      {"pt": "frente de Pareto", "en": "Pareto front"},
-    "winner":     {"pt": "vencedora", "en": "winner"},
+    "front":      {"pt": "frente de Pareto (não decide)", "en": "Pareto front (never decides)"},
+    "winner":     {"pt": "vencedora (menor perda proxy)", "en": "winner (lowest proxy loss)"},
     "tune_t":     {"pt": "Ajuste de C × γ (semente {s}): {v}", "en": "C × γ tuning (seed {s}): {v}"},
     "epoch":      {"pt": "Época", "en": "Epoch"},
     "train_t":    {"pt": "Treino final: perda de validação", "en": "Final training: validation loss"},
@@ -125,8 +126,9 @@ def fig_top50_vs_rest(run, seeds=None):
 def fig_pareto(run, seed):
     """Candidates in (validation loss, entanglement), the Pareto front and the winner.
 
-    All blocks share the same fixed CNOT ring, so the cnots objective is constant here and
-    the front is two-dimensional in practice.
+    All blocks share the same fixed CNOT ring, so the cnots objective is constant, and the
+    tie-break is the validation loss: the lowest-loss candidate is always on the front and is
+    always the winner. The front is drawn as a diagnostic only; it never decides.
     """
     df, front, win = run.candidates(seed), run.pareto_front(seed), run.winner(seed)
     fig, ax = plt.subplots(figsize=(6, 4.2))

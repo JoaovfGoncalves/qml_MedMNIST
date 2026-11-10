@@ -9,9 +9,13 @@ IMAGE_SIZE = 16
 NUM_PARAMS_PER_CONV = 15     # SU(4) two-qubit unitary
 N_PARAMS = NUM_PARAMS_PER_CONV * 5
 LATENT_DIM = 9               # default latent dim, per QSVDD's own MNIST sweep optimum
+# Training hyperparameters. The paper does not state lr or batch size; its reference code
+# (github.com/qDNA-yonsei/QSVDD, QSVDD/qsvdd.ipynb) uses 500 steps, lr = 0.001, batch 16 and
+# 600 training images (the paper says ~6000). This study uses lr = 0.01 and batch 32 on all the
+# target-class images (3494); declared in notebooks/01_qsvdd.ipynb ("Diferenças em relação ao artigo").
 STEPS = 500
-LEARNING_RATE = 0.01
-BATCH_SIZE = 32
+LEARNING_RATE = 0.01         # reference code: 0.001
+BATCH_SIZE = 32              # reference code: 16
 SEED = 42
 
 # --- experiment grid -------------------------------------------------------
