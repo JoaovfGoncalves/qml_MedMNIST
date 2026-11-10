@@ -5,12 +5,19 @@
 | `01_qsvdd.ipynb` | QSVDD (QCNN SU(4), 75 parâmetros): Q1–Q6 e controles clássicos | só com `RUN_Qx = True` |
 | `02_qas.ipynb` | QAS: configura, lança `scripts/run_pipeline.py` em segundo plano, acompanha e analisa | só com `RUN_QAS = True` |
 | `03_comparacoes_figuras.ipynb` | Os achados do TCC, organizados por pergunta: QSVDD × QAS em 8 e 6 qubits, com fontes fixadas e proveniência conferida; todas as figuras do texto em `results/figures/tcc/` (PNG 300 dpi + PDF) e `numeros_chave.csv` | nunca |
-| `04_6qb_qas.ipynb` | QAS em 6 qubits / 3 camadas (`rxry`) nas *features* 8×8 de `experiment_data/`: experimentos E0–E5 e expressividade | só com `RUN[...] = True` / `RUN_E5 = True` |
+| `04_6qb_qas.ipynb` | QAS em 6 qubits / 3 camadas (`rxry`) nas *features* 8×8 de `experiment_data/`: experimentos E0–E5 (E3 e E5 fora do texto; a análise do E4 está no 03) | só com `RUN[...] = True` / `RUN_E5 = True` |
 | `05_6qb_qsvdd.ipynb` | QSVDD (Q1–Q6) em 6 qubits nas *features* 8×8 de `experiment_data/` (mesmo QCNN de 75 parâmetros, leitura em (2, 4), validação estratificada tirada do treino); execuções com prefixo `6q-` e comparação com a QAS 6q | só com `RUN_… = True` |
-| `classical_analysis.ipynb` | ResNet-18/50 supervisionadas e DSVDD em PyTorch | sim |
+| `classical_analysis.ipynb` | Deep SVDD sem viés (c = 0 e centro dos dados, 10 sementes, registro `q5-dsvdd*`) e os tetos publicados do MedMNIST v2 (ResNets) | só com `RUN_DSVDD = True` |
 
-Ordem natural: 01, 02, 04 e 05 produzem execuções, 03 só lê (e fixa por nome as pastas da QAS que usa). Com as chaves desligadas (padrão), 01 e 02
-reconstroem tabelas e figuras a partir do registro sem treinar nada, e os três rodam em segundos.
+Ordem natural: 01, 02, 04, 05 e `classical_analysis` produzem execuções, 03 só lê (e fixa por nome as pastas da QAS que usa).
+Com as chaves desligadas (padrão), 01, 02, 05 e `classical_analysis` reconstroem tabelas e figuras a partir do registro sem
+treinar nada. O 04 não deve ser reexecutado (a célula do E3 recalcularia a expressividade).
+
+**Protocolo (desde 2026-11-10).** O QSVDD é reportado no **último passo** do treino (`test_auc_final` no registro;
+`engine.qsvdd.config.MODEL_SELECTION`). A AUC do checkpoint da parada antecipada (`test_auc`) escolhe o passo pela
+AUC de validação, que usa os rótulos da anomalia: fica só como diagnóstico. A QAS mantém a parada pela perda de
+validação calculada só com a classe normal. As execuções de linha de comando desta revisão estão em
+`scripts/run_fase3.py`. A análise é exploratória: os p-valores não são corrigidos para comparações múltiplas.
 
 **Chaves de execução.** No `01_qsvdd`, `RUNS_DIR` é onde execuções novas são gravadas e `LOAD_DIR`
 de onde as seções em modo carregar leem (ambos `None` = `results/runs`). Para testar sem poluir o
@@ -21,5 +28,5 @@ reiniciado.
 **Requisitos.** `pip install -e .` na raiz (para `import engine`); o kernel `python3` do `.venv`; para
 as figuras do dataset no 03, `pneumoniamnist.npz` em `~/.medmnist` (baixado pelo `medmnist`).
 
-Os notebooks são versionados sem saídas; os números ficam no registro (`results/runs/`) e as
-figuras em `results/figures/tcc/`.
+Os notebooks são versionados **com** as saídas da última execução em modo carregar; a fonte dos números é o
+registro (`results/runs/`) e as figuras ficam em `results/figures/tcc/`.
