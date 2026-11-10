@@ -97,11 +97,11 @@ coluna, e as linhas antigas ficam vazias nela sem perder nada. A escrita é atô
 from engine.common import tracking as xlog
 
 df = xlog.load_index()
-df[df.question == "Q2"][["run_id", "cfg.latent_dim", "m.test_auc"]]
+df[df.question == "Q2"][["run_id", "cfg.latent_dim", "m.test_auc_final"]]
 
 # média +/- desvio sobre as sementes, no latent_dim padrão
 q1 = df[(df.name == "multiseed") & (df["cfg.latent_dim"] == 9)]
-q1["m.test_auc"].agg(["mean", "std", "count"])
+q1["m.test_auc_final"].agg(["mean", "std", "count"])
 
 xlog.load_run("20260914T152524_q1-baseline_s0_d9")   # o run.json completo
 ```
@@ -109,12 +109,18 @@ xlog.load_run("20260914T152524_q1-baseline_s0_d9")   # o run.json completo
 > Sem travas de arquivo: não rode dois kernels gravando no mesmo `index.csv`
 > simultaneamente.
 
-### Linhas `status = "legacy"`
+### Qual AUC é a reportada (protocolo de 2026-11-10)
 
-Resultados anteriores a este sistema, recuperados da documentação do projeto por
-`scripts/backfill_legacy.py`. Carregam `provenance` explicitando que **não existe artefato** por
-trás deles — são registro histórico, não evidência reproduzível. Ao citar um número no
-texto, prefira sempre uma execução `finished`.
+`m.test_auc_final` (parâmetros do **último passo**) é a métrica reportada do QSVDD. `m.test_auc` é o
+*checkpoint* escolhido pela AUC de validação, que usa os rótulos da classe anômala: um protocolo de
+uma classe não os tem, então ele fica só como diagnóstico (ver `engine.qsvdd.config.MODEL_SELECTION`).
+Execuções a partir dessa data gravam também `scores_test_final.npy`; para as anteriores,
+`engine.qsvdd.load.final_scores` recalcula os escores a partir de `params_final.npy`. No DSVDD clássico
+(`q5-dsvdd`), que não tem parada antecipada, `m.test_auc = m.test_auc_final`. A QAS mantém a parada
+antecipada pela perda de validação calculada **só com a classe normal**, que não usa rótulos de anomalia.
+
+As antigas linhas `status = "legacy"` (números de notas do projeto, sem artefatos) foram removidas do
+índice em 2026-11-10: só execuções com artefatos sustentam o texto.
 
 ### Linhas do QAS (`question = "QAS"`)
 
@@ -136,8 +142,8 @@ registradas (`engine.qas.inference.test_scores` confere).
 O MedMNIST rotula o PneumoniaMNIST com `0 = normal` e `1 = pneumonia`. Aqui
 `NORMAL_LABEL = 1`, ou seja, **a pneumonia é a classe alvo** na qual o modelo treina, e os
 raios-X **normais** são a anomalia. Isso é intencional: pneumonia é a classe majoritária
-(3494 imagens de treino contra 1214) e é a única direção com sinal aproveitável sob esta
-codificação.
+(3494 imagens de treino contra 1214). A direção oposta (treino nos raios-X saudáveis) está no
+registro com o prefixo `healthy-` (8 qubits) e `6q-healthy-` (6 qubits).
 
 Portanto, em todo registro:
 
