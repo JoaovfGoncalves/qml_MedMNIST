@@ -84,6 +84,43 @@ def q2_latent_dim(exp: Experiments, latent_dims=LATENT_DIMS, seed=SEED, **run_kw
     return sweep_results, sweep_rows, fig
 
 
+def q2_rerun_points(exp: Experiments, latent_dims, seed, reason, **run_kw):
+    """Retrain some Q2 points and log a new q2-summary with the other points unchanged.
+
+    Reads the latest q2-summary of exp's prefix, retrains only `latent_dims` (same run name,
+    tag "rerun"), and logs a summary whose rows point to the new runs for those dims and to
+    the old runs for the rest. `seed` must be the seed of the original sweep, so the sweep
+    stays single-seed and comparable; `reason` goes into the notes of every new run.
+    Returns ({ld: test_auc}, rows, fig) like q2_latent_dim.
+    """
+    from engine.qsvdd.load import latest_run_id, load_q2
+
+    old_summary = latest_run_id("q2-summary", exp.runs_dir, exp.prefix)
+    _, table = load_q2(exp.runs_dir, prefix=exp.prefix)
+    rows = {int(r["latent_dim"]): dict(r, latent_dim=int(r["latent_dim"]))
+            for r in table.to_dict("records")}
+    for ld in latent_dims:
+        print(f"\n--- latent_dim = {ld} (rerun; replaces {rows[ld]['run_id']}) ---")
+        run, out = exp.run_and_log("q2-latent-dim", exp.data.X_train, question="Q2",
+                                   latent_dim=ld, seed=seed, verbose_every=0,
+                                   tags=("sweep:latent_dim", "rerun"),
+                                   notes=f"Q2 point rerun: {reason} Replaces {rows[ld]['run_id']}.",
+                                   **run_kw)
+        rows[ld] = dict(latent_dim=ld, run_id=run.id, val_auc=out["val_auc"],
+                        test_auc=out["test_auc"], best_step=out.get("best_step"),
+                        elapsed_s=out.get("elapsed_s"))
+
+    sweep_rows = [rows[ld] for ld in sorted(rows)]
+    sweep_results = {r["latent_dim"]: r["test_auc"] for r in sweep_rows}
+    fig = xfig.fig_sweep(list(sweep_results), list(sweep_results.values()), "latent_dim")
+    exp.log_summary("q2-summary", "Q2", sweep_rows, figure=fig, table_name="latent_dim_sweep",
+                    config=dict(seed=seed, supersedes=old_summary, rerun_latent_dims=list(latent_dims),
+                                rerun_reason=reason),
+                    best_latent_dim=max(sweep_results, key=sweep_results.get),
+                    best_test_auc=float(max(sweep_results.values())))
+    return sweep_results, sweep_rows, fig
+
+
 def q3_data_efficiency(exp: Experiments, train_sizes=TRAIN_SIZES, latent_dim=LATENT_DIM,
                        seed=SEED, **run_kw):
     """Q3: how few target-class X-rays does QSVDD need? Returns ({n: auc}, rows, fig)."""

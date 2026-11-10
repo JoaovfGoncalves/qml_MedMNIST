@@ -103,7 +103,12 @@ def load_q4(runs_dir=None, prefix=""):
 
 
 def load_q5(runs_dir=None, prefix=""):
+    """The classical DSVDD rows of the latest q5-summary, with the QSVDD column taken from the
+    latest q2-summary (the Keras DSVDD is not reproducible, so Q5 is not rerun when a Q2 point
+    is; the q5-summary's own qsvdd_test_auc can be stale)."""
     t = load_table(latest_run_id("q5-summary", runs_dir, prefix), "qsvdd_vs_dsvdd", runs_dir)
+    q2, _ = load_q2(runs_dir, prefix)
+    t["qsvdd_test_auc"] = t["latent_dim"].astype(int).map(q2)
     return dict(zip(t["latent_dim"].astype(int), t["test_auc"])), t
 
 
