@@ -11,13 +11,17 @@ import numpy as np
 from engine.common import figures as xfig
 from engine.qsvdd.baselines import (classical_controls, evaluate_classical_dsvdd, l2_normalize,
                                  train_classical_dsvdd)
+from sklearn.metrics import roc_auc_score
+
 from engine.qsvdd.config import (BATCH_SIZE, CENTER_LATENT_DIMS, CENTER_MODES, CENTER_SEEDS,
-                              CLASSICAL_EPOCHS, HARDWARE_QML_REF, LATENT_DIM,
-                              LATENT_DIMS, LEARNING_RATE, NOISE_LEVELS, SEED, STEPS,
-                              TRAIN_SIZES, UNTRAINED_BAR)
+                              CLASSICAL_EPOCHS, DSVDD_LATENT_DIMS, DSVDD_LR, DSVDD_MODES,
+                              DSVDD_WEIGHT_DECAY, EVAL_EVERY,
+                              LATENT_DIM, LATENT_DIMS, LEARNING_RATE, N_PARAMS, NOISE_LEVELS,
+                              SEED, SEEDS, STEPS, TRAIN_SIZES)
 from engine.qsvdd.data import load_train_all, subsample
-from engine.qsvdd.experiments import (Experiments, noisy_scores, paired_stats,
+from engine.qsvdd.experiments import (Experiments, noisy_latents, paired_stats,
                                    refit_center_scores)
+from engine.qsvdd.train import batch_predict, compute_data_driven_center, evaluate_qsvdd
 
 
 def q1_baseline(exp: Experiments, latent_dim=LATENT_DIM, seed=SEED, lr=LEARNING_RATE, show=True,
@@ -45,7 +49,7 @@ def q1_classical_controls(exp: Experiments, qsvdd_run_id, qsvdd_test_auc,
         X_train_all, y_train_all = load_train_all()
     controls = classical_controls(l2_normalize(d.X_train), l2_normalize(d.X_test), d.y_test,
                                   l2_normalize(X_train_all), y_train_all,
-                                  latent_dim=latent_dim, seed=seed)
+                                  latent_dim=latent_dim, seed=seed, normal_label=d.normal_label)
     for k, v in controls.items():
         print(f"{k:<45} AUC = {v:.4f}")
     print(f"\n{'QSVDD (this notebook)':<45} AUC = {qsvdd_test_auc:.4f}")
@@ -84,6 +88,43 @@ def q2_latent_dim(exp: Experiments, latent_dims=LATENT_DIMS, seed=SEED, **run_kw
     return sweep_results, sweep_rows, fig
 
 
+def q2_rerun_points(exp: Experiments, latent_dims, seed, reason, **run_kw):
+    """Retrain some Q2 points and log a new q2-summary with the other points unchanged.
+
+    Reads the latest q2-summary of exp's prefix, retrains only `latent_dims` (same run name,
+    tag "rerun"), and logs a summary whose rows point to the new runs for those dims and to
+    the old runs for the rest. `seed` must be the seed of the original sweep, so the sweep
+    stays single-seed and comparable; `reason` goes into the notes of every new run.
+    Returns ({ld: test_auc}, rows, fig) like q2_latent_dim.
+    """
+    from engine.qsvdd.load import latest_run_id, load_q2
+
+    old_summary = latest_run_id("q2-summary", exp.runs_dir, exp.prefix)
+    _, table = load_q2(exp.runs_dir, prefix=exp.prefix)
+    rows = {int(r["latent_dim"]): dict(r, latent_dim=int(r["latent_dim"]))
+            for r in table.to_dict("records")}
+    for ld in latent_dims:
+        print(f"\n--- latent_dim = {ld} (rerun; replaces {rows[ld]['run_id']}) ---")
+        run, out = exp.run_and_log("q2-latent-dim", exp.data.X_train, question="Q2",
+                                   latent_dim=ld, seed=seed, verbose_every=0,
+                                   tags=("sweep:latent_dim", "rerun"),
+                                   notes=f"Q2 point rerun: {reason} Replaces {rows[ld]['run_id']}.",
+                                   **run_kw)
+        rows[ld] = dict(latent_dim=ld, run_id=run.id, val_auc=out["val_auc"],
+                        test_auc=out["test_auc"], best_step=out.get("best_step"),
+                        elapsed_s=out.get("elapsed_s"))
+
+    sweep_rows = [rows[ld] for ld in sorted(rows)]
+    sweep_results = {r["latent_dim"]: r["test_auc"] for r in sweep_rows}
+    fig = xfig.fig_sweep(list(sweep_results), list(sweep_results.values()), "latent_dim")
+    exp.log_summary("q2-summary", "Q2", sweep_rows, figure=fig, table_name="latent_dim_sweep",
+                    config=dict(seed=seed, supersedes=old_summary, rerun_latent_dims=list(latent_dims),
+                                rerun_reason=reason),
+                    best_latent_dim=max(sweep_results, key=sweep_results.get),
+                    best_test_auc=float(max(sweep_results.values())))
+    return sweep_results, sweep_rows, fig
+
+
 def q3_data_efficiency(exp: Experiments, train_sizes=TRAIN_SIZES, latent_dim=LATENT_DIM,
                        seed=SEED, **run_kw):
     """Q3: how few target-class X-rays does QSVDD need? Returns ({n: auc}, rows, fig)."""
@@ -91,7 +132,7 @@ def q3_data_efficiency(exp: Experiments, train_sizes=TRAIN_SIZES, latent_dim=LAT
     size_results, size_rows = {}, []
     for n in train_sizes:
         n = len(X_train) if n is None else n
-        X_sub = subsample(X_train, n)
+        X_sub = subsample(X_train, n, seed=seed)   # the sweep's seed also draws the subset
         print(f"\n--- n_train_target = {n} ---")
         run, out = exp.run_and_log(f"q3-data-efficiency-n{n}", X_sub, question="Q3",
                                    latent_dim=latent_dim, seed=seed, verbose_every=0,
@@ -111,38 +152,57 @@ def q3_data_efficiency(exp: Experiments, train_sizes=TRAIN_SIZES, latent_dim=LAT
     return size_results, size_rows, fig
 
 
-def q4_noise(exp: Experiments, params, center, parent_run_id, noiseless_auc,
-             noise_levels=NOISE_LEVELS, latent_dim=LATENT_DIM):
-    """Q4: the FIXED Q1 parameters re-evaluated under depolarizing noise (inference only).
+def q4_noise(exp: Experiments, params, train_center, parent_run_id, seed,
+             noise_levels=NOISE_LEVELS, latent_dim=LATENT_DIM, n_center=100, params_used="final"):
+    """Q4: FIXED trained parameters re-evaluated under depolarizing noise (inference only).
 
-    Each point is logged with parent_run set to the Q1 run whose parameters it reuses; the
-    p = 0 point is the Q1 run itself. Returns ({p: auc}, rows, fig).
+    The noise model applies a depolarizing channel on every wire after the embedding and
+    after the ansatz (engine.qsvdd.circuit.make_noisy_qcnn_circuit). Noise shifts every
+    latent (it shrinks Pauli expectation values towards 0), so scoring noisy latents against
+    the noiseless training centre mixes the noise with a stale centre. The centre is
+    therefore shifted by the drift the noise induces on `n_center` training images (drawn
+    with `seed`): c(p) = c + mean z_p - mean z_0 over those images, as one would recalibrate
+    on the noisy device with training data only. At p = 0 this is exactly the training
+    centre, so that point equals the noiseless model. The AUC against the unshifted centre
+    is logged as the diagnostic `test_auc_train_centre`. Each point records parent_run.
+    Returns ({p: auc}, rows, fig).
     """
+    d = exp.data
+    X_c = subsample(d.X_train, n_center, seed=seed)
+    c_train = np.asarray(train_center, dtype=float)
+    z_c0 = np.array(batch_predict(exp.qnode, X_c, params, latent_dim), dtype=float)
     noise_results, noise_rows = {}, []
     for p_noise in noise_levels:
         if p_noise == 0.0:
-            # noiseless point: the Q1 baseline itself, no need to recompute
-            auc = noiseless_auc
-            run_id = parent_run_id
+            z_test = np.array(batch_predict(exp.qnode, d.X_test, params, latent_dim), dtype=float)
+            z_c = z_c0
         else:
-            scores = noisy_scores(params, center, exp.data.X_test, latent_dim, p_noise,
-                                  n_qubits=exp.n_qubits)
-            run, auc = exp.eval_and_log(f"q4-noise-p{p_noise}", scores, question="Q4",
-                                        parent_run=parent_run_id,
-                                        extra_config=dict(depol_p=p_noise, latent_dim=latent_dim,
-                                                          device="default.mixed", trained=False),
-                                        tags=("sweep:noise",),
-                                        notes="Q4: fixed Q1 parameters re-evaluated under noise.")
-            run_id = run.id
+            z_test = noisy_latents(params, d.X_test, latent_dim, p_noise, exp.n_qubits)
+            z_c = noisy_latents(params, X_c, latent_dim, p_noise, exp.n_qubits)
+        c_p = c_train + z_c.mean(axis=0) - z_c0.mean(axis=0)
+        scores = ((z_test - c_p) ** 2).sum(axis=1)
+        auc_train_c = float(roc_auc_score(d.y_test, ((z_test - c_train) ** 2).sum(axis=1)))
+        run, auc = exp.eval_and_log(
+            f"q4-noise-p{p_noise}", scores, question="Q4", parent_run=parent_run_id,
+            extra_config=dict(depol_p=p_noise, latent_dim=latent_dim, seed=seed,
+                              device="default.qubit" if p_noise == 0.0 else "default.mixed",
+                              trained=True, params_used=params_used, n_center=n_center,
+                              scoring="training centre shifted by the noise-induced drift of "
+                                      "the mean latent of n_center training images"),
+            metrics=dict(test_auc_train_centre=auc_train_c),
+            tags=("sweep:noise", "refit-centre"),
+            notes="Q4: fixed trained parameters under noise, centre recalibrated for the drift.")
         noise_results[p_noise] = auc
-        noise_rows.append(dict(depol_p=p_noise, run_id=run_id, test_auc=float(auc)))
-        print(f"depolarizing p={p_noise:.3f} -> AUC={auc:.4f}")
+        noise_rows.append(dict(depol_p=p_noise, run_id=run.id, test_auc=float(auc),
+                               test_auc_train_centre=auc_train_c))
+        print(f"depolarizing p={p_noise:.3f} -> AUC={auc:.4f} (noiseless training centre: {auc_train_c:.4f})")
 
-    fig = xfig.fig_sweep(list(noise_results), list(noise_results.values()), "noise",
-                         hline=HARDWARE_QML_REF)
+    fig = xfig.fig_sweep(list(noise_results), list(noise_results.values()), "noise")
     exp.log_summary("q4-summary", "Q4", noise_rows, figure=fig, table_name="noise_sweep",
+                    config=dict(seed=seed, params_used=params_used, n_center=n_center,
+                                scoring="training centre shifted by the noise-induced drift"),
                     parent_run_id=parent_run_id, latent_dim=latent_dim,
-                    auc_at_p0=float(noise_results[0.0]),
+                    auc_at_p0=float(noise_results[noise_levels[0]]),
                     auc_at_pmax=float(noise_results[max(noise_levels)]))
     return noise_results, noise_rows, fig
 
@@ -284,11 +344,11 @@ def q6_summary_tables(center_runs, refit_results, latent_dims=CENTER_LATENT_DIMS
 
 
 def q6_figures(center_runs, latent_dims=CENTER_LATENT_DIMS, modes=CENTER_MODES,
-               seeds=CENTER_SEEDS, steps=STEPS, untrained_bar=UNTRAINED_BAR):
+               seeds=CENTER_SEEDS, steps=STEPS, untrained_bar=None):
     """One paired slope plot per latent_dim and metric, plus a grouped bar of every arm.
 
-    untrained_bar is the reference line of the paired plots (the 8-qubit untrained control
-    by default; pass the variant's own value, or None for no line).
+    untrained_bar is the reference line of the paired plots: pass the register's own
+    untrained AUC from the registry (mean test_init of the q1-multiseed seeds), or None.
     Returns (figs_by_name, grouped_bar_fig). Labels follow xfig.LANG.
     """
     pt = xfig.LANG == "pt"
@@ -315,7 +375,7 @@ def q6_figures(center_runs, latent_dims=CENTER_LATENT_DIMS, modes=CENTER_MODES,
 
 
 def q6_summary(exp: Experiments, center_runs, refit_results, latent_dims=CENTER_LATENT_DIMS,
-               modes=CENTER_MODES, seeds=CENTER_SEEDS, steps=STEPS, untrained_bar=UNTRAINED_BAR):
+               modes=CENTER_MODES, seeds=CENTER_SEEDS, steps=STEPS, untrained_bar=None):
     """Q6 summary: paired statistics, figures, and the q6-summary run. Returns (rows, figs)."""
     q6_rows, q6_metrics_out = q6_summary_tables(center_runs, refit_results, latent_dims,
                                                 seeds, steps)
@@ -327,3 +387,91 @@ def q6_summary(exp: Experiments, center_runs, refit_results, latent_dims=CENTER_
     for name, fig in figs.items():
         summary.log_figure(fig, name)
     return q6_rows, {**figs, "center_ablation": bar}
+
+
+# ----------------------------------------------------------------------
+# protocol of 2026-11-10: no early stopping (config.MODEL_SELECTION)
+# ----------------------------------------------------------------------
+def q1_random_init_control(exp: Experiments, seeds=SEEDS, n_inits=STEPS // EVAL_EVERY + 1,
+                           latent_dim=LATENT_DIM, center_subsample_size=100):
+    """Control for early stopping: random parameters, no training, selected by val AUC.
+
+    Per seed, n_inits standard-normal parameter vectors (as many as the checkpoints early
+    stopping chooses among), each with its data-driven centre, scored on val and test. If
+    the best-on-validation one matches the early-stopped trained model, the early-stopping
+    gain is a selection effect that uses the anomaly labels, not a training effect.
+    Inference only. Returns (rows, summary run).
+    """
+    d = exp.data
+    rows = []
+    for s in seeds:
+        rng = np.random.RandomState(10_000 + s)
+        center_x = subsample(d.X_train, center_subsample_size, seed=s)
+        val, test = [], []
+        for _ in range(n_inits):
+            p = rng.standard_normal(N_PARAMS)
+            c = compute_data_driven_center(center_x, latent_dim, p, exp.qnode)
+            val.append(float(evaluate_qsvdd(p, d.X_val, d.y_val, latent_dim, c, exp.qnode)[0]))
+            test.append(float(evaluate_qsvdd(p, d.X_test, d.y_test, latent_dim, c, exp.qnode)[0]))
+        k = int(np.argmax(val))
+        rows.append(dict(seed=s, best_val=val[k], test_of_best_val=test[k],
+                         test_mean=float(np.mean(test)), test_max=float(np.max(test))))
+        print(f"seed {s}: best of {n_inits} by val {val[k]:.4f} -> test {test[k]:.4f} | "
+              f"mean test {np.mean(test):.4f}")
+    t = np.array([r["test_of_best_val"] for r in rows])
+    run = exp.log_summary(
+        "q1-random-init-control", "Q1", rows, table_name="per_seed",
+        config=dict(trained=False, n_inits=n_inits, latent_dim=latent_dim,
+                    model_selection="best validation AUC among n_inits random parameter vectors"),
+        n_seeds=len(rows), test_auc_mean=float(t.mean()), test_auc_std=float(t.std(ddof=1)))
+    return rows, run
+
+
+def q5_dsvdd(exp: Experiments, latent_dims=DSVDD_LATENT_DIMS, modes=DSVDD_MODES, seeds=SEEDS,
+             steps=STEPS):
+    """Q5: bias-free classical Deep SVDD (engine.qsvdd.dsvdd), c = 0 and data-driven centre.
+
+    Same L2-normalised input as the circuit, same optimiser budget, final step reported.
+    One run per (latent_dim, mode, seed) and a per_seed summary per (latent_dim, mode),
+    named q5-dsvdd-<mode>-summary (the layout of Q6). Returns {(ld, mode): rows}.
+    """
+    from engine.qsvdd.dsvdd import train_dsvdd
+
+    d = exp.data
+    Xtr, Xte = l2_normalize(d.X_train), l2_normalize(d.X_test)
+    side = exp.image_size
+    out = {}
+    for ld in latent_dims:
+        for mode in modes:
+            rows = []
+            for s in seeds:
+                cfg = dict(model="dsvdd-torch", encoding=f"{side}x{side}, L2-normalised (the circuit's input)",
+                           arch="conv5x5(8)-lrelu-pool, conv5x5(4)-lrelu-pool, linear; no bias, no batchnorm",
+                           latent_dim=ld, seed=s, steps=steps, lr=DSVDD_LR,
+                           weight_decay=DSVDD_WEIGHT_DECAY, center_mode=mode,
+                           use_data_driven_center=(mode == "data"), device="cpu torch")
+                with exp.new_run("q5-dsvdd", question="Q5", config=exp.base_config(**cfg),
+                                 tags=("baseline", "dsvdd", f"center:{mode}")) as run:
+                    r = train_dsvdd(Xtr, Xte, ld, side, center_mode=mode, seed=s, steps=steps)
+                    auc = float(roc_auc_score(d.y_test, r["scores"]))
+                    auc0 = float(roc_auc_score(d.y_test, r["scores_init"]))
+                    run.log_config(n_params=r["n_params"])
+                    diag = {k: r[k] for k in ("center_norm", "latent_trace_cov", "latent_trace_cov_init",
+                                              "collapse_ratio", "weight_norm", "init_loss", "final_loss")}
+                    run.log_metrics(test_auc=auc, test_auc_final=auc, test_auc_init=auc0, **diag)
+                    run.log_history(r["loss_history"])
+                    run.log_array("center", r["center"])
+                    run.log_scores(r["scores"], d.y_test)
+                rows.append(dict(seed=s, run_id=run.id, test=auc, test_init=auc0,
+                                 collapse_ratio=r["collapse_ratio"],
+                                 latent_trace_cov=r["latent_trace_cov"]))
+                print(f"[{run.id}] d={ld} {mode}: test {auc:.4f} (step 0: {auc0:.4f}) "
+                      f"collapse ratio {r['collapse_ratio']:.2e}")
+            t = np.array([r["test"] for r in rows])
+            exp.log_summary(f"q5-dsvdd-{mode}-summary", "Q5", rows, table_name="per_seed",
+                            config=dict(model="dsvdd-torch", latent_dim=ld, center_mode=mode,
+                                        use_data_driven_center=(mode == "data")),
+                            latent_dim=ld, n_seeds=len(rows), test_auc_mean=float(t.mean()),
+                            test_auc_std=float(t.std(ddof=1)))
+            out[(ld, mode)] = rows
+    return out

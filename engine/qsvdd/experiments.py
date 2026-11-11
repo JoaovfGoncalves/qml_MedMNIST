@@ -88,8 +88,8 @@ class Experiments:
             # from what the SVDD objective does to the parameters.
             test_auc_init, *_ = evaluate_qsvdd(params_init, d.X_test, d.y_test,
                                                latent_dim, center, self.qnode)
-            test_auc_final, *_ = evaluate_qsvdd(params_final, d.X_test, d.y_test,
-                                                latent_dim, center, self.qnode)
+            test_auc_final, _, _, scores_final = evaluate_qsvdd(params_final, d.X_test, d.y_test,
+                                                                latent_dim, center, self.qnode)
             # collapse diagnostics on the test latents of the selected parameters
             z = np.array(batch_predict(self.qnode, d.X_test, params, latent_dim), dtype=float)
             diag = dict(
@@ -107,6 +107,8 @@ class Experiments:
             run.log_array("params_final", params_final)
             run.log_array("center", center)
             run.log_scores(scores, d.y_test)
+            # the reported model is the final step (config.MODEL_SELECTION): keep its scores too
+            run.log_array("scores_test_final", np.asarray(scores_final, dtype=float))
             xfig.standard_figures(run, loss_history=loss_history, val_hist=val_hist,
                                   fpr=fpr, tpr=tpr, auc=test_auc, scores=scores,
                                   y_anomaly=d.y_test, params=params,
@@ -120,11 +122,12 @@ class Experiments:
                          fpr=fpr, tpr=tpr, scores=scores, **diag, **record)
 
     def eval_and_log(self, name, scores, *, question=None, parent_run=None, extra_config=None,
-                     tags=(), notes="", show=False):
+                     tags=(), notes="", show=False, metrics=None):
         """Record an inference-only evaluation (no training), e.g. a Q4 noise point.
 
         `parent_run` should be the id of the run whose trained parameters were reused,
-        so the result stays traceable to the model it came from.
+        so the result stays traceable to the model it came from. `metrics` adds scalar
+        metrics next to test_auc (e.g. the AUC under another scoring rule, as a diagnostic).
         """
         y_test = self.data.y_test
         scores = np.asarray(scores, dtype=float)
@@ -135,7 +138,7 @@ class Experiments:
         cfg.update(extra_config or {})
         with self.new_run(name, question=question, config=cfg, tags=tags, notes=notes,
                           parent_run=parent_run) as run:
-            run.log_metrics(test_auc=test_auc)
+            run.log_metrics(test_auc=test_auc, **(metrics or {}))
             run.log_scores(scores, y_test)
             xfig.standard_figures(run, fpr=fpr, tpr=tpr, auc=test_auc, scores=scores,
                                   y_anomaly=y_test,
@@ -210,17 +213,18 @@ class Experiments:
 # ----------------------------------------------------------------------
 # inference-only helpers (Q4, Q6b) and statistics (Q6)
 # ----------------------------------------------------------------------
-def noisy_scores(params, center, X, latent_dim, depol_p, n_qubits=N_QUBITS):
-    """Anomaly scores of fixed parameters under depolarizing noise, one image at a time
-    (the default.mixed circuit is not batched)."""
+def noisy_latents(params, X, latent_dim, depol_p, n_qubits=N_QUBITS):
+    """(N, latent_dim) latents of fixed parameters under depolarizing noise, one image at a
+    time (the default.mixed circuit is not batched)."""
     noisy_circuit = make_noisy_qcnn_circuit(latent_dim, depol_p, n_wires=n_qubits)
-    scores = []
-    for x in X:
-        out = noisy_circuit(x, params)
-        if latent_dim == 1:
-            out = [out]
-        scores.append(float(np.sum((np.array(out) - np.array(center)) ** 2)))
-    return scores
+    return np.array([np.atleast_1d(np.asarray(noisy_circuit(x, params), dtype=float))
+                     for x in X])
+
+
+def noisy_scores(params, center, X, latent_dim, depol_p, n_qubits=N_QUBITS):
+    """Anomaly scores of fixed parameters under depolarizing noise, against `center`."""
+    z = noisy_latents(params, X, latent_dim, depol_p, n_qubits)
+    return list(np.sum((z - np.asarray(center, dtype=float)) ** 2, axis=1))
 
 
 def refit_center_scores(params, X_train, X_test, y_test, latent_dim, qnode=qcnn_qnode):

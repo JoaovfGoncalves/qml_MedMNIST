@@ -86,15 +86,30 @@ def load_classical_controls(runs_dir=None, prefix="") -> pd.DataFrame:
     return load_table(latest_run_id("classical-controls", runs_dir, prefix), "controls", runs_dir)
 
 
+def _with_final(t, runs_dir=None):
+    """Add test_auc_final (the reported metric, config.MODEL_SELECTION) to a summary table
+    from the index rows of its run_ids; NaN for runs that predate it."""
+    idx = xlog.load_index(None if runs_dir is None else Path(runs_dir) / "index.csv")
+    final = idx.set_index("run_id")["m.test_auc_final"]
+    t = t.copy()
+    t["test_auc_final"] = t["run_id"].map(final)
+    return t
+
+
 def load_q2(runs_dir=None, prefix=""):
-    """({latent_dim: test_auc}, rows DataFrame) from the latest q2-summary."""
-    t = load_table(latest_run_id("q2-summary", runs_dir, prefix), "latent_dim_sweep", runs_dir)
-    return dict(zip(t["latent_dim"].astype(int), t["test_auc"])), t
+    """({latent_dim: test_auc_final}, rows DataFrame) from the latest q2-summary.
+
+    The rows keep test_auc (early-stopped checkpoint, a diagnostic) next to test_auc_final."""
+    t = _with_final(load_table(latest_run_id("q2-summary", runs_dir, prefix),
+                               "latent_dim_sweep", runs_dir), runs_dir)
+    return dict(zip(t["latent_dim"].astype(int), t["test_auc_final"])), t
 
 
 def load_q3(runs_dir=None, prefix=""):
-    t = load_table(latest_run_id("q3-summary", runs_dir, prefix), "train_size_sweep", runs_dir)
-    return dict(zip(t["n_train"].astype(int), t["test_auc"])), t
+    """({n_train: test_auc_final}, rows DataFrame) from the latest q3-summary."""
+    t = _with_final(load_table(latest_run_id("q3-summary", runs_dir, prefix),
+                               "train_size_sweep", runs_dir), runs_dir)
+    return dict(zip(t["n_train"].astype(int), t["test_auc_final"])), t
 
 
 def load_q4(runs_dir=None, prefix=""):
@@ -102,8 +117,51 @@ def load_q4(runs_dir=None, prefix=""):
     return dict(zip(t["depol_p"].astype(float), t["test_auc"])), t
 
 
+def final_scores(run_id, X_test=None, runs_dir=None):
+    """Test scores of a run's FINAL-step parameters (the reported model).
+
+    Read from scores_test_final.npy when the run saved it; otherwise recomputed from
+    params_final.npy and center.npy on X_test (the run's own test split), which needs it.
+    """
+    a = load_artifacts(run_id, runs_dir)
+    p = Path(a["dir"]) / "scores_test_final.npy"
+    if p.exists():
+        return np.load(p)
+    if X_test is None or a.get("params_final") is None:
+        raise ValueError(f"{run_id}: no saved final scores; pass X_test (needs params_final.npy)")
+    from engine.qsvdd.circuit import get_qnode
+    from engine.qsvdd.train import batch_predict
+
+    cfg = a["record"]["config"]
+    z = np.array(batch_predict(get_qnode(int(cfg.get("n_qubits", 8))), X_test,
+                               a["params_final"], int(cfg["latent_dim"])), dtype=float)
+    return ((z - np.asarray(a["center"], dtype=float)) ** 2).sum(axis=1)
+
+
+def load_random_init_control(runs_dir=None, prefix=""):
+    """per_seed table of the latest q1-random-init-control (see questions.q1_random_init_control)."""
+    return load_table(latest_run_id("q1-random-init-control", runs_dir, prefix), "per_seed",
+                      runs_dir)
+
+
+def load_q5_dsvdd(runs_dir=None, prefix=""):
+    """{(latent_dim, mode): per_seed DataFrame} of the latest q5-dsvdd-<mode>-summary runs."""
+    idx = finished_runs(runs_dir)
+    out = {}
+    for mode in ("zero", "data"):
+        summ = idx[idx["name"] == f"{prefix}q5-dsvdd-{mode}-summary"]
+        for ld, grp in summ.groupby("cfg.latent_dim"):
+            out[(int(ld), mode)] = load_table(grp["run_id"].iloc[-1], "per_seed", runs_dir)
+    return out
+
+
 def load_q5(runs_dir=None, prefix=""):
+    """HISTORICAL (Keras DSVDD, collapsed; superseded by load_q5_dsvdd). The classical DSVDD
+    rows of the latest q5-summary, with the QSVDD column taken from the latest q2-summary (the Keras DSVDD is not reproducible, so Q5 is not rerun when a Q2 point
+    is; the q5-summary's own qsvdd_test_auc can be stale)."""
     t = load_table(latest_run_id("q5-summary", runs_dir, prefix), "qsvdd_vs_dsvdd", runs_dir)
+    q2, _ = load_q2(runs_dir, prefix)
+    t["qsvdd_test_auc"] = t["latent_dim"].astype(int).map(q2)
     return dict(zip(t["latent_dim"].astype(int), t["test_auc"])), t
 
 

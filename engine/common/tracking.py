@@ -61,8 +61,8 @@ INDEX_LEAD_COLUMNS = [
 ]
 
 #: Packages whose versions are recorded with every run.
-_TRACKED_PACKAGES = ("pennylane", "numpy", "scikit-learn", "tensorflow",
-                     "matplotlib", "pandas", "medmnist")
+_TRACKED_PACKAGES = ("pennylane", "pennylane_lightning", "numpy", "scikit-learn", "tensorflow", "keras",
+                     "torch", "optuna", "qiskit", "matplotlib", "pandas", "medmnist")
 
 
 # ---------------------------------------------------------------------------

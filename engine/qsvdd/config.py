@@ -9,9 +9,13 @@ IMAGE_SIZE = 16
 NUM_PARAMS_PER_CONV = 15     # SU(4) two-qubit unitary
 N_PARAMS = NUM_PARAMS_PER_CONV * 5
 LATENT_DIM = 9               # default latent dim, per QSVDD's own MNIST sweep optimum
+# Training hyperparameters. The paper does not state lr or batch size; its reference code
+# (github.com/qDNA-yonsei/QSVDD, QSVDD/qsvdd.ipynb) uses 500 steps, lr = 0.001, batch 16 and
+# 600 training images (the paper says ~6000). This study uses lr = 0.01 and batch 32 on all the
+# target-class images (3494); declared in notebooks/01_qsvdd.ipynb ("Diferenças em relação ao artigo").
 STEPS = 500
-LEARNING_RATE = 0.01
-BATCH_SIZE = 32
+LEARNING_RATE = 0.01         # reference code: 0.001
+BATCH_SIZE = 32              # reference code: 16
 SEED = 42
 
 # --- experiment grid -------------------------------------------------------
@@ -19,8 +23,8 @@ LATENT_DIMS = [1, 3, 6, 9, 12, 15]
 TRAIN_SIZES = [50, 150, 300, 600, None]   # None = the full target-class training set
 NOISE_LEVELS = [0.0, 0.01, 0.02, 0.05, 0.1]
 SEEDS = (0, 1, 2, 3, 4, 67, 13, 315, 26, 777)      # >= 10 seeds: results are high-variance, always report mean +/- std
-EVAL_EVERY = 25              # validation-AUC checkpoint interval (early stopping)
-NORMAL_LABEL = 1             # 1 = pneumonia is the one-class TARGET; see CLAUDE.md
+EVAL_EVERY = 25              # validation-AUC checkpoint interval (a diagnostic: see MODEL_SELECTION)
+NORMAL_LABEL = 1             # 1 = pneumonia is the one-class TARGET (the majority class: 3494 vs 1214)
 CLASSICAL_EPOCHS = 200       # Q5 classical DSVDD baseline
 
 # --- Q6: center ablation (data-driven center vs. the paper's c = 0) -------
@@ -28,9 +32,23 @@ CENTER_MODES = ("zero", "data")
 CENTER_LATENT_DIMS = (9, 15)
 CENTER_SEEDS = tuple(range(10))   # paired: same seed = same init params and minibatches
 
-# --- reference numbers quoted next to results (see scripts/backfill_legacy.py)
-UNTRAINED_BAR = 0.754        # untrained random-parameter control, 20 seeds
-HARDWARE_QML_REF = 0.82      # supervised QML on real IBM hardware (Q4 reference line)
+# --- the reported model (protocol decision of 2026-11-10) -------------------
+# The reported QSVDD result is the model at the last step, metric `test_auc_final` in the
+# registry. Selecting the step by validation AUC (`test_auc`, the early-stopped checkpoint)
+# uses the labels of the anomaly class, which a one-class protocol does not have, so it is
+# kept only as a diagnostic.
+MODEL_SELECTION = "final step (no early stopping); validation AUC logged as a diagnostic only"
+
+# --- literature value, quoted in the text only (not comparable, not drawn) ---
+# Singh, Jin & Merz, Sci. Rep. (2026), doi:10.1038/s41598-026-35605-3 (arXiv:2502.13056):
+# AUC 0.8218 of a SUPERVISED, angle-encoded 4-qubit classifier on 7x7 features, on IBM hardware.
+HARDWARE_QML_REF = 0.82
+
+# --- classical Deep SVDD baseline (engine.qsvdd.dsvdd), Q5 since 2026-11-10 --
+DSVDD_LATENT_DIMS = (9, 15)
+DSVDD_MODES = ("zero", "data")
+DSVDD_LR = 1e-3
+DSVDD_WEIGHT_DECAY = 1e-6
 
 # --- 6-qubit variant (notebook 05): 8x8 features from experiment_data/ ------
 FEATURES_6Q = "pneumoniamnist_224/pneumonia_emeds_64"
@@ -57,7 +75,7 @@ def base_config(data_meta=None, **overrides):
         seed=SEED,
         eval_every=EVAL_EVERY,
         use_data_driven_center=True,
-        model_selection="best validation AUC (early stopping)",
+        model_selection=MODEL_SELECTION,
         readout_wires=(2, 6),
         device="default.qubit",
         diff_method="backprop",

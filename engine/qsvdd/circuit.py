@@ -63,18 +63,19 @@ def qcnn_ansatz(U, params, n_params_per_layer=NUM_PARAMS_PER_CONV, n_qubits=N_QU
 
 
 # ---------------------------------------------------------------------------
-# Measurement scheme, generalized for latent_dim in {1, 3, 6, 9, 12, 15}
+# Measurement scheme for latent_dim in {1, 3, 6, 9, 12, 15}
 #
-# The original notebook only shows the observable sets for dims 1, 3, 9 and 15
-# (the last two inside a QAE branch, reused here as the intended pattern) and
-# is truncated for 6 and 12. We complete it here following the same nesting:
-#   1  -> {Z1}
-#   3  -> {X1, X2, X1X2}                       (as in the original code)
-#   6  -> {X1,Y1,Z1, X2,Y2,Z2}                  (single-qubit block)
-#   9  -> 6 + {X1X2, Y1Y2, Z1Z2}                (as in the original code)
+# Identical to the 'svdd' branch of the reference implementation
+# (github.com/qDNA-yonsei/QSVDD, QSVDD/qsvdd.ipynb), which defines every one of these
+# sets on the readout wires (2, 6); here q1 = 2 and q2 = 6 (8 qubits) or (2, 4) (6 qubits):
+#   1  -> {Z2}                                  (the second readout wire, as the reference)
+#   3  -> {X1, X2, X1X2}
+#   6  -> {X1,Y1,Z1, X2,Y2,Z2}
+#   9  -> 6 + {X1X2, Y1Y2, Z1Z2}
 #   12 -> 9 + {X1Y2, Y1Z2, Z1X2}
-#   15 -> 12 + {X1Z2, Y1X2, Z1Y2}               (as in the original code; full
-#                                                 15-dim two-qubit Pauli basis)
+#   15 -> 12 + {X1Z2, Y1X2, Z1Y2}               (full 15-dim two-qubit Pauli basis)
+# Before 2026-11-10 latent_dim = 1 read Z on q1 (wire 2) instead; the Q2 d = 1 points
+# were rerun with this readout (scripts/rerun_q2_points.py).
 # ---------------------------------------------------------------------------
 
 _PAULI = {"X": qml.PauliX, "Y": qml.PauliY, "Z": qml.PauliZ}
@@ -94,7 +95,7 @@ def get_observables(latent_dim, q1=2, q2=6):
         return [_PAULI[a](q1) @ _PAULI[b](q2) for a, b in pairs]
 
     if latent_dim == 1:
-        return [qml.PauliZ(q1)]
+        return [qml.PauliZ(q2)]
     if latent_dim == 3:
         return [qml.PauliX(q1), qml.PauliX(q2), qml.PauliX(q1) @ qml.PauliX(q2)]
     if latent_dim == 6:

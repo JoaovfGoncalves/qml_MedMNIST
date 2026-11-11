@@ -6,7 +6,8 @@
     train        batched prediction, the SVDD loss, training and evaluation
     experiments  Experiments: train/evaluate and record every run in results/runs
     questions    one function per research question Q2-Q6
-    baselines    classical one-class controls and the Keras DSVDD (Q5)
+    baselines    classical one-class controls (and the superseded Keras DSVDD)
+    dsvdd        bias-free PyTorch Deep SVDD, c = 0 and data centre (Q5 since 2026-11-10)
     load         read finished runs back from the registry (notebook load mode)
 
 Code ported from qsvdd_pneumoniamnist.ipynb (now in archive/) without behavioural change:

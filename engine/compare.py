@@ -608,17 +608,22 @@ def fig_head_to_head(panels, ylabel=None, ncols=None, width=FULL_WIDTH, panel_he
 # paired slopes: per-seed lines across stages, one panel per group
 # ----------------------------------------------------------------------
 def fig_slopes(panels, stages, ylabel=None, title=None, ref=None, ref_label=None,
-               width=FULL_WIDTH, height=2.8):
+               width=FULL_WIDTH, height=2.8, ncols=None):
     """panels: list of dict(title, family, n_qubits, df) with one column per stage key in
     `stages` ({key: tick label}) and one row per seed. Thin lines = seeds, thick = mean, with
     the per-stage 95 % CI as error bars. Shared y axis.
 
     Optional per panel: deltas=[(key_from, key_to, stats)] draws a bracket between two stages
     labelled with stats["delta"] [ci_lo; ci_hi]; ref=(value, label) draws a dashed line.
+    ncols: panels per row (default: all in one row); height is per row.
     """
     keys = list(stages)
-    fig, axes = plt.subplots(1, len(panels), figsize=(width, height), sharey=True, squeeze=False)
-    axes = axes[0]
+    ncols = ncols or len(panels)
+    nrows = int(np.ceil(len(panels) / ncols))
+    fig, grid = plt.subplots(nrows, ncols, figsize=(width, height * nrows), sharey=True, squeeze=False)
+    axes = list(grid.flat)
+    for ax in axes[len(panels):]:
+        ax.set_visible(False)
     x = np.arange(len(keys))
     for ax, p in zip(axes, panels):
         color = FAMILY_COLORS[p["family"]]
@@ -658,7 +663,8 @@ def fig_slopes(panels, stages, ylabel=None, title=None, ref=None, ref_label=None
                 ax.text(j0 - 0.22, yb + 0.008,
                         f"Δ {s['delta']:+.3f} [{s['ci_lo']:+.2f}; {s['ci_hi']:+.2f}]",
                         transform=tr, ha="left", va="bottom", fontsize=6.3, color=INK)
-    axes[0].set_ylabel(ylabel or _t("auc"))
+    for row in grid:
+        row[0].set_ylabel(ylabel or _t("auc"))
     if title:
         fig.suptitle(title, x=0.01, ha="left", fontsize=9.5)
     fig.tight_layout()
@@ -906,9 +912,11 @@ def fig_delta_forest(panels, rows, xlabel, width=FULL_WIDTH, sharex=True):
 # ROC: mean curve with the seed band, the protocol-selected seed dashed; one panel per register
 # ----------------------------------------------------------------------
 def fig_roc_panels(panels, width=FULL_WIDTH):
-    """panels: {n_qubits: [dict(label, family, curves=[(y, scores), ...], selected=index)]}.
+    """panels: {n_qubits: [dict(label, family, curves=[(y, scores), ...], selected=index,
+    selected_label=optional)]}.
     Per model: the vertically averaged ROC over seeds (mean TPR on a common FPR grid), the band
-    of the 2.5-97.5 % seed percentiles, and the seed the protocol selects as a thin dashed line."""
+    of the 2.5-97.5 % seed percentiles, and one highlighted seed (the one the protocol selects,
+    or e.g. the median seed when nothing is selected) as a thin dashed line."""
     pt = _pt()
     grid = np.linspace(0, 1, 201)
     fig, axes = plt.subplots(1, len(panels), figsize=(width, width / len(panels) + 1.25),
@@ -928,7 +936,8 @@ def fig_roc_panels(panels, width=FULL_WIDTH):
             ax.fill_between(grid, lo, hi, color=color, alpha=0.15, lw=0)
             ax.plot(grid, tprs.mean(axis=0), color=color, lw=2,
                     label=f"{m['label']}: {'média' if pt else 'mean'} {np.mean(aucs):.3f}; "
-                          f"{'escolhida' if pt else 'selected'} {aucs[m['selected']]:.3f} (n={len(aucs)})")
+                          f"{m.get('selected_label', 'escolhida' if pt else 'selected')} "
+                          f"{aucs[m['selected']]:.3f} (n={len(aucs)})")
             y, s = m["curves"][m["selected"]]
             fpr, tpr, _ = roc_curve(y, s)
             ax.plot(fpr, tpr, color=color, lw=0.9, ls=(0, (3, 2)))

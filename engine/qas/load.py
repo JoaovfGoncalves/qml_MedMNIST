@@ -131,6 +131,35 @@ class PipelineRun:
         p = self.seed_dir(seed) / "timings.json"
         return _read_json(p) if p.exists() else {}
 
+    def floor_diagnostics(self) -> pd.DataFrame:
+        """Per seed: how often the PQSVDD dispersion floor was active, and the dispersion Delta.
+
+        While Delta < floor the repulsion term has zero gradient (engine.qas.evaluators.
+        pqsvdd_parts), so a fraction near 1 means that stage trained on R + C * hinge only.
+        Columns: supernet (fraction of loss evaluations, median Delta) from
+        supernet/diagnostics.json; train (fraction of optimizer steps, max Delta) and valid
+        (fraction of epochs, max Delta) from train/records.txt. Missing files give NaN.
+        """
+        rows = []
+        for seed in self.seeds:
+            row = dict(seed=seed)
+            p = self.stage_dir(seed, "supernet") / "diagnostics.json"
+            if p.exists():
+                d = _read_json(p)
+                row.update(supernet_floor_active=d["floor_active_frac"],
+                           supernet_dispersion_median=d["dispersion_median"])
+            p = self.stage_dir(seed, "train") / "records.txt"
+            if p.exists():
+                r = _read_json(p)
+                if r.get("floor_active"):
+                    row.update(train_floor_active=float(np.mean(r["floor_active"])),
+                               train_dispersion_max=float(np.max(r["dispersion"])))
+                if r.get("valid_floor_active"):
+                    row.update(valid_floor_active=float(np.mean(r["valid_floor_active"])),
+                               valid_dispersion_max=float(np.max(r["valid_dispersion"])))
+            rows.append(row)
+        return pd.DataFrame(rows)
+
     def status(self) -> pd.DataFrame:
         """Per seed: finished stages and the last line of the log (for runs in progress)."""
         rows = []

@@ -27,7 +27,8 @@ notebooks/
 scripts/
   run_pipeline.py       driver do QAS (várias sementes em paralelo, retomável)
   qas/                  estágios avulsos do QAS (supernet, busca, validação, seleção, ajuste, treino)
-  backfill_legacy.py, import_qas_baseline.py, visualize_pneumonia.py
+  run_fase3.py, rerun_q2_points.py (execuções da revisão de 2026-11), import_qas_baseline.py,
+  visualize_pneumonia.py
 results/
   runs/                 registro de execuções (index.csv + um diretório por execução)
   qas/                  pastas de pipeline do QAS
