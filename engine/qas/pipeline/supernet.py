@@ -89,7 +89,7 @@ def train_supernet(cfg: PipelineCfg, data: Data, out_dir: str):
 
     trajectory_history = []
     if s.random_warmup:
-        print("Baseline Strategy: Uniform Sampling with Gumbel-Softmax")
+        print("Baseline strategy: uniform subnet sampling; expert uniform during warm-up, then softmax with a temperature schedule (not Gumbel-Softmax)")
         for epoch in range(s.epochs):
             if s.nas_limited:
                 subnet = [np.random.choice(ALLOWED_INDICES[i]) for i in range(n_layers)]
