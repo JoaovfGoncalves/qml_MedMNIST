@@ -27,6 +27,15 @@ reiniciado.
 
 **Requisitos.** `pip install -e .` na raiz (para `import engine`); o kernel `python3` do `.venv`; para
 as figuras do dataset no 03, `pneumoniamnist.npz` em `~/.medmnist` (baixado pelo `medmnist`).
+As execuções do registro rodaram com Python 3.12 (3.12.10 no macOS, 3.12.3 no Linux) e os pacotes de
+`requirements.txt`; o 03 confere o md5 de `pneumoniamnist.npz` contra o oficial do MedMNIST.
+
+**Proveniência.** Quase todas as execuções do registro têm `git_dirty = True`: rodaram com notebooks, resultados ou
+(nas de 8 qubits em `6acdbe5`) o próprio *logger* ainda não commitados; `env.git_dirty_files` de cada `run.json` lista o quê. A
+reprodução bit a bit foi conferida: Q1 semente 0 (commits `6acdbe5` e `498b924`), QAS semente 0 (pastas de 09-30 e
+10-16) e o retreino do Q2/Q3 de 8 qubits em 2026-11-10. Nas execuções de 2026-11-10 o único código sujo era
+`engine/compare.py` (figuras; nenhum módulo de treino o importa). As figuras do texto e as suas fontes estão em
+`results/figures/tcc/manifest.json`, gerado pelo 03 a partir de código commitado.
 
 Os notebooks são versionados **com** as saídas da última execução em modo carregar; a fonte dos números é o
 registro (`results/runs/`) e as figuras ficam em `results/figures/tcc/`.
