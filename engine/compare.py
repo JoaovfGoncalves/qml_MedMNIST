@@ -785,21 +785,22 @@ def _band_handle():
     from matplotlib.patches import Patch
 
     return Patch(facecolor=BAND, alpha=0.45, edgecolor="none",
-                 label="Q1, 10 sementes: média ± dp" if _pt() else "Q1, 10 seeds: mean ± sd")
+                 label="configuração de referência, 10 sementes: média ± dp" if _pt() else "Q1, 10 seeds: mean ± sd")
 
 
-def fig_sensitivity(sweeps, refs=None, bands=None, width=FULL_WIDTH, height=2.6):
+def fig_sensitivity(sweeps, refs=None, bands=None, width=FULL_WIDTH, height=2.6, ref_label=None):
     """sweeps: {n_qubits: dict(q2=df, q3=df, q4=df)} as engine.qsvdd.load returns them.
     refs: optional {n_qubits: (n_train, values)} drawn on the Q3 panel (e.g. QAS at n = 200),
-    nudged right of n_train so it does not hide the QSVDD point there.
+    nudged right of n_train so it does not hide the QSVDD point there; ref_label names it in the
+    legend (default: QAS-TPE at n = 200).
     bands: optional {n_qubits: per-seed test AUCs of the reference configuration (Q1)}, drawn on
     every panel as mean ± sd: the seed-to-seed scale against which single-seed points are read."""
     pt = _pt()
-    spec = (("q2", "latent_dim", xfig.t("x_latent_dim"), "Q2: dimensão latente" if pt else "Q2: latent dim"),
+    spec = (("q2", "latent_dim", xfig.t("x_latent_dim"), "dimensão latente" if pt else "Q2: latent dim"),
             ("q3", "n_train", "Nº de imagens de treino" if pt else "Training images",
-             "Q3: tamanho do treino" if pt else "Q3: training size"),
+             "tamanho do treino" if pt else "Q3: training size"),
             ("q4", "depol_p", "p de despolarização" if pt else "depolarizing p",
-             "Q4: ruído (inferência)" if pt else "Q4: noise (inference)"))
+             "nível de ruído (inferência)" if pt else "Q4: noise (inference)"))
     fig, axes = plt.subplots(1, 3, figsize=(width, height), sharey=True)
     color = FAMILY_COLORS["qsvdd"]
     for ax, (key, xcol, xlabel, title) in zip(axes, spec):
@@ -829,8 +830,8 @@ def fig_sensitivity(sweeps, refs=None, bands=None, width=FULL_WIDTH, height=2.6)
         handles.append(_band_handle())
     if refs:
         handles.append(plt.Line2D([], [], color=c, lw=2, marker="o", markersize=5,
-                                  label="QAS (TPE), n = 200: média e IC 95 %" if pt else
-                                  "QAS (TPE), n = 200: mean and 95 % CI"))
+                                  label=ref_label or ("QAS-TPE, n = 200: média e IC 95 %" if pt else
+                                                      "QAS (TPE), n = 200: mean and 95 % CI")))
     fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False,
                bbox_to_anchor=(0.5, -0.1),
                title="QSVDD, 1 semente por ponto" if pt else "QSVDD, one seed per point",
@@ -1091,13 +1092,13 @@ def fig_resources(table, width=FULL_WIDTH, height=2.1):
     `table` as built from qsvdd_resources / qas_resources (per-seed QAS rows must agree)."""
     pt = _pt()
     keys = ("n_params", "cnots", "depth")
-    fam = {"QSVDD (QCNN)": "qsvdd", "QAS TPE": "qas", "QAS aleatória": "qas_random",
+    fam = {"QSVDD (QCNN)": "qsvdd", "QAS TPE": "qas", "QAS aleatória": "qas_random", "QAS-TPE": "qas", "QAS-aleatória": "qas_random",
            "QAS random": "qas_random"}
     g = table.groupby(["model", "n_qubits"], sort=False)
     assert (g[list(keys)].nunique() == 1).all().all(), "per-seed resource counts disagree"
     t = g[list(keys)].first().reset_index()
     t = t.sort_values(["model", "n_qubits"], key=lambda c: c.map(
-        {"QSVDD (QCNN)": 0, "QAS TPE": 1, "QAS aleatória": 2}) if c.name == "model" else -c,
+        {"QSVDD (QCNN)": 0, "QAS TPE": 1, "QAS aleatória": 2, "QAS-TPE": 1, "QAS-aleatória": 2}) if c.name == "model" else -c,
         ignore_index=True)
     labels = [f"{m.replace(' (QCNN)', '')}, {q}q" for m, q in zip(t["model"], t["n_qubits"])]
     fig, axes = plt.subplots(1, 3, figsize=(width, height), sharey=True)
