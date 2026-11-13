@@ -161,12 +161,34 @@ def read_feature_files(name: str) -> tuple[np.ndarray, np.ndarray, np.ndarray, n
     return x_train, to_medmnist(y_train), x_test, to_medmnist(y_test)
 
 
+def feature_holdout_split(name: str, n_val: int, split_seed: int):
+    """The validation holdout the QSVDD 6q uses (engine.qsvdd.data.load_feature_occ).
+
+    The train file's duplicate rows are dropped, then the rest is split, stratified by class
+    and seeded with split_seed (fixed across training seeds), into n_val validation rows and
+    the remainder. Returns (x_rest, lab_rest, x_val, lab_val, x_test, lab_test, n_dup), rows
+    unprocessed and labels in the MedMNIST convention.
+    """
+    from sklearn.model_selection import train_test_split
+
+    x_tr, lab_tr, x_te, lab_te = read_feature_files(name)
+    _, first = np.unique(x_tr, axis=0, return_index=True)
+    keep = np.sort(first)
+    n_dup = len(x_tr) - len(keep)
+    x_tr, lab_tr = x_tr[keep], lab_tr[keep]
+    x_rest, x_val, lab_rest, lab_val = train_test_split(
+        x_tr, lab_tr, test_size=n_val, stratify=lab_tr, random_state=split_seed)
+    return x_rest, lab_rest, x_val, lab_val, x_te, lab_te, n_dup
+
+
 def load_feature_files(
     name: str,
     n_train: int | None = 200,
     n_valid: int | None = 50,
     seed: int | None = None,
     normal_label: int = PNEUMONIA_TARGET_LABEL,
+    valid_holdout: int | None = None,
+    holdout_seed: int = 42,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Precomputed PneumoniaMNIST features (experiment_data/<name>) as a one-class problem.
 
@@ -177,37 +199,56 @@ def load_feature_files(
     training (the next n_train; None = all the rest), which keeps the two disjoint. The test
     set is the whole test file, label_test = 1 for the anomaly class. Rows are L2-normalised
     for amplitude embedding (which also makes the files' [0, pi] scaling irrelevant).
+
+    valid_holdout=k uses the QSVDD 6q partition instead (feature_holdout_split with
+    holdout_seed): training = every normal-class row outside the stratified holdout of k rows,
+    validation = the holdout's normal-class rows. It needs n_train = n_valid = None; the rows
+    are shuffled with `seed`, but the sets are the same for every seed.
     """
-    if n_valid is None:
-        raise ValueError("feature files have no validation split: n_valid must be an int")
     if seed is not None:
         np.random.seed(seed)
 
-    x_train, lab_train, x_test, lab_test = read_feature_files(name)
+    if valid_holdout is not None:
+        if n_train is not None or n_valid is not None:
+            raise ValueError("valid_holdout uses the whole partition: n_train and n_valid must be None")
+        x_rest, lab_rest, x_val, lab_val, x_test, lab_test, n_dup = feature_holdout_split(
+            name, valid_holdout, holdout_seed)
+        train_rows = x_rest[lab_rest == normal_label]
+        valid_rows = x_val[lab_val == normal_label]
+        train_rows = train_rows[np.random.permutation(len(train_rows))]
+        valid_rows = valid_rows[np.random.permutation(len(valid_rows))]
+        how = f"normal rows of a stratified holdout of {valid_holdout}, seed {holdout_seed}, as the QSVDD 6q"
+    else:
+        if n_valid is None:
+            raise ValueError("feature files have no validation split: n_valid must be an int "
+                             "(or use valid_holdout)")
+        x_train, lab_train, x_test, lab_test = read_feature_files(name)
 
-    idx = np.where(lab_train == normal_label)[0]
-    _, first = np.unique(x_train[idx], axis=0, return_index=True)
-    n_dup = len(idx) - len(first)
-    idx = idx[np.sort(first)]
-    np.random.shuffle(idx)
-    if n_valid + (n_train or 0) > len(idx):
-        raise ValueError(f"n_valid + n_train exceeds the {len(idx)} unique normal training rows")
-    valid_idx = idx[:n_valid]
-    train_idx = idx[n_valid:] if n_train is None else idx[n_valid : n_valid + n_train]
+        idx = np.where(lab_train == normal_label)[0]
+        _, first = np.unique(x_train[idx], axis=0, return_index=True)
+        n_dup = len(idx) - len(first)
+        idx = idx[np.sort(first)]
+        np.random.shuffle(idx)
+        if n_valid + (n_train or 0) > len(idx):
+            raise ValueError(f"n_valid + n_train exceeds the {len(idx)} unique normal training rows")
+        valid_idx = idx[:n_valid]
+        train_idx = idx[n_valid:] if n_train is None else idx[n_valid : n_valid + n_train]
+        train_rows, valid_rows = x_train[train_idx], x_train[valid_idx]
+        how = "carved from train"
 
     def l2(x: np.ndarray) -> np.ndarray:
         norms = np.linalg.norm(x, axis=1, keepdims=True)
         norms[norms == 0] = 1e-10
         return x / norms
 
-    data_train, data_valid_normal = l2(x_train[train_idx]), l2(x_train[valid_idx])
+    data_train, data_valid_normal = l2(train_rows), l2(valid_rows)
     data_test = l2(x_test)
     label_test = (lab_test != normal_label).astype(int)
 
     normal_name = NORMAL_CLASS_NAMES[normal_label]
     print(
-        f"Features {name} ({x_train.shape[1]} per row) — normal (training) class '{normal_name}' | "
-        f"Train: {len(data_train)} | Validation: {len(data_valid_normal)} (carved from train; "
+        f"Features {name} ({x_test.shape[1]} per row) — normal (training) class '{normal_name}' | "
+        f"Train: {len(data_train)} | Validation: {len(data_valid_normal)} ({how}; "
         f"{n_dup} duplicate rows dropped) | Test: {len(data_test)} "
         f"({(label_test == 0).sum()} normal / {(label_test == 1).sum()} anomaly)"
     )

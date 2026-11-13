@@ -132,17 +132,10 @@ def load_feature_occ(features=FEATURES_6Q, normal_label=NORMAL_LABEL, n_val=N_VA
     test file. Rows are not normalised here: AmplitudeEmbedding(normalize=True) does it, as
     for the 16x16 pixels.
     """
-    from sklearn.model_selection import train_test_split
+    from engine.qas.dataset import feature_holdout_split
 
-    from engine.qas.dataset import read_feature_files
-
-    x_tr, lab_tr, x_te, lab_te = read_feature_files(features)
-    _, first = np.unique(x_tr, axis=0, return_index=True)
-    keep = np.sort(first)
-    n_dup = len(x_tr) - len(keep)
-    x_tr, lab_tr = x_tr[keep], lab_tr[keep]
-    x_rest, x_val, lab_rest, lab_val = train_test_split(
-        x_tr, lab_tr, test_size=n_val, stratify=lab_tr, random_state=split_seed)
+    x_rest, lab_rest, x_val, lab_val, x_te, lab_te, n_dup = feature_holdout_split(
+        features, n_val, split_seed)
 
     data = OCCData(
         X_train=x_rest[lab_rest == normal_label],
@@ -150,7 +143,7 @@ def load_feature_occ(features=FEATURES_6Q, normal_label=NORMAL_LABEL, n_val=N_VA
         X_test=x_te, y_test=(lab_te != normal_label).astype(int),
         normal_label=normal_label, X_train_all=x_rest, y_train_all=lab_rest,
     )
-    print(f"Features {features} ({x_tr.shape[1]} per row), {n_dup} duplicate train rows dropped")
+    print(f"Features {features} ({x_te.shape[1]} per row), {n_dup} duplicate train rows dropped")
     print(f"Target class trained on: '{_label_name(normal_label)}' (label {normal_label}), "
           f"{len(data.X_train)} training images")
     print(f"Val  set: {len(data.X_val)} rows, stratified holdout from train "

@@ -30,6 +30,12 @@ class DataCfg:
     # The files have no validation split, so validation is carved from the train file's
     # normal-class rows; n_features must equal 2**n_qubits (amplitude embedding).
     features: str | None = None
+    # Features only: validation = the normal-class rows of the stratified holdout of this many
+    # rows (seed holdout_seed) that the QSVDD 6q uses, training = every other normal-class row
+    # (3089 for pneumonia_emeds_64 with 524 / 42). Needs n_train = n_valid = None.
+    # None = validation carved from the normal-class rows only (n_valid of them).
+    valid_holdout: int | None = None
+    holdout_seed: int = 42
 
 
 @dataclass

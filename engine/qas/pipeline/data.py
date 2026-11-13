@@ -32,8 +32,12 @@ def load_data(cfg: PipelineCfg) -> Data:
             n_valid=d.n_valid,
             seed=cfg.seed,
             normal_label=d.normal_label,
+            valid_holdout=d.valid_holdout,
+            holdout_seed=d.holdout_seed,
         )
     else:
+        if d.valid_holdout is not None:
+            raise ValueError("data.valid_holdout only applies to data.features")
         train, valid, test, label_test = load_anomaly_dataset(
             dataset_id=d.dataset_id,
             n_train=d.n_train,
