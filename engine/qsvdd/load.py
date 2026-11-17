@@ -41,7 +41,7 @@ def load_artifacts(run_id, runs_dir=None) -> dict:
     rec = xlog.load_run(run_id, runs_dir=None if runs_dir is None else Path(runs_dir))
     d = Path(rec["_dir"])
     out = dict(record=rec, run_id=run_id, dir=d)
-    for name in ("params", "params_final", "center"):
+    for name in ("params", "params_final", "center", "center_final"):
         if (d / f"{name}.npy").exists():
             out[name] = np.load(d / f"{name}.npy")
     if (d / "scores_test.npz").exists():
@@ -58,12 +58,17 @@ def load_table(run_id, table_name, runs_dir=None) -> pd.DataFrame:
 
 
 def load_trained_run(run_id, runs_dir=None) -> dict:
-    """The `out` dict of Experiments.run_and_log, rebuilt from a run's artifacts."""
+    """The `out` dict of Experiments.run_and_log, rebuilt from a run's artifacts.
+
+    `center` is the centre of `params` and `center_final` THE centre of `params_final`:
+    they differ only for batch-centre runs (center_final.npy); otherwise both are center.npy,
+    as in the in-memory `out`."""
     a = load_artifacts(run_id, runs_dir)
     m, h = a["record"]["metrics"], a.get("history")
     fpr, tpr, _ = roc_curve(a["y_true"], a["scores"])
     out = dict(params=a.get("params"), params_final=a.get("params_final"),
-               center=a.get("center"), scores=a["scores"], y_true=a["y_true"],
+               center=a.get("center"), center_final=a.get("center_final", a.get("center")),
+               scores=a["scores"], y_true=a["y_true"],
                fpr=fpr, tpr=tpr, record=a["record"], dir=a["dir"])
     if h is not None:
         out["loss_history"] = h["loss"].dropna().tolist()
@@ -165,16 +170,16 @@ def load_q5(runs_dir=None, prefix=""):
     return dict(zip(t["latent_dim"].astype(int), t["test_auc"])), t
 
 
-def load_q6(runs_dir=None, with_params=False, prefix=""):
+def load_q6(runs_dir=None, with_params=False, prefix="", modes=("zero", "data")):
     """(center_runs, refit_results) as q6_center_ablation / q6b_refit return them.
 
-    center_runs[(latent_dim, mode)] comes from the latest per-seed summary of that arm,
-    with latent_trace_cov from the index (and params / params_final if with_params).
+    center_runs[(latent_dim, mode)] comes from the latest per-seed summary of each arm in
+    `modes`, with latent_trace_cov from the index (and params / params_final if with_params).
     refit_results[(latent_dim, which)] are the latest q6b runs, in the arm's seed order.
     """
     idx = finished_runs(runs_dir)
     center_runs = {}
-    for mode in ("zero", "data"):
+    for mode in modes:
         summ = idx[idx["name"] == f"{prefix}q6-center-{mode}-summary"]
         for ld, grp in summ.groupby("m.latent_dim"):
             t = load_table(grp["run_id"].iloc[-1], "per_seed", runs_dir)
@@ -203,3 +208,39 @@ def load_q6(runs_dir=None, with_params=False, prefix=""):
             if vals:
                 refit_results[(ld, which)] = vals
     return center_runs, refit_results
+
+
+def load_refit(name, parent_run_ids, runs_dir=None, prefix=""):
+    """m.test_auc of the latest finished run named prefix + name for each parent run, in the
+    given order (NaN where there is none), e.g. load_refit("q6b-refit-final", ids, prefix="cb-")."""
+    idx = finished_runs(runs_dir, name=prefix + name)
+    if "parent_run" not in idx:
+        return [np.nan] * len(parent_run_ids)
+    out = []
+    for rid in parent_run_ids:
+        hit = idx[idx["parent_run"] == rid]
+        out.append(float(hit["m.test_auc"].iloc[-1]) if len(hit) else np.nan)
+    return out
+
+
+def load_refit_runs(name, ref_rows, runs_dir=None, prefix="", which="final"):
+    """Refit runs (q6b_refit) as the per-seed dict list q6_arm_comparison consumes.
+
+    For each reference row (dicts with seed and run_id) the latest finished run named
+    f"{prefix}{name}-{which}" whose parent_run is that run_id:
+    {seed, run_id: refit run id, parent_run, test_final: its m.test_auc} (NaN if missing)."""
+    idx = finished_runs(runs_dir, name=f"{prefix}{name}-{which}")
+    out = []
+    for row in ref_rows:
+        hit = idx[idx["parent_run"] == row["run_id"]] if "parent_run" in idx else idx.iloc[:0]
+        out.append(dict(seed=int(row["seed"]), run_id=hit["run_id"].iloc[-1] if len(hit) else None,
+                        parent_run=row["run_id"],
+                        test_final=float(hit["m.test_auc"].iloc[-1]) if len(hit) else np.nan))
+    return out
+
+
+def load_per_seed(name, runs_dir=None, prefix=""):
+    """The per_seed table of the latest summary named prefix + name (e.g.
+    "q1-multiseed-summary") as a per-seed dict list (seed, run_id, test_final, ...)."""
+    t = load_table(latest_run_id(name, runs_dir, prefix), "per_seed", runs_dir)
+    return [dict(r, seed=int(r["seed"])) for r in t.to_dict("records")]

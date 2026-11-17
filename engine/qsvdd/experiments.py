@@ -28,10 +28,16 @@ class Experiments:
     so a variant (e.g. the 6-qubit one, prefix "6q-") never collides with the 8-qubit runs
     the loaders in engine.qsvdd.load look up by name. Non-8-qubit runs also get an
     "<n>q" tag. With the defaults every run is recorded exactly as before.
+
+    batch_center=True makes every run train against the minibatch mean latent and score
+    against c* = mean training latent under the scored params (train_qsvdd); a run can still
+    override it with batch_center=... in its kwargs.
     """
 
-    def __init__(self, data: OCCData, runs_dir=None, n_qubits=N_QUBITS, prefix="", config=None):
+    def __init__(self, data: OCCData, runs_dir=None, n_qubits=N_QUBITS, prefix="", config=None,
+                 batch_center=False):
         self.data = data
+        self.batch_center = batch_center
         self.runs_dir = runs_dir
         self.n_qubits = n_qubits
         self.prefix = prefix
@@ -63,6 +69,7 @@ class Experiments:
         """
         d = self.data
         record = {}
+        kw.setdefault("batch_center", self.batch_center)
         cfg = self.base_config(latent_dim=latent_dim, seed=seed, steps=steps, lr=lr,
                                batch_size=batch_size, n_train=int(len(X_train)))
         # train_qsvdd options passed through **kw must reach the recorded config too
@@ -70,6 +77,10 @@ class Experiments:
             if key in kw:
                 cfg[key] = kw[key]
         if not cfg["use_data_driven_center"]:
+            cfg.pop("center_subsample_size", None)
+        if kw["batch_center"]:
+            cfg.update(use_data_driven_center=True, center_mode="batch",
+                       center_eval="mean latent of the full training set under the scored params")
             cfg.pop("center_subsample_size", None)
         cfg.update(extra_config or {})
 
@@ -83,13 +94,18 @@ class Experiments:
                                                         latent_dim, center, self.qnode)
             params_init = record.pop("_params_init")
             params_final = record.pop("_params_final")
+            # the centre each parameter set is scored against: `center` in the default
+            # mode, c* of those params with batch_center
+            center_init = record.pop("_center_init", center)
+            center_final = record.pop("_center_final", center)
             # step 0 (untrained, same center) and step `steps` (no early stopping):
             # together with test_auc these separate what the center does to scoring
             # from what the SVDD objective does to the parameters.
             test_auc_init, *_ = evaluate_qsvdd(params_init, d.X_test, d.y_test,
-                                               latent_dim, center, self.qnode)
+                                               latent_dim, center_init, self.qnode)
             test_auc_final, _, _, scores_final = evaluate_qsvdd(params_final, d.X_test, d.y_test,
-                                                                latent_dim, center, self.qnode)
+                                                                latent_dim, center_final,
+                                                                self.qnode)
             # collapse diagnostics on the test latents of the selected parameters
             z = np.array(batch_predict(self.qnode, d.X_test, params, latent_dim), dtype=float)
             diag = dict(
@@ -106,6 +122,8 @@ class Experiments:
             run.log_array("params", params)
             run.log_array("params_final", params_final)
             run.log_array("center", center)
+            if kw["batch_center"]:
+                run.log_array("center_final", center_final)
             run.log_scores(scores, d.y_test)
             # the reported model is the final step (config.MODEL_SELECTION): keep its scores too
             run.log_array("scores_test_final", np.asarray(scores_final, dtype=float))
@@ -117,7 +135,7 @@ class Experiments:
         print(f"[{run.id}] val {val_auc:.4f} | test {test_auc:.4f} | "
               f"best step {record.get('best_step')} | {record.get('elapsed_s', 0):.1f}s")
         return run, dict(params=params, params_init=params_init, params_final=params_final,
-                         center=center, loss_history=loss_history,
+                         center=center, center_final=center_final, loss_history=loss_history,
                          val_hist=val_hist, val_auc=float(val_auc), test_auc=float(test_auc),
                          fpr=fpr, tpr=tpr, scores=scores, **diag, **record)
 
@@ -152,9 +170,12 @@ class Experiments:
         """Record a sweep's summary table (and optional figure) as its own run.
 
         `config` overrides base_config fields that differ from the defaults for the whole
-        sweep (e.g. use_data_driven_center=False), so the summary row is not mislabelled."""
+        sweep (e.g. use_data_driven_center=False), so the summary row is not mislabelled.
+        With batch_center the summary config also gets center_mode="batch" (unless `config`
+        sets center_mode)."""
+        config = {**({"center_mode": "batch"} if self.batch_center else {}), **(config or {})}
         with self.new_run(name, question=question,
-                          config=self.base_config(kind="summary", **(config or {})),
+                          config=self.base_config(kind="summary", **config),
                           tags=("summary",)) as run:
             run.log_table(table_name, rows)
             if metrics:
@@ -183,13 +204,19 @@ class Experiments:
                                         **kw)
             runs.append(dict(seed=s, run_id=run.id, val=out["val_auc"], test=out["test_auc"],
                              val_hist=out["val_hist"], params=out["params"],
-                             center=out["center"], loss=out["loss_history"],
+                             center=out["center"], center_final=out["center_final"],
+                             loss=out["loss_history"],
                              best_step=out.get("best_step"),
                              params_final=out["params_final"],
                              test_init=out["test_auc_init"], test_final=out["test_auc_final"],
                              latent_trace_cov=out["latent_trace_cov"],
                              center_norm=out["center_norm"]))
 
+        summary_config = {k: kw[k] for k in ("use_data_driven_center",) if k in kw}
+        if kw.get("batch_center", self.batch_center):
+            summary_config["center_mode"] = "batch"
+        elif self.batch_center:     # a fixed-centre arm run from a batch-centre Experiments
+            summary_config["center_mode"] = "fixed"
         best = max(runs, key=lambda r: r["val"])
         v = np.array([r["test"] for r in runs])
         print(f"  test AUC {v.mean():.4f} +/- {v.std():.4f}  |  best-on-val seed {best['seed']}"
@@ -202,7 +229,7 @@ class Experiments:
                                              "test_init", "test_final")}
                           for r in runs],
                          table_name="per_seed",
-                         config={k: kw[k] for k in ("use_data_driven_center",) if k in kw},
+                         config=summary_config,
                          latent_dim=latent_dim, n_seeds=len(runs),
                          test_auc_mean=float(v.mean()), test_auc_std=float(v.std()),
                          best_seed=best["seed"], best_test_auc=float(best["test"]),

@@ -51,10 +51,19 @@ def svdd_loss_with_center(params, X_batch, latent_dim, qnode, center):
     return pnp.mean(pnp.sum((preds - center) ** 2, axis=1))
 
 
+def svdd_loss_batch_center(params, X_batch, latent_dim, qnode):
+    """SVDD loss against the minibatch's own mean latent: the batch total variance.
+
+    The batch mean is left attached to the graph; detaching it gives the same gradient,
+    since the residuals z_i - mean_j z_j sum to zero."""
+    preds = batch_predict(qnode, X_batch, params, latent_dim)
+    return pnp.mean(pnp.sum((preds - pnp.mean(preds, axis=0)) ** 2, axis=1))
+
+
 def train_qsvdd(X_train, latent_dim, qnode=qcnn_qnode, steps=STEPS, lr=LEARNING_RATE,
                 batch_size=BATCH_SIZE, seed=SEED, verbose_every=20,
                 use_data_driven_center=True, center_subsample_size=100,
-                X_val=None, y_val=None, eval_every=25, record=None):
+                X_val=None, y_val=None, eval_every=25, record=None, batch_center=False):
     """Train the QCNN with the SVDD objective (Eq. 5, unchanged from the paper).
 
     If X_val/y_val are supplied, validation AUC is measured every `eval_every`
@@ -67,10 +76,18 @@ def train_qsvdd(X_train, latent_dim, qnode=qcnn_qnode, steps=STEPS, lr=LEARNING_
 
     With X_val=None the final params are returned and val_hist is empty.
 
+    batch_center=True replaces the fixed centre by the mean latent of each minibatch under
+    the current params (svdd_loss_batch_center); use_data_driven_center and
+    center_subsample_size are then ignored. Every scoring (validation checkpoints, the
+    returned centre) uses c*(p) = mean latent of the whole X_train under the params p being
+    scored, so the returned `center` is c* of the returned params. The rng is consumed as in
+    the default mode, so a seed gives the same init params and minibatches in both modes.
+
     If a dict is passed as `record`, it is filled with best_step, best_val_auc,
     final_val_auc, elapsed_s, init_loss / final_loss and two arrays, _params_init and
     _params_final (the step-0 and step-`steps` parameters, before early-stopping
-    selection). Keys starting with "_" are not scalar metrics; run_and_log pops them.
+    selection). With batch_center it also gets _center_init / _center_final, c* of those two
+    parameter sets. Keys starting with "_" are not scalar metrics; run_and_log pops them.
 
     Returns (params, loss_history, center, val_hist)."""
     rng = np.random.RandomState(seed)
@@ -78,7 +95,13 @@ def train_qsvdd(X_train, latent_dim, qnode=qcnn_qnode, steps=STEPS, lr=LEARNING_
     params = pnp.array(rng.standard_normal(n_params), requires_grad=True)
     params_init = pnp.array(params, requires_grad=False)
 
-    if use_data_driven_center:
+    center_init = center_final = None
+    if batch_center:
+        def center_of(p):
+            return pnp.array(compute_data_driven_center(X_train, latent_dim, p, qnode),
+                             requires_grad=False)
+        center = None    # c* of the returned params, set after training
+    elif use_data_driven_center:
         center_subset = subsample(X_train, center_subsample_size, seed=seed)
         center = compute_data_driven_center(center_subset, latent_dim, params, qnode)
         center = pnp.array(center, requires_grad=False)
@@ -88,45 +111,61 @@ def train_qsvdd(X_train, latent_dim, qnode=qcnn_qnode, steps=STEPS, lr=LEARNING_
 
     opt = qml.AdamOptimizer(stepsize=lr)
     loss_history, val_hist = [], []
-    best_auc, best_params, best_step = -1.0, None, None
+    best_auc, best_params, best_step, best_center = -1.0, None, None, center
 
-    def _val_auc(p):
+    def _val_auc(p, c):
         z = batch_predict(qnode, X_val, p, latent_dim)
-        s = np.array(pnp.sum((z - center) ** 2, axis=1), dtype=float)
+        s = np.array(pnp.sum((z - c) ** 2, axis=1), dtype=float)
         return float(roc_auc_score(y_val, s))
 
     t0 = time.time()
     for it in range(steps):
         if X_val is not None and it % eval_every == 0:
-            a = _val_auc(params)
+            c = center_of(params) if batch_center else center
+            if batch_center and it == 0:
+                center_init = c
+            a = _val_auc(params, c)
             val_hist.append((it, a))
             if a > best_auc:
                 best_auc, best_params, best_step = a, pnp.array(params, requires_grad=False), it
+                best_center = c
         idx = rng.randint(0, len(X_train), size=batch_size)
         X_batch = X_train[idx]
-        params, loss_val = opt.step_and_cost(
-            lambda v: svdd_loss_with_center(v, X_batch, latent_dim, qnode, center), params
-        )
+        if batch_center:
+            loss_fn = lambda v: svdd_loss_batch_center(v, X_batch, latent_dim, qnode)
+        else:
+            loss_fn = lambda v: svdd_loss_with_center(v, X_batch, latent_dim, qnode, center)
+        params, loss_val = opt.step_and_cost(loss_fn, params)
         loss_history.append(float(loss_val))
         if verbose_every and it % verbose_every == 0:
             print(f"  step {it:4d} | loss {loss_val:.5f} | {time.time() - t0:6.1f}s elapsed")
 
     params_final = pnp.array(params, requires_grad=False)
+    if batch_center:
+        center_final = center_of(params_final)
+        if center_init is None:
+            center_init = center_of(params_init)
     if X_val is not None:
-        a = _val_auc(params)
+        c = center_final if batch_center else center
+        a = _val_auc(params, c)
         val_hist.append((steps, a))
         if a > best_auc:
             best_auc, best_params, best_step = a, pnp.array(params, requires_grad=False), steps
+            best_center = c
         if verbose_every:
             print(f"  early stopping: best val AUC {best_auc:.4f} at step {best_step} "
                   f"(step {steps} val AUC {a:.4f}, gave up {a - best_auc:+.4f})")
         params = best_params
+    if batch_center:
+        center = best_center if X_val is not None else center_final
 
     if record is not None:
         record.update(elapsed_s=round(time.time() - t0, 2),
                       init_loss=loss_history[0] if loss_history else None,
                       final_loss=loss_history[-1] if loss_history else None,
                       _params_init=params_init, _params_final=params_final)
+        if batch_center:
+            record.update(_center_init=center_init, _center_final=center_final)
         if X_val is not None:
             record.update(best_step=best_step, best_val_auc=float(best_auc),
                           final_val_auc=float(a))

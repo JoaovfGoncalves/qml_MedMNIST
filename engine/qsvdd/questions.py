@@ -29,11 +29,17 @@ def q1_baseline(exp: Experiments, latent_dim=LATENT_DIM, seed=SEED, lr=LEARNING_
     """Q1: one-class QSVDD on the target class, data-driven centre, early stopping.
 
     run_kw goes to Experiments.run_and_log (e.g. steps=20 for a smoke test)."""
+    if exp.batch_center:
+        notes = ("Q1 baseline: one-class QSVDD on the pneumonia target class, per-batch centre "
+                 "during training, scored against c* = mean latent of the full training set; "
+                 "final step reported.")
+    else:
+        notes = ("Q1 baseline: one-class QSVDD on the pneumonia target class, "
+                 "data-driven centre, early stopping on validation AUC.")
     return exp.run_and_log(
         "q1-baseline", exp.data.X_train, question="Q1",
         latent_dim=latent_dim, seed=seed, lr=lr, show=show,
-        notes=("Q1 baseline: one-class QSVDD on the pneumonia target class, "
-               "data-driven centre, early stopping on validation AUC."),
+        notes=notes,
         **run_kw,
     )
 
@@ -165,9 +171,15 @@ def q4_noise(exp: Experiments, params, train_center, parent_run_id, seed,
     on the noisy device with training data only. At p = 0 this is exactly the training
     centre, so that point equals the noiseless model. The AUC against the unshifted centre
     is logged as the diagnostic `test_auc_train_centre`. Each point records parent_run.
-    Returns ({p: auc}, rows, fig).
+    With exp.batch_center, `train_center` must be c* of `params` (the run's center_final);
+    the config and notes say so. Returns ({p: auc}, rows, fig).
     """
     d = exp.data
+    bc_cfg, bc_note = {}, ""
+    if exp.batch_center:
+        bc_cfg = dict(train_center="c* = mean latent of the full training set under the "
+                                   "final params (batch-centre training)")
+        bc_note = " Training centre = c* of the final params (batch-centre training)."
     X_c = subsample(d.X_train, n_center, seed=seed)
     c_train = np.asarray(train_center, dtype=float)
     z_c0 = np.array(batch_predict(exp.qnode, X_c, params, latent_dim), dtype=float)
@@ -188,10 +200,11 @@ def q4_noise(exp: Experiments, params, train_center, parent_run_id, seed,
                               device="default.qubit" if p_noise == 0.0 else "default.mixed",
                               trained=True, params_used=params_used, n_center=n_center,
                               scoring="training centre shifted by the noise-induced drift of "
-                                      "the mean latent of n_center training images"),
+                                      "the mean latent of n_center training images", **bc_cfg),
             metrics=dict(test_auc_train_centre=auc_train_c),
             tags=("sweep:noise", "refit-centre"),
-            notes="Q4: fixed trained parameters under noise, centre recalibrated for the drift.")
+            notes="Q4: fixed trained parameters under noise, centre recalibrated for the drift."
+                  + bc_note)
         noise_results[p_noise] = auc
         noise_rows.append(dict(depol_p=p_noise, run_id=run.id, test_auc=float(auc),
                                test_auc_train_centre=auc_train_c))
@@ -200,7 +213,8 @@ def q4_noise(exp: Experiments, params, train_center, parent_run_id, seed,
     fig = xfig.fig_sweep(list(noise_results), list(noise_results.values()), "noise")
     exp.log_summary("q4-summary", "Q4", noise_rows, figure=fig, table_name="noise_sweep",
                     config=dict(seed=seed, params_used=params_used, n_center=n_center,
-                                scoring="training centre shifted by the noise-induced drift"),
+                                scoring="training centre shifted by the noise-induced drift",
+                                **bc_cfg),
                     parent_run_id=parent_run_id, latent_dim=latent_dim,
                     auc_at_p0=float(noise_results[noise_levels[0]]),
                     auc_at_pmax=float(noise_results[max(noise_levels)]))
@@ -255,9 +269,17 @@ def q5_classical_dsvdd(exp: Experiments, qsvdd_sweep_results, latent_dims=LATENT
     return classical_results, classical_rows, fig
 
 
+# train_qsvdd options of each Q6 arm; "batch" trains against the minibatch mean latent
+CENTER_MODE_KW = {"zero": dict(use_data_driven_center=False, batch_center=False),
+                  "data": dict(use_data_driven_center=True, batch_center=False),
+                  "batch": dict(batch_center=True)}
+
+
 def q6_center_ablation(exp: Experiments, latent_dims=CENTER_LATENT_DIMS, modes=CENTER_MODES,
                        seeds=CENTER_SEEDS, **run_kw):
-    """Q6: paired centre ablation; {(latent_dim, mode): per-seed dicts from run_seeds}."""
+    """Q6: paired centre ablation; {(latent_dim, mode): per-seed dicts from run_seeds}.
+
+    mode is a key of CENTER_MODE_KW ("zero", "data" or "batch")."""
     center_runs = {}
     for ld in latent_dims:
         for mode in modes:
@@ -266,34 +288,55 @@ def q6_center_ablation(exp: Experiments, latent_dims=CENTER_LATENT_DIMS, modes=C
                 exp.data.X_train, latent_dim=ld, seeds=seeds,
                 name=f"q6-center-{mode}", question="Q6",
                 tags=("sweep:center", f"center:{mode}"),
-                use_data_driven_center=(mode == "data"),
+                **CENTER_MODE_KW[mode],
                 **run_kw,
             )
             center_runs[(ld, mode)] = runs
     return center_runs
 
 
-def q6b_refit(exp: Experiments, center_runs, latent_dims=CENTER_LATENT_DIMS):
-    """Q6b: the c = 0 arm re-scored against c* = mean training latent (inference only).
+def q6b_refit(exp: Experiments, center_runs, latent_dims=CENTER_LATENT_DIMS, arm="zero",
+              which=("early", "final"), name="q6b-refit", X_train=None, question="Q6",
+              notes=None, refit_of=None):
+    """Q6b: one arm re-scored against c* = mean training latent (inference only).
 
-    Completes the 2x2 table: trained against c = 0, but scored against a data mean.
-    Returns {(latent_dim, "early"|"final"): [test AUC per seed]}.
+    With arm="zero" (the default) it completes the 2x2 table: trained against c = 0, but
+    scored against a data mean. Another arm (e.g. "data", trained against the 100-image
+    initial centre) is re-scored the same way, so it can be compared with the batch-centre
+    arm, which is scored against c* by construction. `which` picks the early-stopped
+    ("early") and/or final ("final") params; runs are named f"{name}-{which}".
+    X_train (default exp.data.X_train) is the set c* is the mean over: pass the subset a run
+    trained on (Q3). `notes` replaces the default notes; `refit_of` (the reference run name)
+    is recorded in the config when given.
+    Returns {(latent_dim, which): [test AUC per seed]}.
     """
     d = exp.data
+    X_train = d.X_train if X_train is None else X_train
     refit_results = {}
     for ld in latent_dims:
-        for r in center_runs[(ld, "zero")]:
-            for which, p in (("early", r["params"]), ("final", r["params_final"])):
-                s = refit_center_scores(p, d.X_train, d.X_test, d.y_test, ld, qnode=exp.qnode)
+        for r in center_runs[(ld, arm)]:
+            for w in which:
+                p = r["params"] if w == "early" else r["params_final"]
+                s = refit_center_scores(p, X_train, d.X_test, d.y_test, ld, qnode=exp.qnode)
+                extra = dict(latent_dim=ld, seed=r["seed"], trained=True,
+                             use_data_driven_center=(arm != "zero"),
+                             scoring="c* = mean train latent, fitted after training",
+                             params_used=w)
+                if arm != "zero":
+                    extra["refit_arm"] = arm
+                if refit_of is not None:
+                    extra["refit_of"] = refit_of
+                if notes is not None:
+                    note = notes
+                elif arm == "zero":
+                    note = f"Q6b: c = 0 trained ({w} params), re-scored against c*."
+                else:
+                    note = f"Q6b: {arm}-centre arm trained ({w} params), re-scored against c*."
                 _, auc_refit = exp.eval_and_log(
-                    f"q6b-refit-{which}", s, question="Q6", parent_run=r["run_id"],
-                    extra_config=dict(latent_dim=ld, seed=r["seed"], trained=True,
-                                      use_data_driven_center=False,
-                                      scoring="c* = mean train latent, fitted after training",
-                                      params_used=which),
-                    tags=("sweep:center", "center:zero-refit"),
-                    notes=f"Q6b: c = 0 trained ({which} params), re-scored against c*.")
-                refit_results.setdefault((ld, which), []).append(auc_refit)
+                    f"{name}-{w}", s, question=question, parent_run=r["run_id"],
+                    extra_config=extra, tags=("sweep:center", f"center:{arm}-refit"),
+                    notes=note)
+                refit_results.setdefault((ld, w), []).append(auc_refit)
     return refit_results
 
 
@@ -341,6 +384,80 @@ def q6_summary_tables(center_runs, refit_results, latent_dims=CENTER_LATENT_DIMS
         q6_metrics_out[f"d{ld}_latent_trace_cov_zero"] = float(tz.mean())
         q6_metrics_out[f"d{ld}_latent_trace_cov_data"] = float(td.mean())
     return q6_rows, q6_metrics_out
+
+
+def _arm_seeds(center_runs, ld, a, b, seeds):
+    """(runs of a by seed, runs of b by seed, paired seeds). seeds=None: the seeds both arms
+    have, in arm a's order, with a warning when one arm has seeds the other lacks."""
+    ra = {r["seed"]: r for r in center_runs[(ld, a)]}
+    rb = {r["seed"]: r for r in center_runs[(ld, b)]}
+    if seeds is None:
+        seeds = [r["seed"] for r in center_runs[(ld, a)]]
+        only_a, only_b = set(ra) - set(rb), set(rb) - set(ra)
+        if only_a or only_b:
+            print(f"WARNING d={ld}: seeds only in {a}: {sorted(only_a)}, only in {b}: "
+                  f"{sorted(only_b)}; pairing on the common ones")
+    return ra, rb, [s for s in seeds if s in ra and s in rb]
+
+
+def q6_arm_comparison(center_runs, pairs, keys=("test_final",), latent_dims=CENTER_LATENT_DIMS,
+                      seeds=None, verbose=True):
+    """Paired statistics between any two Q6 arms, per latent_dim, (a, b) pair and metric.
+
+    center_runs[(latent_dim, arm)] are per-seed dicts (q6_center_ablation / load_q6); pairs
+    are (arm_a, arm_b) names, delta = b - a over `seeds` (default: the seeds both arms
+    have, in arm a's order; a warning is printed if they differ). std_a / std_b use
+    ddof=0 (paired_stats); std_a_ddof1 / std_b_ddof1 are the ones the text quotes.
+    Returns a list of rows.
+    """
+    def sd1(v):
+        return float(v.std(ddof=1)) if len(v) > 1 else float("nan")
+
+    rows = []
+    for ld in latent_dims:
+        for a, b in pairs:
+            if (ld, a) not in center_runs or (ld, b) not in center_runs:
+                continue
+            ra, rb, common = _arm_seeds(center_runs, ld, a, b, seeds)
+            if not common:
+                continue
+            for key in keys:
+                va = np.array([ra[s][key] for s in common], dtype=float)
+                vb = np.array([rb[s][key] for s in common], dtype=float)
+                st = paired_stats(va, vb)
+                rows.append(dict(latent_dim=ld, arm_a=a, arm_b=b, metric=key,
+                                 mean_a=float(st["mean_zero"]), std_a=float(st["std_zero"]),
+                                 std_a_ddof1=sd1(va),
+                                 mean_b=float(st["mean_data"]), std_b=float(st["std_data"]),
+                                 std_b_ddof1=sd1(vb),
+                                 delta=float(st["delta"]), ci_lo=float(st["ci_lo"]),
+                                 ci_hi=float(st["ci_hi"]), p_wilcoxon=st["p_wilcoxon"],
+                                 wins_b=st["wins_data"], n=st["n"]))
+                if verbose:
+                    r = rows[-1]
+                    print(f"d={ld:2d} | {key:10s} | {a} {r['mean_a']:.4f} +/- {r['std_a_ddof1']:.4f}"
+                          f" | {b} {r['mean_b']:.4f} +/- {r['std_b_ddof1']:.4f}"
+                          f" | delta {r['delta']:+.4f} [{r['ci_lo']:+.4f}, {r['ci_hi']:+.4f}]"
+                          f" | p={r['p_wilcoxon']:.3g} | {b} wins {r['wins_b']}/{r['n']}")
+    return rows
+
+
+def q6_arm_figures(center_runs, pairs, key="test_final", latent_dims=CENTER_LATENT_DIMS,
+                   seeds=None, untrained_bar=None):
+    """One paired slope plot per latent_dim and (arm_a, arm_b) pair, labelled by arm name
+    (seeds as in q6_arm_comparison). Returns {name: fig}."""
+    pt = xfig.LANG == "pt"
+    figs = {}
+    for ld in latent_dims:
+        for a, b in pairs:
+            if (ld, a) not in center_runs or (ld, b) not in center_runs:
+                continue
+            ra, rb, common = _arm_seeds(center_runs, ld, a, b, seeds)
+            figs[f"paired_d{ld}_{a}_vs_{b}_{key}"] = xfig.fig_paired(
+                common, [ra[s][key] for s in common], [rb[s][key] for s in common],
+                labels=(a, b), title_suffix=f"d={ld}, {key}", hline=untrained_bar,
+                hline_label="não treinado" if pt else "untrained")
+    return figs
 
 
 def q6_figures(center_runs, latent_dims=CENTER_LATENT_DIMS, modes=CENTER_MODES,
