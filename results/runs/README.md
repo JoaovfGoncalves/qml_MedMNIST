@@ -122,6 +122,17 @@ antecipada pela perda de validação calculada **só com a classe normal**, que 
 As antigas linhas `status = "legacy"` (números de notas do projeto, sem artefatos) foram removidas do
 índice em 2026-11-10: só execuções com artefatos sustentam o texto.
 
+### Centro por *batch* (prefixos `cb-` e `6q-cb-`, 2026-11-17)
+
+Execuções de `train_qsvdd(batch_center=True)`, lançadas por `scripts/run_centro_batch.py` e lidas pelos
+notebooks 07 (8q) e 08 (6q). Cada passo treina contra a média dos latentes do próprio *batch*, e todo
+conjunto de parâmetros pontuado (passo 0, *checkpoints*, passo final) é pontuado contra c\* = média dos
+latentes de **todo** o treino sob esses parâmetros (`center_final.npy`, `cfg.center_mode = "batch"`). Mesma
+semente = mesmos parâmetros iniciais e *minibatches* das execuções de referência (`""` / `6q-`). As
+`*-refit-final` são só inferência: os parâmetros finais de uma referência (`parent_run`, `cfg.refit_of`)
+repontuados contra c\* (no Q3, c\* sobre o subconjunto treinado, `cfg.n_train`). Os resumos `cb-q2-summary` /
+`cb-q3-summary` gravam `cfg.seed` padrão; a semente dos pontos está em cada ponto.
+
 ### Linhas do QAS (`question = "QAS"`)
 
 Uma linha por (pasta de pipeline, semente), com `name = "qas-pipeline"`, gravada pelo processo
