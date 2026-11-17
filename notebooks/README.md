@@ -7,10 +7,12 @@
 | `03_comparacoes_figuras.ipynb` | Os achados do TCC, organizados por pergunta: QSVDD × QAS em 8 e 6 qubits, com fontes fixadas e proveniência conferida; todas as figuras do texto em `results/figures/tcc/` (PNG 300 dpi + PDF) e `numeros_chave.csv` | nunca |
 | `04_6qb_qas.ipynb` | QAS em 6 qubits / 3 camadas (`rxry`) nas *features* 8×8 de `experiment_data/`: experimentos E0–E5 (E3 e E5 fora do texto; a análise do E4 está no 03) | só com `RUN[...] = True` / `RUN_E5 = True` |
 | `05_6qb_qsvdd.ipynb` | QSVDD (Q1–Q6) em 6 qubits nas *features* 8×8 de `experiment_data/` (mesmo QCNN de 75 parâmetros, leitura em (2, 4), validação estratificada tirada do treino); execuções com prefixo `6q-` e comparação com a QAS 6q | só com `RUN_… = True` |
+| `07_centro_batch_qsvdd.ipynb` | QSVDD 8q com o centro calculado em cada passo como a média do *batch* e pontuado contra c\* (média do treino inteiro): Q1 (1 e 10 sementes), Q2, Q3 e Q6, pareados com as execuções de referência do 01 e decompostos em efeito da regra de escore e do objetivo de treino; Q4 escrito, não executado. Prefixo `cb-` | só com `RUN_… = True` (ou `scripts/run_centro_batch.py`) |
+| `08_6qb_centro_batch_qsvdd.ipynb` | O mesmo do 07 em 6 qubits, pareado com o 05. Prefixo `6q-cb-`; sem o ponto n = 200 | só com `RUN_… = True` (ou `scripts/run_centro_batch.py`) |
 | `classical_analysis.ipynb` | Deep SVDD sem viés (c = 0 e centro dos dados, 10 sementes, registro `q5-dsvdd*`) e os tetos publicados do MedMNIST v2 (ResNets) | só com `RUN_DSVDD = True` |
 
-Ordem natural: 01, 02, 04, 05 e `classical_analysis` produzem execuções, 03 só lê (e fixa por nome as pastas da QAS que usa).
-Com as chaves desligadas (padrão), 01, 02, 05 e `classical_analysis` reconstroem tabelas e figuras a partir do registro sem
+Ordem natural: 01, 02, 04, 05, 07, 08 e `classical_analysis` produzem execuções, 03 só lê (e fixa por nome as pastas da QAS que usa).
+Com as chaves desligadas (padrão), 01, 02, 05, 07, 08 e `classical_analysis` reconstroem tabelas e figuras a partir do registro sem
 treinar nada. O 04 não deve ser reexecutado (a célula do E3 recalcularia a expressividade).
 
 **Protocolo (desde 2026-11-10).** O QSVDD é reportado no **último passo** do treino (`test_auc_final` no registro;
