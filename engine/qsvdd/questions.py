@@ -307,10 +307,12 @@ def q6b_refit(exp: Experiments, center_runs, latent_dims=CENTER_LATENT_DIMS, arm
     ("early") and/or final ("final") params; runs are named f"{name}-{which}".
     X_train (default exp.data.X_train) is the set c* is the mean over: pass the subset a run
     trained on (Q3). `notes` replaces the default notes; `refit_of` (the reference run name)
-    is recorded in the config when given.
+    is recorded in the config when given, and so is n_train (the size of the set c* is
+    fitted on) when X_train or refit_of is given.
     Returns {(latent_dim, which): [test AUC per seed]}.
     """
     d = exp.data
+    record_n = X_train is not None or refit_of is not None
     X_train = d.X_train if X_train is None else X_train
     refit_results = {}
     for ld in latent_dims:
@@ -326,6 +328,8 @@ def q6b_refit(exp: Experiments, center_runs, latent_dims=CENTER_LATENT_DIMS, arm
                     extra["refit_arm"] = arm
                 if refit_of is not None:
                     extra["refit_of"] = refit_of
+                if record_n:
+                    extra["n_train"] = int(len(X_train))
                 if notes is not None:
                     note = notes
                 elif arm == "zero":
