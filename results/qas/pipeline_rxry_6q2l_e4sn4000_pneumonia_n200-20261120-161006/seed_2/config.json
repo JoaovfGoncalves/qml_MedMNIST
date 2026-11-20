@@ -1,0 +1,80 @@
+{
+  "seed": 2,
+  "n_qubits": 6,
+  "n_layers": 2,
+  "n_experts": 5,
+  "n_encode_layers": 1,
+  "gate_set": "rxry",
+  "data": {
+    "dataset_id": 0,
+    "normal_label": 1,
+    "n_train": 200,
+    "n_valid": 50,
+    "features": "pneumoniamnist_224/pneumonia_emeds_64",
+    "valid_holdout": null,
+    "holdout_seed": 42
+  },
+  "supernet": {
+    "epochs": 4000,
+    "warmup_epochs": null,
+    "learning_rate": 0.001,
+    "C": 0.1,
+    "lambda_var": 0.1,
+    "random_warmup": true,
+    "nas_limited": false,
+    "no_floor": false
+  },
+  "search": {
+    "searcher": "tpe",
+    "n_search": 500,
+    "C": 0.1,
+    "lambda_var": 0.1,
+    "nas_limited": false
+  },
+  "validate": {
+    "C": 0.1,
+    "lambda_var": 0.1,
+    "robust_iterations": 1000
+  },
+  "select": {
+    "objective_cols": [
+      "validation_loss",
+      "cnots",
+      "entanglement"
+    ],
+    "directions": [
+      "min",
+      "min",
+      "min"
+    ],
+    "tie_break": "validation_loss",
+    "tie_break_direction": "min"
+  },
+  "tune": {
+    "learning_rate": 0.001,
+    "epochs": 400,
+    "patience": 80,
+    "batch_size": 20,
+    "steps_per_eval": null,
+    "C_values": [
+      0.1,
+      0.01,
+      0.001
+    ],
+    "gamma_values": [
+      0.1,
+      0.01,
+      0.001
+    ]
+  },
+  "train": {
+    "learning_rate": 0.001,
+    "epochs": 400,
+    "patience": 80,
+    "batch_size": 20,
+    "steps_per_eval": null,
+    "noise": false,
+    "no_floor": false
+  },
+  "normal_class": "pneumonia"
+}

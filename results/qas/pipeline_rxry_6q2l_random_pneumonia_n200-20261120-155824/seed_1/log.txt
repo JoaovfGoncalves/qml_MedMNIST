@@ -1,0 +1,479 @@
+[stage] supernet started
+Features pneumoniamnist_224/pneumonia_emeds_64 (64 per row) — normal (training) class 'pneumonia' | Train: 200 | Validation: 50 (carved from train; 17 duplicate rows dropped) | Test: 624 (390 normal / 234 anomaly)
+
+==============================
+ STARTING SUPERNET TRAINING
+==============================
+
+Baseline strategy: uniform subnet sampling; expert uniform during warm-up, then softmax with a temperature schedule (not Gumbel-Softmax)
+Epoch 000 | Loss: 0.192865 | Expert: 2
+Epoch 010 | Loss: 0.157301 | Expert: 2
+Epoch 020 | Loss: 0.225397 | Expert: 0
+Epoch 030 | Loss: 0.321458 | Expert: 0
+Epoch 040 | Loss: 0.284035 | Expert: 3
+Epoch 050 | Loss: 0.140092 | Expert: 1
+Epoch 060 | Loss: 0.093267 | Expert: 1
+Epoch 070 | Loss: 0.332081 | Expert: 0
+Epoch 080 | Loss: 0.054965 | Expert: 1
+Epoch 090 | Loss: 0.156900 | Expert: 4
+Epoch 100 | Loss: 0.201699 | Expert: 2
+Epoch 110 | Loss: 0.079687 | Expert: 0
+Epoch 120 | Loss: 0.168295 | Expert: 2
+Epoch 130 | Loss: 0.166861 | Expert: 4
+Epoch 140 | Loss: 0.127501 | Expert: 1
+Epoch 150 | Loss: 0.092238 | Expert: 4
+Epoch 160 | Loss: 0.177664 | Expert: 4
+Epoch 170 | Loss: 0.143584 | Expert: 3
+Epoch 180 | Loss: 0.210726 | Expert: 1
+Epoch 190 | Loss: 0.175583 | Expert: 1
+Epoch 200 | Loss: 0.141873 | Expert: 1
+Epoch 210 | Loss: 0.182014 | Expert: 1
+Epoch 220 | Loss: 0.161694 | Expert: 0
+Epoch 230 | Loss: 0.170567 | Expert: 1
+Epoch 240 | Loss: 0.149589 | Expert: 0
+Epoch 250 | Loss: 0.079525 | Expert: 0
+Epoch 260 | Loss: 0.141670 | Expert: 2
+Epoch 270 | Loss: 0.172262 | Expert: 4
+Epoch 280 | Loss: 0.080571 | Expert: 1
+Epoch 290 | Loss: 0.143888 | Expert: 2
+Epoch 300 | Loss: 0.106444 | Expert: 0
+Epoch 310 | Loss: 0.140968 | Expert: 4
+Epoch 320 | Loss: 0.099830 | Expert: 2
+Epoch 330 | Loss: 0.262766 | Expert: 4
+Epoch 340 | Loss: 0.158724 | Expert: 0
+Epoch 350 | Loss: 0.102042 | Expert: 0
+Epoch 360 | Loss: 0.323818 | Expert: 4
+Epoch 370 | Loss: 0.097915 | Expert: 4
+Epoch 380 | Loss: 0.206139 | Expert: 1
+Epoch 390 | Loss: 0.058215 | Expert: 0
+
+Saving supernet weights...
+Success! Supernet training complete. Output folder: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/supernet
+floor active in 94.8% of evaluations
+median Delta: 0.004206
+[stage] supernet done in 0.3 min
+[stage] search started
+[RANDOM] Loading Supernet setup: 6 Qubits, 2  Layers, 5 Experts
+
+=============================================
+ STARTING ARCHITECTURE SEARCH: RANDOM
+=============================================
+
+50/500: subnet: [20, 35], Proxy Loss: 0.013223
+100/500: subnet: [3, 24], Proxy Loss: 0.002096
+150/500: subnet: [42, 2], Proxy Loss: 0.009387
+200/500: subnet: [29, 57], Proxy Loss: 0.013815
+250/500: subnet: [31, 39], Proxy Loss: 0.021096
+300/500: subnet: [48, 19], Proxy Loss: 0.009993
+350/500: subnet: [58, 5], Proxy Loss: 0.009425
+400/500: subnet: [57, 40], Proxy Loss: 0.007068
+450/500: subnet: [37, 55], Proxy Loss: 0.020050
+500/500: subnet: [6, 55], Proxy Loss: 0.012573
+
+=== FINAL AUC EVALUATION (UNSEEN TEST DATA) ===
+Search Strategy : RANDOM
+Best Architecture: 33-4
+Proxy Loss (Valid): 0.001264
+AUC (Mixed Test) : 0.7546
+================================================
+
+Full results saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/search
+[stage] search done in 0.6 min
+[stage] validate started
+[6 Qubits | 2 Layers | 5 Experts]
+
+Total architectures to evaluate: 468
+
+Starting final AUC, Entanglement and CNOTs evaluation...
+Progress: 10/468 evaluated...
+Progress: 20/468 evaluated...
+Progress: 30/468 evaluated...
+Progress: 40/468 evaluated...
+Progress: 50/468 evaluated...
+Progress: 60/468 evaluated...
+Progress: 70/468 evaluated...
+Progress: 80/468 evaluated...
+Progress: 90/468 evaluated...
+Progress: 100/468 evaluated...
+Progress: 110/468 evaluated...
+Progress: 120/468 evaluated...
+Progress: 130/468 evaluated...
+Progress: 140/468 evaluated...
+Progress: 150/468 evaluated...
+Progress: 160/468 evaluated...
+Progress: 170/468 evaluated...
+Progress: 180/468 evaluated...
+Progress: 190/468 evaluated...
+Progress: 200/468 evaluated...
+Progress: 210/468 evaluated...
+Progress: 220/468 evaluated...
+Progress: 230/468 evaluated...
+Progress: 240/468 evaluated...
+Progress: 250/468 evaluated...
+Progress: 260/468 evaluated...
+Progress: 270/468 evaluated...
+Progress: 280/468 evaluated...
+Progress: 290/468 evaluated...
+Progress: 300/468 evaluated...
+Progress: 310/468 evaluated...
+Progress: 320/468 evaluated...
+Progress: 330/468 evaluated...
+Progress: 340/468 evaluated...
+Progress: 350/468 evaluated...
+Progress: 360/468 evaluated...
+Progress: 370/468 evaluated...
+Progress: 380/468 evaluated...
+Progress: 390/468 evaluated...
+Progress: 400/468 evaluated...
+Progress: 410/468 evaluated...
+Progress: 420/468 evaluated...
+Progress: 430/468 evaluated...
+Progress: 440/468 evaluated...
+Progress: 450/468 evaluated...
+Progress: 460/468 evaluated...
+
+Success! Results saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/validate/auc_correlation_results.csv
+
+Running robust (bootstrapped) Mann-Whitney analysis...
+=== ROBUST ANALYSIS (BOOTSTRAPPED MANN-WHITNEY) ===
+Iterations:                  1000
+Mean Absolute Gain (Top-N vs Rnd-N): 0.0141 (std: 0.0078)
+Mean p-value across iterations:      2.0169e-01
+Median p-value:                       1.6296e-01
+Significance Rate (p < 0.05):       15.40%
+
+[WARNING]: Superiority is observed, but shows sampling-dependent variance.
+====================================================
+
+[INFO] Robust Mann-Whitney results saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/validate/robust_pvalue_results.json
+[stage] validate done in 0.8 min
+[stage] select started
+============================================================
+PARETO-BASED ARCHITECTURE SELECTION (production-safe)
+============================================================
+Source CSV:        /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/validate/auc_correlation_results.csv
+Total architectures: 468
+Objectives:        {'validation_loss': 'min', 'cnots': 'min', 'entanglement': 'min'}
+Pareto front size: 5 (1.1% of total)
+Tie-break rule:    lowest 'validation_loss' among Pareto-front architectures
+
+WINNER: subnet = 33-4
+  validation_loss     : 0.0012642176218972
+  cnots               : 12
+  entanglement        : 1.5334397233053862
+
+[TWO-STAGE FILTERING -- 'test_auc' used as tie-breaker only]
+  Winner's test_auc:            0.8581
+  Best test_auc in Pareto front: 0.8581
+  Best test_auc overall (n=468): 0.8610
+  Mean test_auc in Pareto front: 0.7457 (vs. overall mean: 0.7264)
+  Regret vs. true best test_auc: 0.0029
+============================================================
+
+[INFO] Pareto front saved to:  /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/winner/pareto_front.csv
+[INFO] Report saved to:        /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/winner/winner_report.txt
+[INFO] Winner record saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/winner/winner.json
+[stage] select done in 0.0 min
+[stage] tune started
+=== Fine tuning 33-4 ===
+Output folder: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/tune
+
+--- Testing C=0.1 | Gamma(L)=0.1 ---
+Test AUC for this configuration: 0.7214
+
+--- Testing C=0.1 | Gamma(L)=0.01 ---
+[!] Early stopping at epoch 326. best local valid loss: 0.000738
+Test AUC for this configuration: 0.6544
+
+--- Testing C=0.1 | Gamma(L)=0.001 ---
+Test AUC for this configuration: 0.7281
+
+--- Testing C=0.01 | Gamma(L)=0.1 ---
+[!] Early stopping at epoch 219. best local valid loss: 0.003135
+Test AUC for this configuration: 0.8028
+
+--- Testing C=0.01 | Gamma(L)=0.01 ---
+Test AUC for this configuration: 0.7112
+
+--- Testing C=0.01 | Gamma(L)=0.001 ---
+Test AUC for this configuration: 0.8057
+
+--- Testing C=0.001 | Gamma(L)=0.1 ---
+[!] Early stopping at epoch 318. best local valid loss: 0.007164
+Test AUC for this configuration: 0.8182
+
+--- Testing C=0.001 | Gamma(L)=0.01 ---
+[!] Early stopping at epoch 272. best local valid loss: 0.000918
+Test AUC for this configuration: 0.7138
+
+--- Testing C=0.001 | Gamma(L)=0.001 ---
+[!] Early stopping at epoch 128. best local valid loss: 0.001528
+Test AUC for this configuration: 0.7837
+
+==================================================
+=== Final test of the best combination ===
+Best hyperparameters: C=0.1, Gamma=0.001
+Winning weight file: weight_33-4_C01L0001DS0.npy
+Test AUC of the winner: 0.7281
+==================================================
+
+Detailed report saved to: /Users/jvfg/Code/qml_MedMNIST/results/qas/pipeline_rxry_6q2l_random_pneumonia_n200-20261120-155824/seed_1/tune/best_tunning_results.json
+[stage] tune done in 7.8 min
+[stage] train started
+Optimizer: Adam
+Epoch: 0, valid loss: 0.003106
+Epoch: 1, valid loss: 0.003065
+Epoch: 2, valid loss: 0.003018
+Epoch: 3, valid loss: 0.002973
+Epoch: 4, valid loss: 0.002929
+Epoch: 5, valid loss: 0.002893
+Epoch: 6, valid loss: 0.002842
+Epoch: 7, valid loss: 0.002788
+Epoch: 8, valid loss: 0.002748
+Epoch: 9, valid loss: 0.002715
+Epoch: 10, valid loss: 0.002683
+Epoch: 11, valid loss: 0.002660
+Epoch: 12, valid loss: 0.002635
+Epoch: 13, valid loss: 0.002598
+Epoch: 14, valid loss: 0.002564
+Epoch: 15, valid loss: 0.002544
+Epoch: 16, valid loss: 0.002512
+Epoch: 17, valid loss: 0.002489
+Epoch: 18, valid loss: 0.002468
+Epoch: 19, valid loss: 0.002443
+Epoch: 20, valid loss: 0.002414
+Epoch: 21, valid loss: 0.002366
+Epoch: 22, valid loss: 0.002305
+Epoch: 23, valid loss: 0.002235
+Epoch: 24, valid loss: 0.002160
+Epoch: 25, valid loss: 0.002097
+Epoch: 26, valid loss: 0.002059
+Epoch: 27, valid loss: 0.002035
+Epoch: 28, valid loss: 0.002014
+Epoch: 29, valid loss: 0.001982
+Epoch: 30, valid loss: 0.001960
+Epoch: 31, valid loss: 0.001939
+Epoch: 32, valid loss: 0.001920
+Epoch: 33, valid loss: 0.001904
+Epoch: 34, valid loss: 0.001886
+Epoch: 35, valid loss: 0.001867
+Epoch: 36, valid loss: 0.001838
+Epoch: 37, valid loss: 0.001812
+Epoch: 38, valid loss: 0.001795
+Epoch: 39, valid loss: 0.001777
+Epoch: 40, valid loss: 0.001753
+Epoch: 41, valid loss: 0.001734
+Epoch: 42, valid loss: 0.001718
+Epoch: 43, valid loss: 0.001706
+Epoch: 44, valid loss: 0.001689
+Epoch: 45, valid loss: 0.001675
+Epoch: 46, valid loss: 0.001660
+Epoch: 47, valid loss: 0.001641
+Epoch: 48, valid loss: 0.001619
+Epoch: 49, valid loss: 0.001597
+Epoch: 50, valid loss: 0.001575
+Epoch: 51, valid loss: 0.001560
+Epoch: 52, valid loss: 0.001548
+Epoch: 53, valid loss: 0.001539
+Epoch: 54, valid loss: 0.001528
+Epoch: 55, valid loss: 0.001511
+Epoch: 56, valid loss: 0.001495
+Epoch: 57, valid loss: 0.001480
+Epoch: 58, valid loss: 0.001465
+Epoch: 59, valid loss: 0.001457
+Epoch: 60, valid loss: 0.001441
+Epoch: 61, valid loss: 0.001424
+Epoch: 62, valid loss: 0.001412
+Epoch: 63, valid loss: 0.001394
+Epoch: 64, valid loss: 0.001378
+Epoch: 65, valid loss: 0.001361
+Epoch: 66, valid loss: 0.001346
+Epoch: 67, valid loss: 0.001338
+Epoch: 68, valid loss: 0.001324
+Epoch: 69, valid loss: 0.001305
+Epoch: 70, valid loss: 0.001262
+Epoch: 71, valid loss: 0.001237
+Epoch: 72, valid loss: 0.001229
+Epoch: 73, valid loss: 0.001215
+Epoch: 74, valid loss: 0.001203
+Epoch: 75, valid loss: 0.001180
+Epoch: 76, valid loss: 0.001169
+Epoch: 77, valid loss: 0.001165
+Epoch: 78, valid loss: 0.001155
+Epoch: 79, valid loss: 0.001148
+Epoch: 80, valid loss: 0.001143
+Epoch: 81, valid loss: 0.001137
+Epoch: 82, valid loss: 0.001128
+Epoch: 83, valid loss: 0.001119
+Epoch: 84, valid loss: 0.001112
+Epoch: 85, valid loss: 0.001104
+Epoch: 86, valid loss: 0.001099
+Epoch: 87, valid loss: 0.001094
+Epoch: 88, valid loss: 0.001089
+Epoch: 89, valid loss: 0.001081
+Epoch: 90, valid loss: 0.001077
+Epoch: 91, valid loss: 0.001069
+Epoch: 92, valid loss: 0.001060
+Epoch: 93, valid loss: 0.001052
+Epoch: 94, valid loss: 0.001045
+Epoch: 95, valid loss: 0.001041
+Epoch: 96, valid loss: 0.001034
+Epoch: 97, valid loss: 0.001026
+Epoch: 98, valid loss: 0.001015
+Epoch: 99, valid loss: 0.001015
+Epoch: 100, valid loss: 0.001013
+Epoch: 101, valid loss: 0.001015
+Epoch: 102, valid loss: 0.001013
+Epoch: 103, valid loss: 0.001005
+Epoch: 104, valid loss: 0.000992
+Epoch: 105, valid loss: 0.000987
+Epoch: 106, valid loss: 0.000987
+Epoch: 107, valid loss: 0.000976
+Epoch: 108, valid loss: 0.000968
+Epoch: 109, valid loss: 0.000962
+Epoch: 110, valid loss: 0.000951
+Epoch: 111, valid loss: 0.000944
+Epoch: 112, valid loss: 0.000937
+Epoch: 113, valid loss: 0.000924
+Epoch: 114, valid loss: 0.000910
+Epoch: 115, valid loss: 0.000899
+Epoch: 116, valid loss: 0.000890
+Epoch: 117, valid loss: 0.000881
+Epoch: 118, valid loss: 0.000873
+Epoch: 119, valid loss: 0.000864
+Epoch: 120, valid loss: 0.000859
+Epoch: 121, valid loss: 0.000852
+Epoch: 122, valid loss: 0.000844
+Epoch: 123, valid loss: 0.000837
+Epoch: 124, valid loss: 0.000827
+Epoch: 125, valid loss: 0.000815
+Epoch: 126, valid loss: 0.000803
+Epoch: 127, valid loss: 0.000794
+Epoch: 128, valid loss: 0.000786
+Epoch: 129, valid loss: 0.000780
+Epoch: 130, valid loss: 0.000771
+Epoch: 131, valid loss: 0.000761
+Epoch: 132, valid loss: 0.000749
+Epoch: 133, valid loss: 0.000738
+Epoch: 134, valid loss: 0.000730
+Epoch: 135, valid loss: 0.000720
+Epoch: 136, valid loss: 0.000711
+Epoch: 137, valid loss: 0.000701
+Epoch: 138, valid loss: 0.000693
+Epoch: 139, valid loss: 0.000685
+Epoch: 140, valid loss: 0.000677
+Epoch: 141, valid loss: 0.000671
+Epoch: 142, valid loss: 0.000666
+Epoch: 143, valid loss: 0.000662
+Epoch: 144, valid loss: 0.000646
+Epoch: 145, valid loss: 0.000631
+Epoch: 146, valid loss: 0.000622
+Epoch: 147, valid loss: 0.000616
+Epoch: 148, valid loss: 0.000615
+Epoch: 149, valid loss: 0.000611
+Epoch: 150, valid loss: 0.000612
+Epoch: 151, valid loss: 0.000605
+Epoch: 152, valid loss: 0.000606
+Epoch: 153, valid loss: 0.000603
+Epoch: 154, valid loss: 0.000597
+Epoch: 155, valid loss: 0.000593
+Epoch: 156, valid loss: 0.000590
+Epoch: 157, valid loss: 0.000587
+Epoch: 158, valid loss: 0.000583
+Epoch: 159, valid loss: 0.000585
+Epoch: 160, valid loss: 0.000589
+Epoch: 161, valid loss: 0.000586
+Epoch: 162, valid loss: 0.000577
+Epoch: 163, valid loss: 0.000570
+Epoch: 164, valid loss: 0.000563
+Epoch: 165, valid loss: 0.000561
+Epoch: 166, valid loss: 0.000563
+Epoch: 167, valid loss: 0.000568
+Epoch: 168, valid loss: 0.000573
+Epoch: 169, valid loss: 0.000573
+Epoch: 170, valid loss: 0.000573
+Epoch: 171, valid loss: 0.000576
+Epoch: 172, valid loss: 0.000577
+Epoch: 173, valid loss: 0.000578
+Epoch: 174, valid loss: 0.000579
+Epoch: 175, valid loss: 0.000579
+Epoch: 176, valid loss: 0.000579
+Epoch: 177, valid loss: 0.000581
+Epoch: 178, valid loss: 0.000579
+Epoch: 179, valid loss: 0.000578
+Epoch: 180, valid loss: 0.000575
+Epoch: 181, valid loss: 0.000580
+Epoch: 182, valid loss: 0.000594
+Epoch: 183, valid loss: 0.000594
+Epoch: 184, valid loss: 0.000592
+Epoch: 185, valid loss: 0.000590
+Epoch: 186, valid loss: 0.000584
+Epoch: 187, valid loss: 0.000586
+Epoch: 188, valid loss: 0.000590
+Epoch: 189, valid loss: 0.000584
+Epoch: 190, valid loss: 0.000576
+Epoch: 191, valid loss: 0.000572
+Epoch: 192, valid loss: 0.000567
+Epoch: 193, valid loss: 0.000569
+Epoch: 194, valid loss: 0.000567
+Epoch: 195, valid loss: 0.000569
+Epoch: 196, valid loss: 0.000571
+Epoch: 197, valid loss: 0.000574
+Epoch: 198, valid loss: 0.000576
+Epoch: 199, valid loss: 0.000584
+Epoch: 200, valid loss: 0.000592
+Epoch: 201, valid loss: 0.000598
+Epoch: 202, valid loss: 0.000599
+Epoch: 203, valid loss: 0.000593
+Epoch: 204, valid loss: 0.000587
+Epoch: 205, valid loss: 0.000586
+Epoch: 206, valid loss: 0.000592
+Epoch: 207, valid loss: 0.000600
+Epoch: 208, valid loss: 0.000602
+Epoch: 209, valid loss: 0.000610
+Epoch: 210, valid loss: 0.000613
+Epoch: 211, valid loss: 0.000610
+Epoch: 212, valid loss: 0.000604
+Epoch: 213, valid loss: 0.000596
+Epoch: 214, valid loss: 0.000592
+Epoch: 215, valid loss: 0.000592
+Epoch: 216, valid loss: 0.000592
+Epoch: 217, valid loss: 0.000591
+Epoch: 218, valid loss: 0.000591
+Epoch: 219, valid loss: 0.000596
+Epoch: 220, valid loss: 0.000594
+Epoch: 221, valid loss: 0.000599
+Epoch: 222, valid loss: 0.000596
+Epoch: 223, valid loss: 0.000595
+Epoch: 224, valid loss: 0.000596
+Epoch: 225, valid loss: 0.000605
+Epoch: 226, valid loss: 0.000612
+Epoch: 227, valid loss: 0.000609
+Epoch: 228, valid loss: 0.000609
+Epoch: 229, valid loss: 0.000606
+Epoch: 230, valid loss: 0.000602
+Epoch: 231, valid loss: 0.000604
+Epoch: 232, valid loss: 0.000612
+Epoch: 233, valid loss: 0.000614
+Epoch: 234, valid loss: 0.000608
+Epoch: 235, valid loss: 0.000610
+Epoch: 236, valid loss: 0.000609
+Epoch: 237, valid loss: 0.000605
+Epoch: 238, valid loss: 0.000596
+Epoch: 239, valid loss: 0.000594
+Epoch: 240, valid loss: 0.000600
+Epoch: 241, valid loss: 0.000595
+Epoch: 242, valid loss: 0.000595
+Epoch: 243, valid loss: 0.000601
+Epoch: 244, valid loss: 0.000601
+Epoch: 245, valid loss: 0.000606
+
+[!] Early stopping triggered at epoch 245
+
+==================================================
+=== FINAL EVALUATION OF THE OPTIMAL ARCHITECTURE ===
+Test AUC: 0.7465
+==================================================
+
+[stage] train done in 0.7 min
+[seed] 1 finished: arch 33-4 | final test AUC 0.7465
