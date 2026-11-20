@@ -164,14 +164,14 @@ def _check_size(path, fig, dpi):
         raise ValueError(f"{path.name}: saved size {got} differs from the figure size {want}")
 
 
-_PANEL_LETTER = r"^\([a-z]\)$"
+_PANEL_LETTER = r"^\([a-z]\)( \dqb)?$"          # "(a)" or, for a one-register panel, "(a) 8qb"
 
 
 def assert_clean(fig, allow_gate_text: bool = False, max_legends: int = 1) -> None:
     """Raise if a thesis figure carries text that belongs in the LaTeX caption.
 
-    Allowed inside the image: axis labels, tick labels, panel letters "(a)", "(b)", ... as axes
-    titles, and at most ``max_legends`` legend. Not allowed: a suptitle, figure texts
+    Allowed inside the image: axis labels, tick labels, panel letters "(a)", "(b)", ... (or
+    "(a) 8qb" for a one-register panel) as axes titles, and at most ``max_legends`` legend. Not allowed: a suptitle, figure texts
     (``fig.text``), any other axes title, and texts or annotations inside an axes, unless
     ``allow_gate_text`` (the gate glyphs of a circuit diagram).
     """

@@ -179,11 +179,18 @@ def comma_axes(fig):
                 axis.set_major_formatter(CommaFormatter())
 
 
-def panel_letters(axes, start=0):
-    """(a), (b), ... at the top left of each axes: the only title a thesis figure has."""
-    for k, ax in enumerate(axes):
-        ax.set_title(f"({chr(97 + start + k)})", loc="left", fontsize=LETTER_PT,
-                     fontweight="bold", pad=3)
+def register_tag(n_qubits):
+    """Short register name next to a panel letter: "8qb", "6qb"."""
+    return f"{n_qubits}qb"
+
+
+def panel_letters(axes, start=0, registers=None):
+    """(a), (b), ... at the top left of each axes: the only title a thesis figure has. registers:
+    one n_qubits (or None) per axes, when each panel is one register: "(a) 8qb", "(b) 6qb"."""
+    registers = registers or [None] * len(axes)
+    for k, (ax, reg) in enumerate(zip(axes, registers)):
+        tag = f"({chr(97 + start + k)})" + ("" if reg is None else f" {register_tag(reg)}")
+        ax.set_title(tag, loc="left", fontsize=LETTER_PT, fontweight="bold", pad=3)
 
 
 def _check_inside(values, lim, what):
@@ -487,7 +494,8 @@ def fig_box_panels(panels, sides, ylabel, ylim=AUC_LIM, ncols=None, width=FULL_W
         _check_inside([v for p in panels for g in p["groups"] for v in g["values"].values()], ylim, "box panels")
         axes[0].set_ylim(*ylim)
     if n > 1:
-        panel_letters(axes[:n])
+        regs = [{g.get("n_qubits", 8) for g in p["groups"]} for p in panels]
+        panel_letters(axes[:n], registers=[r.pop() for r in regs] if all(len(r) == 1 for r in regs) else None)
     if legend and len(used) > 1:
         _legend_top(fig, [_family_patch(f, lab) for lab, f in used.items()])
     return fig
@@ -533,7 +541,7 @@ def fig_training_dynamics(histories, family="qsvdd", width=FULL_WIDTH, height=3.
     grid[0, 0].set_ylabel("Custo SVDD" if pt else "SVDD cost")
     grid[1, 0].set_ylabel("AUC de validação" if pt else "Validation AUC")
     fig.align_ylabels(grid[:, 0])
-    panel_letters(list(grid.flat))
+    panel_letters(list(grid.flat), registers=regs * 2)
     return fig
 
 
@@ -637,7 +645,7 @@ def fig_roc_panels(panels, width=FULL_WIDTH):
         ax.grid(axis="x", color=GRID, lw=0.6)
         ax.set_xlabel(_t("fpr"))
     axes[0].set_ylabel(_t("tpr"))
-    panel_letters(axes)
+    panel_letters(axes, registers=list(panels))
     _legend_top(fig, list(handles.values()))
     return fig
 
@@ -669,7 +677,7 @@ def fig_plus_overlap(panels, width=FULL_WIDTH, height=2.2):
         ax.set_xlabel("Sobreposição com o estado uniforme" if pt else "Overlap with the uniform state")
         ax.set_xlim(lo, 1)
     axes[0].set_ylabel("Densidade" if pt else "Density")
-    panel_letters(axes)
+    panel_letters(axes, registers=list(panels))
     _legend_top(fig, [plt.Line2D([], [], color=CLASS_COLORS[k], ls=CLASS_LS[k], lw=1.2,
                                  label=xfig.CLASS_LABELS[k][xfig.LANG]) for k in ("target", "anomaly")])
     return fig
@@ -737,7 +745,7 @@ def fig_arch_matrix(groups, ncols=1, width=FULL_WIDTH, row_height=0.15):
         top.spines["top"].set_visible(False)
         ax.set_xlabel("qubit")
     if n > 1:
-        panel_letters(axes[:n])
+        panel_letters(axes[:n], registers=[g["n_qubits"] for g in groups])
     names = {"ry": "RY", "rx": "RX", "rz": "RZ"}
     _legend_top(fig, [Patch(facecolor=shade[r], edgecolor=INK_3 if r == "rx" else shade[r], lw=0.5,
                             label=names[r]) for r in ("ry", "rx", "rz") if r in seen])
@@ -884,5 +892,5 @@ def fig_circuit_layers(panels, width=FULL_WIDTH, xspan=CIRCUIT_XSPAN, embed_labe
         for sp in ax.spines.values():
             sp.set_visible(False)
     if n > 1:
-        panel_letters(axes)
+        panel_letters(axes, registers=[p["n_qubits"] for p in panels])
     return fig
