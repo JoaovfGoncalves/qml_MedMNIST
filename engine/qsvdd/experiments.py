@@ -20,6 +20,18 @@ from engine.qsvdd.train import (batch_predict, compute_data_driven_center, evalu
                              train_qsvdd)
 
 
+def collapse_diagnostics(z, center, scores, y_test):
+    """Collapse diagnostics of one parameter set: test latents z (N, d'), the centre they are
+    scored against and the scores (y_test == 1 marks an anomaly)."""
+    return dict(
+        center_norm=float(np.linalg.norm(np.asarray(center, dtype=float))),
+        latent_mean_norm=float(np.linalg.norm(z.mean(axis=0))),
+        latent_trace_cov=float(np.trace(np.atleast_2d(np.cov(z, rowvar=False)))),
+        mean_score_target=float(np.asarray(scores)[y_test == 0].mean()),
+        mean_score_anomaly=float(np.asarray(scores)[y_test == 1].mean()),
+    )
+
+
 class Experiments:
     """QSVDD runs on one OCCData, logged under `runs_dir` (default results/runs).
 
@@ -106,15 +118,17 @@ class Experiments:
             test_auc_final, _, _, scores_final = evaluate_qsvdd(params_final, d.X_test, d.y_test,
                                                                 latent_dim, center_final,
                                                                 self.qnode)
-            # collapse diagnostics on the test latents of the selected parameters
+            # collapse diagnostics on the test latents: the *_final keys describe the reported
+            # model (final params, scored against center_final), the unsuffixed ones the
+            # early-stopped checkpoint (params, center), as test_auc_final / test_auc
             z = np.array(batch_predict(self.qnode, d.X_test, params, latent_dim), dtype=float)
+            z_final = np.array(batch_predict(self.qnode, d.X_test, params_final, latent_dim),
+                               dtype=float)
             diag = dict(
                 test_auc_init=float(test_auc_init), test_auc_final=float(test_auc_final),
-                center_norm=float(np.linalg.norm(np.asarray(center, dtype=float))),
-                latent_mean_norm=float(np.linalg.norm(z.mean(axis=0))),
-                latent_trace_cov=float(np.trace(np.atleast_2d(np.cov(z, rowvar=False)))),
-                mean_score_target=float(scores[d.y_test == 0].mean()),
-                mean_score_anomaly=float(scores[d.y_test == 1].mean()),
+                **collapse_diagnostics(z, center, scores, d.y_test),
+                **{f"{k}_final": v for k, v in collapse_diagnostics(
+                    z_final, center_final, scores_final, d.y_test).items()},
             )
             run.log_metrics(test_auc=float(test_auc), val_auc=float(val_auc),
                             val_test_gap=float(val_auc - test_auc), **diag, **record)
@@ -210,7 +224,9 @@ class Experiments:
                              params_final=out["params_final"],
                              test_init=out["test_auc_init"], test_final=out["test_auc_final"],
                              latent_trace_cov=out["latent_trace_cov"],
-                             center_norm=out["center_norm"]))
+                             center_norm=out["center_norm"],
+                             latent_trace_cov_final=out["latent_trace_cov_final"],
+                             center_norm_final=out["center_norm_final"]))
 
         summary_config = {k: kw[k] for k in ("use_data_driven_center",) if k in kw}
         if kw.get("batch_center", self.batch_center):

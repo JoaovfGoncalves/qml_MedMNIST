@@ -381,12 +381,17 @@ def q6_summary_tables(center_runs, refit_results, latent_dims=CENTER_LATENT_DIMS
                                     label=f"c=0 trained, scored vs c* ({which})",
                                     mean_zero=float(v.mean()), std_zero=float(v.std()),
                                     n=len(v)))
-        tz = np.array([zero[s]["latent_trace_cov"] for s in common])
-        td = np.array([data[s]["latent_trace_cov"] for s in common])
-        if verbose:
-            print(f"d={ld:2d} | latent total variance: c=0 {tz.mean():.3e} | data {td.mean():.3e}")
-        q6_metrics_out[f"d{ld}_latent_trace_cov_zero"] = float(tz.mean())
-        q6_metrics_out[f"d{ld}_latent_trace_cov_data"] = float(td.mean())
+        # latent total variance on the test set: of the final (reported) params, and of the
+        # early-stopped checkpoint (diagnostic); runs logged before the *_final metrics give nan
+        for suffix, label in (("_final", "final params"), ("", "early-stopped checkpoint")):
+            key = f"latent_trace_cov{suffix}"
+            tz = np.array([zero[s].get(key, np.nan) for s in common], dtype=float)
+            td = np.array([data[s].get(key, np.nan) for s in common], dtype=float)
+            if verbose:
+                print(f"d={ld:2d} | latent total variance ({label}): c=0 {tz.mean():.3e} | "
+                      f"data {td.mean():.3e}")
+            q6_metrics_out[f"d{ld}_{key}_zero"] = float(tz.mean())
+            q6_metrics_out[f"d{ld}_{key}_data"] = float(td.mean())
     return q6_rows, q6_metrics_out
 
 

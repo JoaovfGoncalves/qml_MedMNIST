@@ -174,7 +174,9 @@ def load_q6(runs_dir=None, with_params=False, prefix="", modes=("zero", "data"))
     """(center_runs, refit_results) as q6_center_ablation / q6b_refit return them.
 
     center_runs[(latent_dim, mode)] comes from the latest per-seed summary of each arm in
-    `modes`, with latent_trace_cov from the index (and params / params_final if with_params).
+    `modes`, with latent_trace_cov (early-stopped checkpoint) and latent_trace_cov_final (final
+    params; nan for runs logged before it) from the index, and params / params_final if
+    with_params.
     refit_results[(latent_dim, which)] are the latest q6b runs, in the arm's seed order.
     """
     idx = finished_runs(runs_dir)
@@ -187,7 +189,10 @@ def load_q6(runs_dir=None, with_params=False, prefix="", modes=("zero", "data"))
             for row in t.to_dict("records"):
                 r = dict(row, seed=int(row["seed"]))
                 hit = idx[idx["run_id"] == row["run_id"]]
-                r["latent_trace_cov"] = float(hit["m.latent_trace_cov"].iloc[0]) if len(hit) else np.nan
+                for key in ("latent_trace_cov", "latent_trace_cov_final"):
+                    col = f"m.{key}"
+                    r[key] = (float(hit[col].iloc[0]) if len(hit) and col in hit
+                              else np.nan)
                 if with_params:
                     a = load_artifacts(row["run_id"], runs_dir)
                     r["params"], r["params_final"] = a.get("params"), a.get("params_final")
