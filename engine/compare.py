@@ -21,7 +21,6 @@ import numpy as np
 import pennylane as qml
 from matplotlib.colors import to_rgb
 from matplotlib.patches import Patch
-from matplotlib.ticker import ScalarFormatter
 
 from engine.common import figures as xfig
 
@@ -70,24 +69,12 @@ def qas_resources(arch, n_qubits=8, n_layers=2):
 # ======================================================================
 # house style of the thesis figures
 # ======================================================================
-#: Model family -> colour. First three slots of the reference categorical palette (validated
-#: all-pairs for colour-vision deficiency in light mode); the classical baselines are a neutral.
-FAMILY_COLORS = {
-    "qsvdd": "#2a78d6",       # blue
-    "qas": "#eb6834",         # orange (TPE search)
-    "qas_random": "#1baf7a",  # aqua (random search)
-    "classical": "#6f6e69",   # neutral gray
-    "reference": "#6f6e69",   # controls (untrained circuit, supervised ceiling): same neutral
-}
-#: Test-set class -> colour (data and score figures). Red / violet are slots 8 and 7 of the same
-#: palette, so no class shares a colour with a model family (blue is QSVDD, not "normal").
-#: OKLab dE between them >= 24 under protan / deutan / tritan simulation, 31 for normal vision.
-CLASS_COLORS = {"target": "#e34948",    # pneumonia, the class every model trains on
-                "anomaly": "#6250d6"}   # normal, the anomaly (y = 1)
-CLASS_LS = {"target": "-", "anomaly": (0, (3, 1.5))}   # second encoding: survives grayscale print
-INK, INK_2, INK_3 = "#0b0b0b", "#52514e", "#a3a29c"
-GRID, BAND = "#e4e3df", "#d9d8d3"
-REF_LS = (0, (4, 2))                   # dashed reference line (its meaning goes in the caption)
+# palette, widths, fonts and rcParams live in engine.common.style (shared with every figure of the
+# project); re-exported here because notebook 03 reads them as CMP.<name>
+from engine.common.style import (BAND, CATEGORICAL, CLASS_COLORS, CLASS_LS, DPI, FAMILY_COLORS,  # noqa: E402,F401
+                                 FONT_PT, FULL_WIDTH, GRID, HALF_WIDTH, INK, INK_2, INK_3, LETTER_PT,
+                                 REF_LS, SMALL_PT, TEXT_WIDTH_CM, THESIS_RC, CommaFormatter, comma_axes,
+                                 fmt_g, fmt_num, thesis_figure, use_thesis_style)
 
 #: Register -> marker. Shape AND fill differ, so the two survive grayscale print.
 REGISTERS = {
@@ -95,41 +82,9 @@ REGISTERS = {
     6: dict(marker="s", filled=False, pt="6 qubits (features 8×8)", en="6 qubits (8×8 features)"),
 }
 
-#: LaTeX text width (abnTeX2, A4, margins 3 cm left / 2 cm right) and the figure widths, in inches.
-TEXT_WIDTH_CM = 16.0
-FULL_WIDTH = TEXT_WIDTH_CM / 2.54             # \includegraphics[width=\textwidth]
-HALF_WIDTH = 0.48 * TEXT_WIDTH_CM / 2.54      # \includegraphics[width=0.48\textwidth]
-FONT_PT, LETTER_PT = 9, 10                    # axes, ticks, legend / panel letters (body text: 12 pt)
 AUC_LIM = (0.40, 1.00)                        # the AUC range of every AUC figure whose data fit in it
 AUC_LIM_FULL = (0.0, 1.00)                    # the others (c = 0 untrained, opposite direction: AUC < 0.4)
 WHISKERS = (0, 100)                           # whiskers = min and max (10 seeds: no outliers)
-DPI = xfig.DPI                                # 300
-
-
-def use_thesis_style():
-    """rcParams of the thesis figures (call once in the notebook). Returns the Arial file found;
-    raises if matplotlib would silently fall back to another font."""
-    from matplotlib import font_manager
-
-    arial = font_manager.findfont("Arial", fallback_to_default=False)
-    plt.rcParams.update({
-        "font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "Helvetica"],
-        "mathtext.fontset": "custom", "mathtext.rm": "Arial", "mathtext.it": "Arial:italic",
-        "mathtext.bf": "Arial:bold", "mathtext.sf": "Arial",
-        "font.size": FONT_PT, "axes.titlesize": LETTER_PT, "axes.labelsize": FONT_PT,
-        "xtick.labelsize": FONT_PT, "ytick.labelsize": FONT_PT, "legend.fontsize": FONT_PT,
-        "legend.title_fontsize": FONT_PT, "legend.frameon": False,
-        "axes.edgecolor": INK_2, "axes.labelcolor": INK, "xtick.color": INK_2, "ytick.color": INK_2,
-        "xtick.labelcolor": INK, "ytick.labelcolor": INK, "text.color": INK,
-        "axes.spines.top": False, "axes.spines.right": False,
-        "axes.grid": True, "axes.grid.axis": "y", "grid.color": GRID, "grid.linewidth": 0.6,
-        "axes.axisbelow": True, "axes.unicode_minus": True, "axes.formatter.use_mathtext": False,
-        "lines.linewidth": 1.5,
-        "figure.constrained_layout.use": True, "figure.dpi": 160,
-        "savefig.dpi": DPI, "savefig.bbox": "standard", "savefig.pad_inches": 0,
-        "pdf.fonttype": 42, "ps.fonttype": 42,
-    })
-    return arial
 
 
 def register_label(n_qubits):
@@ -160,23 +115,6 @@ def _family_patch(family, label):
 
 def _no_grid(ax):
     ax.grid(False)
-
-
-class CommaFormatter(ScalarFormatter):
-    """ScalarFormatter with a decimal comma (ABNT, text in Portuguese)."""
-
-    def __call__(self, x, pos=None):
-        return super().__call__(x, pos).replace(".", ",")
-
-
-def comma_axes(fig):
-    """Decimal comma on every linear numeric axis of fig (log and categorical axes have no
-    decimals and keep their formatter). Called by the notebook's save() on every figure."""
-    for ax in fig.axes:
-        for axis in (ax.xaxis, ax.yaxis):
-            f = axis.get_major_formatter()
-            if type(f) is ScalarFormatter:
-                axis.set_major_formatter(CommaFormatter())
 
 
 def register_tag(n_qubits):
