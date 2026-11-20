@@ -1,6 +1,6 @@
 {
  "generated_by": "notebooks/03_comparacoes_figuras.ipynb",
- "git_sha": "6f1aad818a486a18cc7c2d2a304ab165232f4f63",
+ "git_sha": "32a8b1ec6d3a42a3214af7b53ec8e528994f18f8",
  "git_dirty_files": [],
  "note": "git_dirty_files lists uncommitted changes other than this notebook and its own outputs; empty = the figures come from the committed code at git_sha",
  "sources": {
@@ -302,704 +302,91 @@
   "ablacao_centro": {
    "files": [
     "ablacao_centro.png",
-    "ablacao_centro.pdf"
+    "ablacao_centro.pdf",
+    "legendas/ablacao_centro.tex"
    ],
    "sources": [
     "q6_8",
     "q6_6"
    ],
-   "main_text": true
-  },
-  "caixas_8q_vs_6q": {
-   "files": [
-    "caixas_8q_vs_6q.png",
-    "caixas_8q_vs_6q.pdf"
-   ],
-   "sources": [
-    "qsvdd8",
-    "qsvdd6",
-    "qas8_full",
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "caixas_centro_dados_vs_zero": {
-   "files": [
-    "caixas_centro_dados_vs_zero.png",
-    "caixas_centro_dados_vs_zero.pdf"
-   ],
-   "sources": [
-    "q6_8",
-    "q6_6"
-   ],
-   "main_text": false
+   "main_text": true,
+   "title": "AUC de teste com o centro dos dados e com c = 0",
+   "caption": "AUC de teste do QSVDD com o centro dos dados e com c = 0, nos mesmos parâmetros iniciais e minibatches (desenho pareado, 10 sementes), por registro e dimensão latente d: (a) passo 0, sem treino; (b) passo 500, o modelo reportado. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Diferença pareada (centro dos dados) − (c = 0), com IC 95 % bootstrap pareado e p de Wilcoxon, sem correção para comparações múltiplas: (a) 8 qubits, d = 9: +0,278 [+0,177; +0,376], p = 0,004; 8 qubits, d = 15: +0,310 [+0,197; +0,431], p = 0,002; 6 qubits, d = 9: +0,307 [+0,239; +0,374], p = 0,002; 6 qubits, d = 15: +0,325 [+0,225; +0,434], p = 0,002; (b) 8 qubits, d = 9: −0,000 [−0,026; +0,026], p = 1,00; 8 qubits, d = 15: −0,032 [−0,054; −0,010], p = 0,04; 6 qubits, d = 9: +0,006 [−0,027; +0,044], p = 0,77; 6 qubits, d = 15: −0,017 [−0,052; +0,016], p = 0,38.",
+   "label": "fig:res-centro",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.84
+   ]
   },
   "caixas_qsvdd_vs_qas": {
    "files": [
     "caixas_qsvdd_vs_qas.png",
-    "caixas_qsvdd_vs_qas.pdf"
+    "caixas_qsvdd_vs_qas.pdf",
+    "legendas/caixas_qsvdd_vs_qas.tex"
    ],
    "sources": [
     "qsvdd8",
     "qsvdd6",
-    "qsvdd6_n200",
-    "qas6_tpe",
     "qas8_full",
     "qas6_full"
    ],
-   "main_text": true
+   "main_text": true,
+   "title": "AUC de teste do QSVDD e da QAS-TPE",
+   "caption": "AUC de teste do QSVDD da configuração de referência (passo 500) e da QAS-TPE (modelo de menor perda de validação), ambos treinados com todas as imagens de treino da classe alvo (3494 em 8 qubits, 3089 em 6), 10 sementes cada: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Linha tracejada: média do QSVDD não treinado (passo 0) do registro. Médias, diferença QAS-TPE − QSVDD com IC 95 % bootstrap, p de Mann–Whitney e probabilidade de superioridade (a chance de uma semente da QAS-TPE superar uma do QSVDD): (a) QSVDD 0,766, QAS-TPE 0,738; diferença −0,028 [−0,099; +0,025], p = 0,91, P(QAS-TPE > QSVDD) = 0,48; (b) QSVDD 0,762, QAS-TPE 0,746; diferença −0,016 [−0,044; +0,010], p = 0,47, P(QAS-TPE > QSVDD) = 0,40.",
+   "label": "fig:caixas_qsvdd_vs_qas",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.84
+   ]
   },
-  "caixas_tpe_vs_aleatoria": {
+  "circuito_qas": {
    "files": [
-    "caixas_tpe_vs_aleatoria.png",
-    "caixas_tpe_vs_aleatoria.pdf"
+    "circuito_qas.png",
+    "circuito_qas.pdf",
+    "legendas/circuito_qas.tex"
    ],
    "sources": [
-    "qas8_tpe",
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "caixas_tpe_vs_aleatoria_6q": {
-   "files": [
-    "caixas_tpe_vs_aleatoria_6q.png",
-    "caixas_tpe_vs_aleatoria_6q.pdf"
-   ],
-   "sources": [
-    "qas6_tpe",
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s0_10-16-26": {
-   "files": [
-    "circuito_qas_6q_random_s0_10-16-26.png",
-    "circuito_qas_6q_random_s0_10-16-26.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s13_34-16-40": {
-   "files": [
-    "circuito_qas_6q_random_s13_34-16-40.png",
-    "circuito_qas_6q_random_s13_34-16-40.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s1_0-0-22": {
-   "files": [
-    "circuito_qas_6q_random_s1_0-0-22.png",
-    "circuito_qas_6q_random_s1_0-0-22.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s26_16-15-48": {
-   "files": [
-    "circuito_qas_6q_random_s26_16-15-48.png",
-    "circuito_qas_6q_random_s26_16-15-48.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s2_29-32-33": {
-   "files": [
-    "circuito_qas_6q_random_s2_29-32-33.png",
-    "circuito_qas_6q_random_s2_29-32-33.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s315_62-24-0": {
-   "files": [
-    "circuito_qas_6q_random_s315_62-24-0.png",
-    "circuito_qas_6q_random_s315_62-24-0.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s3_36-20-54": {
-   "files": [
-    "circuito_qas_6q_random_s3_36-20-54.png",
-    "circuito_qas_6q_random_s3_36-20-54.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s4_63-28-43": {
-   "files": [
-    "circuito_qas_6q_random_s4_63-28-43.png",
-    "circuito_qas_6q_random_s4_63-28-43.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s67_34-31-31": {
-   "files": [
-    "circuito_qas_6q_random_s67_34-31-31.png",
-    "circuito_qas_6q_random_s67_34-31-31.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_random_s777_9-25-8": {
-   "files": [
-    "circuito_qas_6q_random_s777_9-25-8.png",
-    "circuito_qas_6q_random_s777_9-25-8.pdf"
-   ],
-   "sources": [
-    "qas6_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s0_42-14-17": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s0_42-14-17.png",
-    "circuito_qas_6q_tpe_full_s0_42-14-17.pdf"
-   ],
-   "sources": [
+    "qas8_full",
     "qas6_full"
    ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s13_32-20-2": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s13_32-20-2.png",
-    "circuito_qas_6q_tpe_full_s13_32-20-2.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s1_12-14-2": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s1_12-14-2.png",
-    "circuito_qas_6q_tpe_full_s1_12-14-2.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s26_17-9-20": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s26_17-9-20.png",
-    "circuito_qas_6q_tpe_full_s26_17-9-20.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s2_8-8-2": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s2_8-8-2.png",
-    "circuito_qas_6q_tpe_full_s2_8-8-2.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s315_4-5-2": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s315_4-5-2.png",
-    "circuito_qas_6q_tpe_full_s315_4-5-2.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s3_53-21-25": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s3_53-21-25.png",
-    "circuito_qas_6q_tpe_full_s3_53-21-25.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s4_31-28-0": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s4_31-28-0.png",
-    "circuito_qas_6q_tpe_full_s4_31-28-0.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s67_8-28-0": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s67_8-28-0.png",
-    "circuito_qas_6q_tpe_full_s67_8-28-0.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_full_s777_9-12-57": {
-   "files": [
-    "circuito_qas_6q_tpe_full_s777_9-12-57.png",
-    "circuito_qas_6q_tpe_full_s777_9-12-57.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s0_37-17-17": {
-   "files": [
-    "circuito_qas_6q_tpe_s0_37-17-17.png",
-    "circuito_qas_6q_tpe_s0_37-17-17.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s13_18-6-34": {
-   "files": [
-    "circuito_qas_6q_tpe_s13_18-6-34.png",
-    "circuito_qas_6q_tpe_s13_18-6-34.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s1_2-2-36": {
-   "files": [
-    "circuito_qas_6q_tpe_s1_2-2-36.png",
-    "circuito_qas_6q_tpe_s1_2-2-36.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s26_34-32-7": {
-   "files": [
-    "circuito_qas_6q_tpe_s26_34-32-7.png",
-    "circuito_qas_6q_tpe_s26_34-32-7.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s2_36-16-13": {
-   "files": [
-    "circuito_qas_6q_tpe_s2_36-16-13.png",
-    "circuito_qas_6q_tpe_s2_36-16-13.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s315_37-16-7": {
-   "files": [
-    "circuito_qas_6q_tpe_s315_37-16-7.png",
-    "circuito_qas_6q_tpe_s315_37-16-7.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s3_40-30-33": {
-   "files": [
-    "circuito_qas_6q_tpe_s3_40-30-33.png",
-    "circuito_qas_6q_tpe_s3_40-30-33.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s4_33-16-18": {
-   "files": [
-    "circuito_qas_6q_tpe_s4_33-16-18.png",
-    "circuito_qas_6q_tpe_s4_33-16-18.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s67_0-0-5": {
-   "files": [
-    "circuito_qas_6q_tpe_s67_0-0-5.png",
-    "circuito_qas_6q_tpe_s67_0-0-5.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_6q_tpe_s777_54-57-52": {
-   "files": [
-    "circuito_qas_6q_tpe_s777_54-57-52.png",
-    "circuito_qas_6q_tpe_s777_54-57-52.pdf"
-   ],
-   "sources": [
-    "qas6_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s0_32-177": {
-   "files": [
-    "circuito_qas_random_s0_32-177.png",
-    "circuito_qas_random_s0_32-177.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s13_48-80": {
-   "files": [
-    "circuito_qas_random_s13_48-80.png",
-    "circuito_qas_random_s13_48-80.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s1_171-74": {
-   "files": [
-    "circuito_qas_random_s1_171-74.png",
-    "circuito_qas_random_s1_171-74.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s26_110-164": {
-   "files": [
-    "circuito_qas_random_s26_110-164.png",
-    "circuito_qas_random_s26_110-164.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s2_33-100": {
-   "files": [
-    "circuito_qas_random_s2_33-100.png",
-    "circuito_qas_random_s2_33-100.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s315_174-64": {
-   "files": [
-    "circuito_qas_random_s315_174-64.png",
-    "circuito_qas_random_s315_174-64.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s3_14-82": {
-   "files": [
-    "circuito_qas_random_s3_14-82.png",
-    "circuito_qas_random_s3_14-82.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s4_149-12": {
-   "files": [
-    "circuito_qas_random_s4_149-12.png",
-    "circuito_qas_random_s4_149-12.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s67_80-69": {
-   "files": [
-    "circuito_qas_random_s67_80-69.png",
-    "circuito_qas_random_s67_80-69.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_random_s777_8-33": {
-   "files": [
-    "circuito_qas_random_s777_8-33.png",
-    "circuito_qas_random_s777_8-33.pdf"
-   ],
-   "sources": [
-    "qas8_random"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s0_14-20": {
-   "files": [
-    "circuito_qas_s0_14-20.png",
-    "circuito_qas_s0_14-20.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s13_64-64": {
-   "files": [
-    "circuito_qas_s13_64-64.png",
-    "circuito_qas_s13_64-64.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s1_16-65": {
-   "files": [
-    "circuito_qas_s1_16-65.png",
-    "circuito_qas_s1_16-65.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s26_129-0": {
-   "files": [
-    "circuito_qas_s26_129-0.png",
-    "circuito_qas_s26_129-0.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s2_132-85": {
-   "files": [
-    "circuito_qas_s2_132-85.png",
-    "circuito_qas_s2_132-85.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s315_88-21": {
-   "files": [
-    "circuito_qas_s315_88-21.png",
-    "circuito_qas_s315_88-21.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s3_21-67": {
-   "files": [
-    "circuito_qas_s3_21-67.png",
-    "circuito_qas_s3_21-67.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s4_144-99": {
-   "files": [
-    "circuito_qas_s4_144-99.png",
-    "circuito_qas_s4_144-99.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s67_103-16": {
-   "files": [
-    "circuito_qas_s67_103-16.png",
-    "circuito_qas_s67_103-16.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_s777_16-10": {
-   "files": [
-    "circuito_qas_s777_16-10.png",
-    "circuito_qas_s777_16-10.pdf"
-   ],
-   "sources": [
-    "qas8_tpe"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s0_4-32": {
-   "files": [
-    "circuito_qas_tpe_full_s0_4-32.png",
-    "circuito_qas_tpe_full_s0_4-32.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s13_238-22": {
-   "files": [
-    "circuito_qas_tpe_full_s13_238-22.png",
-    "circuito_qas_tpe_full_s13_238-22.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s1_8-18": {
-   "files": [
-    "circuito_qas_tpe_full_s1_8-18.png",
-    "circuito_qas_tpe_full_s1_8-18.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s26_182-90": {
-   "files": [
-    "circuito_qas_tpe_full_s26_182-90.png",
-    "circuito_qas_tpe_full_s26_182-90.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s2_66-87": {
-   "files": [
-    "circuito_qas_tpe_full_s2_66-87.png",
-    "circuito_qas_tpe_full_s2_66-87.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s315_204-6": {
-   "files": [
-    "circuito_qas_tpe_full_s315_204-6.png",
-    "circuito_qas_tpe_full_s315_204-6.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s3_10-20": {
-   "files": [
-    "circuito_qas_tpe_full_s3_10-20.png",
-    "circuito_qas_tpe_full_s3_10-20.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s4_199-4": {
-   "files": [
-    "circuito_qas_tpe_full_s4_199-4.png",
-    "circuito_qas_tpe_full_s4_199-4.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s67_201-19": {
-   "files": [
-    "circuito_qas_tpe_full_s67_201-19.png",
-    "circuito_qas_tpe_full_s67_201-19.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "circuito_qas_tpe_full_s777_156-21": {
-   "files": [
-    "circuito_qas_tpe_full_s777_156-21.png",
-    "circuito_qas_tpe_full_s777_156-21.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
+   "main_text": true,
+   "title": "Ansatz da QAS",
+   "caption": "Ansatz da QAS com a camada distinta desenhada uma vez: (a) 8 qubits, 2 camadas; (b) 6 qubits, 3 camadas. S(x): codificação por amplitude da entrada. R: rotação de um parâmetro, RX ou RY, escolhida pela busca para cada qubit de cada camada; em seguida, o anel fixo de CNOTs (controle: ponto; alvo: ⊕). ×L: a camada se repete L vezes, cada repetição com as suas próprias rotações e parâmetros (16 parâmetros em 8 qubits e 18 em 6). Leitura: ⟨Z⟩ em todos os qubits.",
+   "label": "fig:circuito_qas",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.6
+   ]
   },
   "circuito_qsvdd_qcnn": {
    "files": [
     "circuito_qsvdd_qcnn.png",
-    "circuito_qsvdd_qcnn.pdf"
+    "circuito_qsvdd_qcnn.pdf",
+    "legendas/circuito_qsvdd_qcnn.tex"
    ],
    "sources": [],
-   "main_text": false
-  },
-  "circuito_qsvdd_qcnn_6q": {
-   "files": [
-    "circuito_qsvdd_qcnn_6q.png",
-    "circuito_qsvdd_qcnn_6q.pdf"
-   ],
-   "sources": [],
-   "main_text": false
+   "main_text": true,
+   "title": "Ansatz QCNN do QSVDD",
+   "caption": "Ansatz QCNN do QSVDD com cada camada distinta desenhada uma vez: (a) 8 qubits; (b) 6 qubits. S(x): codificação por amplitude da entrada. V: bloco SU(4) de dois qubits (três CNOTs e 15 parâmetros), o mesmo bloco em todos os pares de uma camada. ×k: a camada se repete k vezes em sequência, cada repetição com os seus próprios parâmetros (5 camadas e 75 parâmetros no total). Camadas: (a) A ×2, 8 pares nos fios {0, 1, 2, 3, 4, 5, 6, 7}; B ×2, 4 pares nos fios {0, 2, 4, 6}; C ×1, 1 par nos fios {2, 6}; (b) A ×2, 6 pares nos fios {0, 1, 2, 3, 4, 5}; B ×2, 3 pares nos fios {0, 2, 4}; C ×1, 1 par nos fios {2, 4}. Medidor: fios de leitura (2, 6 em 8 qubits; 2, 4 em 6), onde se medem os d observáveis de Pauli do vetor latente. Fios tracejados: sem portas a partir daquele ponto.",
+   "label": "fig:circuito_qsvdd_qcnn",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.6
+   ]
   },
   "comparacao_auc_qsvdd_qas": {
    "files": [
     "comparacao_auc_qsvdd_qas.png",
-    "comparacao_auc_qsvdd_qas.pdf"
+    "comparacao_auc_qsvdd_qas.pdf",
+    "legendas/comparacao_auc_qsvdd_qas.tex"
    ],
    "sources": [
     "qsvdd8",
     "qsvdd6",
-    "qsvdd6_n200",
-    "qas8_tpe",
-    "qas8_random",
-    "qas6_tpe",
-    "qas6_random",
     "qas8_full",
     "qas6_full",
     "controls8",
@@ -1007,121 +394,117 @@
     "dsvdd8",
     "dsvdd6"
    ],
-   "main_text": true
-  },
-  "contrastes_auc": {
-   "files": [
-    "contrastes_auc.png",
-    "contrastes_auc.pdf"
-   ],
-   "sources": [
-    "qsvdd8",
-    "qsvdd6",
-    "qsvdd6_n200",
-    "qas8_tpe",
-    "qas8_random",
-    "qas6_tpe",
-    "qas6_random",
-    "qas8_full",
-    "qas6_full"
-   ],
-   "main_text": false
+   "main_text": true,
+   "title": "AUC de teste por modelo e registro",
+   "caption": "AUC de teste (624 imagens; a classe normal é a anomalia) de cada modelo; em cada linha, 8 qubits (pixels 16 × 16) acima de 6 qubits (features 8 × 8). Grupos, de cima para baixo, separados por linhas: modelos quânticos deste trabalho (QSVDD da configuração de referência e QAS-TPE, ambos com todas as imagens de treino da classe alvo); controle (QSVDD no passo 0, sem treino); classificadores clássicos de uma classe na mesma entrada do circuito (Deep SVDD com d = 9); teto supervisionado, com os rótulos das duas classes. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Classificadores clássicos rasos e supervisionados: uma execução, um marcador; numa AUC de 0,81, o erro amostral do conjunto de teste é de ± 0,037 (IC 95 % de Hanley–McNeil). QSVDD e Deep SVDD no passo 500; QAS-TPE no modelo de menor perda de validação. Linha pontilhada: média do QSVDD não treinado nos dois registros (0,752). Médias (8 qubits; 6 qubits): QSVDD 0,766; 0,762; QAS-TPE 0,738; 0,746; QSVDD não treinado 0,750; 0,754; clássicos rasos de uma classe 0,808 a 0,831; 0,775 a 0,801.",
+   "label": "fig:comparacao_auc_qsvdd_qas",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    11.95
+   ]
   },
   "dados_sobreposicao_plus": {
    "files": [
     "dados_sobreposicao_plus.png",
-    "dados_sobreposicao_plus.pdf"
+    "dados_sobreposicao_plus.pdf",
+    "legendas/dados_sobreposicao_plus.tex"
    ],
    "sources": [
     "qas8_tpe",
     "qas6_tpe"
    ],
-   "main_text": true
+   "main_text": true,
+   "title": "Sobreposição dos estados codificados com o estado uniforme",
+   "caption": "Sobreposição |⟨+|^⊗n ψ(x)⟩|² das 624 imagens de teste, depois da codificação por amplitude, por classe: (a) 8 qubits (pixels 16 × 16); (b) 6 qubits (features 8 × 8). Histogramas como densidade, com os mesmos intervalos para as duas classes; a cauda inferior de 1 % fica fora da vista. Média ± dp: (a) pneumonia 0,944 ± 0,027, normal 0,909 ± 0,051; 3 imagens abaixo de 0,80 fora da vista; (b) pneumonia 0,951 ± 0,024, normal 0,924 ± 0,044; 6 imagens abaixo de 0,84 fora da vista.",
+   "label": "fig:res-dados",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.59
+   ]
   },
   "dataset_amostras": {
    "files": [
     "dataset_amostras.png",
-    "dataset_amostras.pdf"
+    "dataset_amostras.pdf",
+    "legendas/dataset_amostras.tex"
    ],
    "sources": [
     "medmnist"
    ],
-   "main_text": true
-  },
-  "dataset_brilho_medio": {
-   "files": [
-    "dataset_brilho_medio.png",
-    "dataset_brilho_medio.pdf"
-   ],
-   "sources": [
-    "medmnist"
-   ],
-   "main_text": false
-  },
-  "dataset_distribuicao_classes": {
-   "files": [
-    "dataset_distribuicao_classes.png",
-    "dataset_distribuicao_classes.pdf"
-   ],
-   "sources": [
-    "medmnist"
-   ],
-   "main_text": true
+   "main_text": true,
+   "title": "Radiografias do PneumoniaMNIST",
+   "caption": "Cinco imagens sorteadas de cada classe do conjunto de treino do PneumoniaMNIST (28 × 28 pixels, tons de cinza): na linha de cima, pneumonia (classe alvo, 3494 imagens de treino); na de baixo, normal (anomalia, 1214 imagens).",
+   "label": "fig:dataset_amostras",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    6.65
+   ]
   },
   "dataset_histograma_pixels": {
    "files": [
     "dataset_histograma_pixels.png",
-    "dataset_histograma_pixels.pdf"
+    "dataset_histograma_pixels.pdf",
+    "legendas/dataset_histograma_pixels.tex"
    ],
    "sources": [
     "medmnist"
    ],
-   "main_text": false
+   "main_text": false,
+   "title": "Intensidade dos pixels por classe",
+   "caption": "Distribuição da intensidade dos pixels das imagens de treino (28 × 28, de 0 a 255) por classe, como densidade em 63 intervalos iguais: pneumonia (classe alvo, linha contínua) e normal (anomalia, tracejada).",
+   "label": "fig:dataset_histograma_pixels",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.84
+   ]
   },
   "dataset_pca_2d": {
    "files": [
     "dataset_pca_2d.png",
-    "dataset_pca_2d.pdf"
+    "dataset_pca_2d.pdf",
+    "legendas/dataset_pca_2d.tex"
    ],
    "sources": [
     "medmnist"
    ],
-   "main_text": false
+   "main_text": false,
+   "title": "Projeção das imagens nas duas primeiras componentes principais",
+   "caption": "Projeção de 800 imagens de treino sorteadas (pixels em [0, 1]) nas duas primeiras componentes principais; entre parênteses, a fração da variância explicada por cada uma. Círculo: pneumonia (classe alvo); quadrado: normal (anomalia).",
+   "label": "fig:dataset_pca_2d",
+   "width": "0.48\\textwidth",
+   "size_cm": [
+    7.68,
+    7.62
+   ]
   },
   "dataset_pixel_medio": {
    "files": [
     "dataset_pixel_medio.png",
-    "dataset_pixel_medio.pdf"
+    "dataset_pixel_medio.pdf",
+    "legendas/dataset_pixel_medio.tex"
    ],
    "sources": [
     "medmnist"
    ],
-   "main_text": true
-  },
-  "dataset_tsne_2d": {
-   "files": [
-    "dataset_tsne_2d.png",
-    "dataset_tsne_2d.pdf"
-   ],
-   "sources": [
-    "medmnist"
-   ],
-   "main_text": false
-  },
-  "dataset_variancia_pixel": {
-   "files": [
-    "dataset_variancia_pixel.png",
-    "dataset_variancia_pixel.pdf"
-   ],
-   "sources": [
-    "medmnist"
-   ],
-   "main_text": false
+   "main_text": true,
+   "title": "Imagem média de cada classe",
+   "caption": "Média pixel a pixel das imagens de treino (28 × 28): (a) pneumonia, classe alvo (3494 imagens); (b) normal, anomalia (1214 imagens). Escala de cinza de 0 a 255, comum aos dois painéis.",
+   "label": "fig:dataset_pixel_medio",
+   "width": "0.48\\textwidth",
+   "size_cm": [
+    7.68,
+    3.81
+   ]
   },
   "direcao_oposta": {
    "files": [
     "direcao_oposta.png",
-    "direcao_oposta.pdf"
+    "direcao_oposta.pdf",
+    "legendas/direcao_oposta.tex"
    ],
    "sources": [
     "qsvdd8",
@@ -1129,141 +512,149 @@
     "healthy8",
     "healthy6"
    ],
-   "main_text": true
-  },
-  "escores_qas": {
-   "files": [
-    "escores_qas.png",
-    "escores_qas.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "escores_qas_6q": {
-   "files": [
-    "escores_qas_6q.png",
-    "escores_qas_6q.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
-  },
-  "escores_qsvdd_q1": {
-   "files": [
-    "escores_qsvdd_q1.png",
-    "escores_qsvdd_q1.pdf"
-   ],
-   "sources": [
-    "qsvdd8"
-   ],
-   "main_text": false
-  },
-  "escores_qsvdd_q1_6q": {
-   "files": [
-    "escores_qsvdd_q1_6q.png",
-    "escores_qsvdd_q1_6q.pdf"
-   ],
-   "sources": [
-    "qsvdd6"
-   ],
-   "main_text": false
+   "main_text": false,
+   "title": "AUC de teste do QSVDD treinado em cada classe",
+   "caption": "AUC de teste do QSVDD da configuração de referência treinado na pneumonia (anomalia: normal) e nas radiografias normais (anomalia: pneumonia), com as mesmas 10 sementes e d = 9, antes (passo 0) e depois (passo 500) do treino: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Médias (pneumonia e normais): (a) passo 0: 0,750 e 0,505; passo 500: 0,766 e 0,525; (b) passo 0: 0,754 e 0,546; passo 500: 0,762 e 0,603.",
+   "label": "fig:direcao_oposta",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.84
+   ]
   },
   "ganho_treino_qsvdd": {
    "files": [
     "ganho_treino_qsvdd.png",
-    "ganho_treino_qsvdd.pdf"
+    "ganho_treino_qsvdd.pdf",
+    "legendas/ganho_treino_qsvdd.tex"
    ],
    "sources": [
     "qsvdd8",
-    "qsvdd6",
-    "qsvdd6_n200"
+    "qsvdd6"
    ],
-   "main_text": true
+   "main_text": true,
+   "title": "AUC de teste do QSVDD antes e depois do treino",
+   "caption": "AUC de teste do QSVDD da configuração de referência com os parâmetros iniciais (passo 0, sem treino, já com o centro dos dados) e no fim do treino (passo 500, o modelo reportado), 10 sementes: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Médias e diferença pareada passo 500 − passo 0, com IC 95 % bootstrap pareado e p de Wilcoxon: (a) passo 0 0,750, passo 500 0,766; diferença +0,015 [−0,028; +0,065], p = 0,70, maior no passo 500 em 6 de 10 sementes; (b) passo 0 0,754, passo 500 0,762; diferença +0,008 [−0,024; +0,045], p = 1,00, maior no passo 500 em 5 de 10 sementes.",
+   "label": "fig:ganho_treino_qsvdd",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.84
+   ]
   },
   "qas_arquiteturas_vencedoras": {
    "files": [
     "qas_arquiteturas_vencedoras.png",
-    "qas_arquiteturas_vencedoras.pdf"
+    "qas_arquiteturas_vencedoras.pdf",
+    "legendas/qas_arquiteturas_vencedoras.tex"
+   ],
+   "sources": [
+    "qas8_full",
+    "qas6_full"
+   ],
+   "main_text": true,
+   "title": "Arquiteturas vencedoras da QAS-TPE",
+   "caption": "Arquitetura vencedora de cada semente (linhas) da QAS-TPE com o treino completo: (a) 8 qubits, 2 camadas; (b) 6 qubits, 3 camadas. Cada coluna é um qubit de uma camada (camadas no eixo de cima); a célula escura é uma rotação RY e a clara, RX. O anel de CNOTs é fixo, então a matriz descreve a arquitetura inteira. (a) RY em 38 % das posições das vencedoras e em 42 % das arquiteturas visitadas; (b) RY em 34 % das posições das vencedoras e em 43 % das arquiteturas visitadas.",
+   "label": "fig:qas_arquiteturas_vencedoras",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    11.56
+   ]
+  },
+  "qas_arquiteturas_vencedoras_n200": {
+   "files": [
+    "qas_arquiteturas_vencedoras_n200.png",
+    "qas_arquiteturas_vencedoras_n200.pdf",
+    "legendas/qas_arquiteturas_vencedoras_n200.tex"
    ],
    "sources": [
     "qas8_tpe",
     "qas8_random",
     "qas6_tpe",
-    "qas6_random",
-    "qas8_full",
-    "qas6_full"
+    "qas6_random"
    ],
-   "main_text": true
-  },
-  "qas_e4_supernet_longa": {
-   "files": [
-    "qas_e4_supernet_longa.png",
-    "qas_e4_supernet_longa.pdf"
-   ],
-   "sources": [
-    "qas8_tpe",
-    "qas6_tpe",
-    "qas8_e4",
-    "qas6_e4"
-   ],
-   "main_text": true
+   "main_text": false,
+   "title": "Arquiteturas vencedoras da QAS-TPE e da QAS-aleatória com 200 imagens de treino",
+   "caption": "Arquitetura vencedora de cada semente (linhas) com 200 imagens de treino da classe alvo: (a) QAS-TPE, 8 qubits; (b) QAS-aleatória, 8 qubits; (c) QAS-TPE, 6 qubits; (d) QAS-aleatória, 6 qubits. Cada coluna é um qubit de uma camada (camadas no eixo de cima); a célula escura é uma rotação RY e a clara, RX. (a) RY em 28 % das posições das vencedoras e em 41 % das arquiteturas visitadas; (b) RY em 35 % das posições das vencedoras e em 50 % das arquiteturas visitadas; (c) RY em 34 % das posições das vencedoras e em 44 % das arquiteturas visitadas; (d) RY em 41 % das posições das vencedoras e em 50 % das arquiteturas visitadas.",
+   "label": "fig:qas_arquiteturas_vencedoras_n200",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    11.56
+   ]
   },
   "qas_estagios": {
    "files": [
     "qas_estagios.png",
-    "qas_estagios.pdf"
+    "qas_estagios.pdf",
+    "legendas/qas_estagios.tex"
+   ],
+   "sources": [
+    "qas8_full",
+    "qas6_full",
+    "qsvdd8",
+    "qsvdd6"
+   ],
+   "main_text": true,
+   "title": "AUC de teste da arquitetura vencedora em cada estágio da QAS-TPE",
+   "caption": "AUC de teste da arquitetura vencedora da QAS-TPE com o treino completo, em cada estágio: com os pesos da supernet, depois do ajuste de C e γ da perda e depois do treino final (o modelo reportado); 10 sementes: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Linha tracejada: média do QSVDD da configuração de referência no passo 500 (0,766 e 0,762). Nenhum estágio usa a AUC para escolher. Médias por estágio: (a) 0,700 → 0,764 → 0,738; (b) 0,736 → 0,764 → 0,746.",
+   "label": "fig:qas_estagios",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.84
+   ]
+  },
+  "qas_estagios_n200": {
+   "files": [
+    "qas_estagios_n200.png",
+    "qas_estagios_n200.pdf",
+    "legendas/qas_estagios_n200.tex"
    ],
    "sources": [
     "qas8_tpe",
     "qas8_random",
     "qas6_tpe",
     "qas6_random",
-    "qas8_full",
-    "qas6_full",
     "qsvdd8",
-    "qsvdd6",
     "qsvdd6_n200"
    ],
-   "main_text": true
+   "main_text": false,
+   "title": "AUC de teste por estágio da QAS-TPE e da QAS-aleatória com 200 imagens de treino",
+   "caption": "AUC de teste da arquitetura vencedora em cada estágio (pesos da supernet, ajuste de C e γ, treino final) da QAS-TPE e da QAS-aleatória treinadas com 200 imagens da classe alvo, com as mesmas 10 sementes e as mesmas supernets: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Linha tracejada: média do QSVDD no passo 500 (8 qubits: treino completo, 0,766; 6 qubits: 200 imagens, 0,746). Médias por estágio: (a) QAS-TPE 0,717 → 0,776 → 0,757, QAS-aleatória 0,746 → 0,756 → 0,756; (b) QAS-TPE 0,681 → 0,747 → 0,746, QAS-aleatória 0,739 → 0,749 → 0,734.",
+   "label": "fig:qas_estagios_n200",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    5.84
+   ]
   },
   "qas_proxy_spearman": {
    "files": [
     "qas_proxy_spearman.png",
-    "qas_proxy_spearman.pdf"
+    "qas_proxy_spearman.pdf",
+    "legendas/qas_proxy_spearman.tex"
    ],
    "sources": [
     "qas8_full",
     "qas6_full"
    ],
-   "main_text": true
-  },
-  "qas_proxy_vs_auc": {
-   "files": [
-    "qas_proxy_vs_auc.png",
-    "qas_proxy_vs_auc.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "qas_proxy_vs_auc_6q": {
-   "files": [
-    "qas_proxy_vs_auc_6q.png",
-    "qas_proxy_vs_auc_6q.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
+   "main_text": true,
+   "title": "Correlação entre a perda proxy e a AUC de teste",
+   "caption": "Correlação de Spearman (ρ), em cada semente, entre a perda proxy e a AUC de teste das arquiteturas avaliadas pela busca (mediana de 484 por semente), com os pesos da supernet, na QAS-TPE com o treino completo (10 sementes por registro). Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. ρ negativo: menor perda, maior AUC. Faixa cinza: |ρ| < 0,089, em que o ρ de uma semente não difere de zero (p ≥ 0,05); linha tracejada: ρ = 0. 8 qubits, média −0,15, p < 0,05 em 10 de 10 sementes; 6 qubits, média −0,02, p < 0,05 em 0 de 10 sementes.",
+   "label": "fig:res-proxy",
+   "width": "0.48\\textwidth",
+   "size_cm": [
+    7.68,
+    6.1
+   ]
   },
   "qsvdd_vs_dsvdd": {
    "files": [
     "qsvdd_vs_dsvdd.png",
-    "qsvdd_vs_dsvdd.pdf"
+    "qsvdd_vs_dsvdd.pdf",
+    "legendas/qsvdd_vs_dsvdd.tex"
    ],
    "sources": [
     "dsvdd8",
@@ -1271,27 +662,21 @@
     "q6_8",
     "q6_6"
    ],
-   "main_text": true
-  },
-  "recursos_circuitos": {
-   "files": [
-    "recursos_circuitos.png",
-    "recursos_circuitos.pdf"
-   ],
-   "sources": [
-    "qas8_tpe",
-    "qas8_random",
-    "qas6_tpe",
-    "qas6_random",
-    "qas8_full",
-    "qas6_full"
-   ],
-   "main_text": false
+   "main_text": false,
+   "title": "AUC de teste do Deep SVDD sem viés e do QSVDD",
+   "caption": "AUC de teste no passo 500 do Deep SVDD sem viés e do QSVDD (braços da comparação dos centros), na mesma entrada, com o mesmo orçamento de treino, a mesma dimensão latente d e o mesmo centro (centro dos dados ou c = 0), 10 sementes de cada lado: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Diferença QSVDD − Deep SVDD com IC 95 % bootstrap e p de Mann–Whitney, sem correção para comparações múltiplas: (a) d = 9, centro dos dados: +0,043 [+0,023; +0,064], p = 0,001; d = 9, c = 0: +0,017 [−0,012; +0,045], p = 0,38; d = 15, centro dos dados: +0,001 [−0,021; +0,022], p = 0,97; d = 15, c = 0: +0,028 [+0,009; +0,049], p = 0,03; (b) d = 9, centro dos dados: +0,014 [−0,010; +0,041], p = 0,52; d = 9, c = 0: +0,039 [+0,002; +0,075], p = 0,04; d = 15, centro dos dados: +0,051 [+0,022; +0,080], p = 0,01; d = 15, c = 0: +0,069 [+0,029; +0,113], p = 0,005.",
+   "label": "fig:apx-dsvdd",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    6.35
+   ]
   },
   "roc_qsvdd_qas": {
    "files": [
     "roc_qsvdd_qas.png",
-    "roc_qsvdd_qas.pdf"
+    "roc_qsvdd_qas.pdf",
+    "legendas/roc_qsvdd_qas.tex"
    ],
    "sources": [
     "qsvdd8",
@@ -1299,12 +684,21 @@
     "qas8_full",
     "qas6_full"
    ],
-   "main_text": false
+   "main_text": true,
+   "title": "Curvas ROC no teste do QSVDD e da QAS-TPE",
+   "caption": "Curvas ROC no teste (624 imagens; a classe positiva é a normal, a anomalia) do QSVDD da configuração de referência (passo 500) e da QAS-TPE com o treino completo, 10 sementes cada: (a) 8 qubits; (b) 6 qubits. Linha: taxa média de verdadeiros positivos das sementes em cada taxa de falsos positivos; faixa: percentis 2,5 e 97,5 das sementes; tracejado: acaso. AUC média das sementes: (a) QSVDD 0,766, QAS-TPE 0,738; (b) QSVDD 0,762, QAS-TPE 0,746.",
+   "label": "fig:res-roc",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    8.12
+   ]
   },
   "sensibilidade_qsvdd": {
    "files": [
     "sensibilidade_qsvdd.png",
-    "sensibilidade_qsvdd.pdf"
+    "sensibilidade_qsvdd.pdf",
+    "legendas/sensibilidade_qsvdd.tex"
    ],
    "sources": [
     "sweeps8",
@@ -1314,47 +708,35 @@
     "qas8_full",
     "qas6_full"
    ],
-   "main_text": true
-  },
-  "treino_qas": {
-   "files": [
-    "treino_qas.png",
-    "treino_qas.pdf"
-   ],
-   "sources": [
-    "qas8_full"
-   ],
-   "main_text": false
-  },
-  "treino_qas_6q": {
-   "files": [
-    "treino_qas_6q.png",
-    "treino_qas_6q.pdf"
-   ],
-   "sources": [
-    "qas6_full"
-   ],
-   "main_text": false
+   "main_text": false,
+   "title": "Sensibilidade do QSVDD à dimensão latente, ao tamanho do treino e ao ruído",
+   "caption": "AUC de teste do QSVDD no passo 500 nas varreduras de (a) dimensão latente d, (b) número de imagens de treino (escala logarítmica) e (c) probabilidade p de despolarização por qubit, aplicada só na inferência, com o centro recalibrado em cada nível. Uma execução por ponto (semente 0 em 8 qubits e 42 em 6); linha contínua e círculo: 8 qubits; tracejada e quadrado: 6 qubits. Faixa cinza: média ± dp das 10 sementes da configuração de referência (8 qubits: 0,766 ± 0,037; 6 qubits: 0,762 ± 0,030). Em (b), em laranja, a QAS-TPE com o treino completo (média e IC 95 % bootstrap de 10 sementes; 0,738 e 0,746), deslocada para a direita de 3494 e 3089 imagens.",
+   "label": "fig:apx-sensibilidade",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    6.35
+   ]
   },
   "treino_qsvdd_q1": {
    "files": [
     "treino_qsvdd_q1.png",
-    "treino_qsvdd_q1.pdf"
+    "treino_qsvdd_q1.pdf",
+    "legendas/treino_qsvdd_q1.tex"
    ],
    "sources": [
-    "qsvdd8"
-   ],
-   "main_text": false
-  },
-  "treino_qsvdd_q1_6q": {
-   "files": [
-    "treino_qsvdd_q1_6q.png",
-    "treino_qsvdd_q1_6q.pdf"
-   ],
-   "sources": [
+    "qsvdd8",
     "qsvdd6"
    ],
-   "main_text": false
+   "main_text": false,
+   "title": "Dinâmica do treino do QSVDD",
+   "caption": "Treino do QSVDD da configuração de referência, 10 sementes por registro: (a), (c) 8 qubits; (b), (d) 6 qubits. (a), (b): custo SVDD de treino em cada passo (mediana móvel de 10 passos, escala logarítmica); (c), (d): AUC de validação a cada 25 passos (8 qubits: validação oficial do MedMNIST; 6 qubits: holdout estratificada do treino; duas classes, só para diagnóstico). Linha: mediana das sementes; faixa: 1º a 3º quartil.",
+   "label": "fig:treino_qsvdd_q1",
+   "width": "\\textwidth",
+   "size_cm": [
+    16.0,
+    9.14
+   ]
   }
  },
  "tables": [
