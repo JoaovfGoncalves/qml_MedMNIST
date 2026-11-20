@@ -701,56 +701,60 @@ def ry_share(archs, n_qubits, gate_set="rxry"):
     return float(np.mean([g == "ry" for g in rots]))
 
 
-def fig_arch_matrix(groups, ncols=1, width=FULL_WIDTH, row_height=0.15):
-    """groups: list of dict(n_qubits, archs, seeds, gate_set="rxry"). One panel per group: rows =
-    seeds, columns = (layer, qubit), each cell shaded by the rotation the winner put there (RY
-    dark, RX light). Qubits on the x axis, layers on the top axis. The CNOT ring is fixed, so
-    this is the whole architecture."""
-    pt = _pt()
-    shade = {"ry": INK_2, "rx": GRID, "rz": INK_3}
-    n = len(groups)
-    nrows = int(np.ceil(n / ncols))
-    rows_h = [max(len(g["archs"]) for g in groups[r * ncols:(r + 1) * ncols]) * row_height + 0.6
-              for r in range(nrows)]
-    fig, grid = plt.subplots(nrows, ncols, figsize=(width, sum(rows_h) + 0.35),
-                             gridspec_kw=dict(height_ratios=rows_h), squeeze=False)
-    axes = list(grid.flat)
-    for ax in axes[n:]:
-        ax.set_visible(False)
-    seen = set()
-    for ax, g in zip(axes, groups):
-        nq = g["n_qubits"]
-        mats = [arch_rotations(a, nq, g.get("gate_set", "rxry")) for a in g["archs"]]
-        n_layers = len(mats[0])
-        for i, layers in enumerate(mats):
-            for li, rots in enumerate(layers):
-                for q, r in enumerate(rots):
-                    xc = li * (nq + 0.6) + q
-                    ax.add_patch(plt.Rectangle((xc - 0.45, i - 0.42), 0.9, 0.84, color=shade[r], lw=0))
-                    seen.add(r)
-        xmax = n_layers * (nq + 0.6) - 0.6
-        ax.set_xlim(-0.6, xmax - 0.4)
-        ax.set_ylim(len(mats) - 0.5, -0.5)
-        ax.set_yticks(range(len(mats)))
-        ax.set_yticklabels([f"s{s}" for s in g["seeds"]])
-        ax.set_xticks([li * (nq + 0.6) + q for li in range(n_layers) for q in range(nq)])
-        ax.set_xticklabels([str(q) for _ in range(n_layers) for q in range(nq)])
-        ax.tick_params(length=0)
-        _no_grid(ax)
-        for sp in ax.spines.values():
-            sp.set_visible(False)
-        top = ax.secondary_xaxis("top")
-        top.set_xticks([li * (nq + 0.6) + (nq - 1) / 2 for li in range(n_layers)])
-        top.set_xticklabels([f"{'camada' if pt else 'layer'} {li + 1}" for li in range(n_layers)])
-        top.tick_params(length=0)
-        top.spines["top"].set_visible(False)
-        ax.set_xlabel("qubit")
-    if n > 1:
-        panel_letters(axes[:n], registers=[g["n_qubits"] for g in groups])
-    names = {"ry": "RY", "rx": "RX", "rz": "RZ"}
-    _legend_top(fig, [Patch(facecolor=shade[r], edgecolor=INK_3 if r == "rx" else shade[r], lw=0.5,
-                            label=names[r]) for r in ("ry", "rx", "rz") if r in seen])
-    return fig
+def _mpl_drawer(n_layers, rows, width, hidden=()):
+    """PennyLane's MPLDrawer on a new figure of the given width, with equal aspect (so its gate boxes,
+    circles and text keep their shape). rows: row keys top to bottom (the drawer's wire labels);
+    hidden: rows whose full-width wire line is not drawn (label rows, or wires drawn as segments)."""
+    from pennylane.drawer import MPLDrawer
+
+    height = width * (len(rows) + 1) / (n_layers + 3)          # the drawer's xlim and ylim spans
+    fig = plt.figure(figsize=(width, height), layout="none")
+    opts = {"color": INK, "linewidth": 0.8, **{k: {"visible": False} for k in hidden}}
+    drawer = MPLDrawer(n_layers, {k: i for i, k in enumerate(rows)}, wire_options=opts,
+                       figsize=(width, height), fig=fig)
+    drawer.fontsize = FONT_PT
+    return drawer
+
+
+_BOX = dict(facecolor="white", edgecolor=INK, linewidth=0.8)
+_BOX_DARK = dict(facecolor=INK_2, edgecolor=INK, linewidth=0.8)
+
+
+def _panel_letter(drawer, x, row, k, n_qubits):
+    drawer.ax.text(x, row, f"({chr(97 + k)}) {register_tag(n_qubits)}", ha="left", va="center",
+                   fontsize=LETTER_PT, fontweight="bold")
+
+
+def fig_arch_layers(groups, width=FULL_WIDTH):
+    """groups: list of dict(n_qubits, archs, seeds, gate_set="rxry"), stacked as panels (a), (b), ...
+    Drawn with PennyLane's circuit drawer: in each panel one block per seed (labelled below), one
+    column per layer, each wire's rotation as a gate box (RY dark with "Y", RX light with "X"). The
+    CNOT ring after each layer is fixed and left out (it is in the circuit diagram of the QAS)."""
+    rots = [[arch_rotations(a, g["n_qubits"], g.get("gate_set", "rxry")) for a in g["archs"]] for g in groups]
+    block = max(len(r[0]) for r in rots) + 1                     # layers + a gap, the same in every panel
+    n_cols = max(len(g["archs"]) for g in groups) * block
+    rows, hidden = [], []
+    for k, g in enumerate(groups):
+        rows += [("letter", k)] + [(k, q) for q in range(g["n_qubits"])] + [("seed", k)]
+        hidden += [("letter", k), ("seed", k)]
+    d = _mpl_drawer(n_cols - 1, rows, width, hidden=rows)       # wires drawn per seed block below
+    d.label([f"q{r[1]}" if r[0] not in ("letter", "seed") else "" for r in rows])
+    for k, (g, rr) in enumerate(zip(groups, rots)):
+        _panel_letter(d, -2.0, rows.index(("letter", k)), k, g["n_qubits"])
+        for i, (seed, layers) in enumerate(zip(g["seeds"], rr)):
+            x0 = i * block + (block - 1 - len(layers)) / 2       # centre the seed's columns in its block
+            for q in range(g["n_qubits"]):
+                d.ax.plot([x0 - 0.55, x0 + len(layers) - 0.45], [rows.index((k, q))] * 2, color=INK, lw=0.8,
+                          zorder=1)
+            for li, layer in enumerate(layers):
+                for q, r in enumerate(layer):
+                    dark = r == "ry"
+                    d.box_gate(x0 + li, rows.index((k, q)), r[1].upper(), box_options=_BOX_DARK if dark else _BOX,
+                               text_options=dict(color="white" if dark else INK, fontsize=FONT_PT - 1),
+                               autosize=False)
+            d.ax.text(x0 + (len(layers) - 1) / 2, rows.index(("seed", k)) - 0.2, f"s{seed}",
+                      ha="center", va="center", fontsize=FONT_PT - 1)
+    return d.fig
 
 
 # ----------------------------------------------------------------------
@@ -797,101 +801,79 @@ def _pack_columns(ops, n_qubits):
     return cols
 
 
-CIRCUIT_XSPAN = 12.5     # x units of every circuit panel: one scale for both circuit figures
+CIRCUIT_COLS = 23.5     # drawer columns of every circuit figure: one scale (box and text size) for both
 
 
-def fig_circuit_layers(panels, width=FULL_WIDTH, xspan=CIRCUIT_XSPAN, embed_label=r"$S(x)$"):
+def fig_circuit_layers(panels, width=FULL_WIDTH, embed_label="S(x)", min_cols=CIRCUIT_COLS):
     """panels: list of dict(n_qubits, layers=[dict(name, repeat, ops)] (qcnn_layer_groups /
-    qas_layer_groups), readout=wires measured), drawn side by side on a common scale (xspan x
-    units per panel, equal aspect). Each distinct layer is drawn once on a light background and
-    named on the x axis with its repetition ("A ×2"); before it the amplitude embedding, after it
-    the measurement on the readout wires. Wires past their last gate that are not read out are
-    drawn light and dashed. The gate glyphs (V, R, S(x), CNOT) are the only text inside."""
-    from matplotlib.patches import Arc, Circle, FancyBboxPatch
-
-    gap, unit = 0.7, 1.0
-    layouts = []
+    qas_layer_groups), readout=wires measured), side by side as (a), (b), ... Drawn with PennyLane's
+    circuit drawer (box_gate, CNOT, measure, erase_wire): the amplitude embedding, each distinct
+    layer once on a light background with its name and repetition below ("A ×2"), and the
+    measurement on the readout wires. A two-qubit block on non-neighbouring wires is two boxes joined
+    by a line; a wire stops after its last gate unless it is read out. A narrow circuit is spread over
+    min_cols columns (each panel at the start of its share), so every circuit figure has one scale."""
+    gap = 0.6
+    layouts, x = [], 0.0
     for p in panels:
-        embed_x = 0.5
-        x = 1.0 + gap
+        start = x
+        embed_x = x
+        x += 1 + gap
         spans = []
         for layer in p["layers"]:
             cols = _pack_columns(layer["ops"], p["n_qubits"])
-            ncol = max(cols) + 1
-            spans.append((x, x + ncol * unit, cols))
-            x += ncol * unit + gap
-        layouts.append((embed_x, spans, x + 0.1))
-    xmax = max([xspan] + [l[2] + 0.5 for l in layouts])
-    n = len(panels)
+            spans.append((x, cols))
+            x += max(cols) + 1 + gap
+        meas_x = x
+        layouts.append((start, embed_x, spans, meas_x))
+        x = meas_x + 2.5                                       # room for the next panel's wire labels
+    n_cols = x - 2.5
+    if n_cols < min_cols:                                      # same scale as the widest circuit figure
+        slot = (min_cols + 2.5) / len(panels)
+        layouts = [(start + k * slot - start, embed_x + k * slot - start,
+                    [(x0 + k * slot - start, cols) for x0, cols in spans], meas_x + k * slot - start)
+                   for k, (start, embed_x, spans, meas_x) in enumerate(layouts)]
+        n_cols = min_cols
     max_q = max(p["n_qubits"] for p in panels)
-    unit_in = (width / n - 0.45) / (xmax + 0.7)
-    fig, axes = plt.subplots(1, n, figsize=(width, unit_in * (max_q + 0.1) + 0.55), squeeze=False)
-    axes = axes[0]
-    box_kw = dict(boxstyle="square,pad=0", fc="white", ec=INK, lw=0.8, zorder=3)
-    txt_kw = dict(ha="center", va="center", fontsize=FONT_PT, zorder=4)
-    for ax, p, (embed_x, spans, meas_x) in zip(axes, panels, layouts):
+    rows = [("letter",)] + list(range(max_q)) + [("name",)]
+    d = _mpl_drawer(n_cols, rows, width, hidden=rows)           # wires drawn per panel below
+    ax = d.ax
+    d.label([""] + [f"q{q}" for q in range(max_q)] + [""])
+    for k, (p, (start, embed_x, spans, meas_x)) in enumerate(zip(panels, layouts)):
         nq = p["n_qubits"]
         readout = set(p["readout"])
-        last_x = {w: embed_x for w in range(nq)}
-        ticks, labels = [], []
-        for layer, (x0, x1, cols) in zip(p["layers"], spans):
-            ax.add_patch(plt.Rectangle((x0 - 0.15, -0.5), x1 - x0 + 0.3, nq, color=BAND, alpha=0.4,
-                                       lw=0, zorder=0))
+        _panel_letter(d, start - 1.6 if k else -2.0, 0, k, nq)
+        if k:                                                   # this panel's own wire labels
+            for q in range(nq):
+                ax.text(start - 0.9, rows.index(q), f"q{q}", ha="center", va="center", fontsize=FONT_PT)
+        y = rows.index                                          # the drawer places gates at row positions
+        d.box_gate(embed_x, [y(0), y(nq - 1)], embed_label, box_options=_BOX, active_wire_notches=False,
+                   text_options=dict(rotation=90, fontsize=FONT_PT), autosize=False)
+        last = {q: embed_x for q in range(nq)}
+        for layer, (x0, cols) in zip(p["layers"], spans):
+            x1 = x0 + max(cols)
+            ax.add_patch(plt.Rectangle((x0 - 0.45, rows.index(0) - 0.5), x1 - x0 + 0.9, nq,
+                                       color=BAND, alpha=0.4, lw=0, zorder=0))
             for op, c in zip(layer["ops"], cols):
-                xc = x0 + (c + 0.5) * unit
+                xc = x0 + c
                 ws = op["wires"]
                 for w in ws:
-                    last_x[w] = max(last_x[w], xc)
-                if op["kind"] == "rot":
-                    ax.add_patch(FancyBboxPatch((xc - 0.3, ws[0] - 0.3), 0.6, 0.6, **box_kw))
-                    ax.text(xc, ws[0], f"${op['label']}$", **txt_kw)
-                elif op["kind"] == "cnot":
-                    ctl, tgt = ws
-                    ax.plot([xc, xc], [ctl, tgt], color=INK, lw=0.8, zorder=2)
-                    ax.add_patch(Circle((xc, ctl), 0.1, color=INK, zorder=3))
-                    ax.add_patch(Circle((xc, tgt), 0.22, fc="white", ec=INK, lw=0.8, zorder=3))
-                    ax.plot([xc - 0.22, xc + 0.22], [tgt, tgt], color=INK, lw=0.8, zorder=4)
-                    ax.plot([xc, xc], [tgt - 0.22, tgt + 0.22], color=INK, lw=0.8, zorder=4)
-                else:                                   # two-qubit block
-                    a, b = sorted(ws)
-                    if b - a == 1:
-                        ax.add_patch(FancyBboxPatch((xc - 0.32, a - 0.32), 0.64, b - a + 0.64, **box_kw))
-                        ax.text(xc, (a + b) / 2, f"${op['label']}$", **txt_kw)
-                    else:
-                        ax.plot([xc, xc], [a, b], color=INK, lw=0.8, zorder=2)
-                        for w in (a, b):
-                            ax.add_patch(FancyBboxPatch((xc - 0.32, w - 0.32), 0.64, 0.64, **box_kw))
-                            ax.text(xc, w, f"${op['label']}$", **txt_kw)
-            ticks.append((x0 + x1) / 2)
-            labels.append(f"{layer['name']} ×{layer['repeat']}")
-        # wires: from the left edge (next to the qubit labels) dark up to the last gate (or the measurement),
-        # light and dashed afterwards; the drawing is centred on the common scale
-        x_lo = embed_x - 0.7
-        pad = (xmax - (meas_x + 0.5)) / 2
-        left = x_lo - pad
-        for w in range(nq):
-            end = meas_x if w in readout else last_x[w]
-            ax.plot([left, end], [w, w], color=INK, lw=0.8, zorder=1)
-            if end < meas_x + 0.3:
-                ax.plot([end, meas_x + 0.3], [w, w], color=INK_3, lw=0.8, ls=(0, (2, 2)), zorder=1)
-        ax.add_patch(FancyBboxPatch((embed_x - 0.4, -0.35), 0.8, nq - 1 + 0.7, **box_kw))
-        ax.text(embed_x, (nq - 1) / 2, embed_label, rotation=90, **txt_kw)
-        for w in readout:
-            ax.add_patch(FancyBboxPatch((meas_x - 0.32, w - 0.32), 0.64, 0.64, **box_kw))
-            ax.add_patch(Arc((meas_x, w + 0.14), 0.42, 0.42, theta1=180, theta2=360, color=INK, lw=0.8,
-                             zorder=4))           # y axis inverted: 180-360 is the upper half on screen
-            ax.plot([meas_x, meas_x + 0.18], [w + 0.14, w - 0.16], color=INK, lw=0.8, zorder=4)
-        ax.set_xlim(left, left + (xmax - x_lo))
-        ax.set_ylim(max_q - 0.45, -0.6)
-        ax.set_aspect("equal")
-        ax.set_yticks(range(nq))
-        ax.set_yticklabels([f"q{w}" for w in range(nq)])
-        ax.set_xticks(ticks)
-        ax.set_xticklabels(labels)
-        ax.tick_params(length=0)
-        _no_grid(ax)
-        for sp in ax.spines.values():
-            sp.set_visible(False)
-    if n > 1:
-        panel_letters(axes, registers=[p["n_qubits"] for p in panels])
-    return fig
+                    last[w] = max(last[w], xc)
+                if op["kind"] == "cnot":
+                    d.CNOT(xc, [y(w) for w in ws], options=dict(color=INK, linewidth=0.8))
+                elif op["kind"] == "rot" or abs(ws[0] - ws[1]) == 1:
+                    d.box_gate(xc, [y(w) for w in ws], op["label"], box_options=_BOX, active_wire_notches=False,
+                               text_options=dict(fontsize=FONT_PT, style="italic"))
+                else:                                           # block on non-neighbouring wires
+                    ax.plot([xc, xc], [y(ws[0]), y(ws[1])], color=INK, lw=0.8, zorder=1.5)
+                    for w in ws:
+                        d.box_gate(xc, y(w), op["label"], box_options=_BOX,
+                                   text_options=dict(fontsize=FONT_PT, style="italic"))
+            ax.text((x0 + x1) / 2, rows.index(nq - 1) + 0.85, f"{layer['name']} ×{layer['repeat']}",
+                    ha="center", va="center", fontsize=FONT_PT)
+        for q in readout:
+            d.measure(meas_x, y(q), box_options=dict(_BOX), lines_options=dict(color=INK, linewidth=0.8))
+        # wires: from this panel's labels to the last gate, or to the measurement on a readout wire
+        for q in range(nq):
+            end = meas_x if q in readout else last[q]
+            ax.plot([start - (1.0 if k == 0 else 0.5), end], [rows.index(q)] * 2, color=INK, lw=0.8, zorder=1)
+    return d.fig
