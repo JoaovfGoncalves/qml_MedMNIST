@@ -239,9 +239,11 @@ def fig_loss_val_auc(loss_history, val_hist=None, latent_dim=None, lang=None):
                  label=_t("val_auc", lang))
         best_i = int(np.argmax(aucs_v))
         ax2.axvline(steps_v[best_i], color=COLOR_AUC, ls="--", lw=1)
+        late = steps_v[best_i] > steps_v[0] + 2 / 3 * (steps_v[-1] - steps_v[0])   # open towards the plot
         ax2.annotate(_t("best_val", lang, auc=_num(aucs_v[best_i], lang), step=steps_v[best_i]),
-                     xy=(steps_v[best_i], aucs_v[best_i]), xytext=(8, -28),
-                     textcoords="offset points", fontsize=FONT_PT, color=COLOR_AUC)
+                     xy=(steps_v[best_i], aucs_v[best_i]), xytext=(-8 if late else 8, -28),
+                     textcoords="offset points", fontsize=FONT_PT, color=COLOR_AUC,
+                     ha="right" if late else "left")
         ax2.set_ylabel(_t("val_auc", lang), color=COLOR_AUC)
         ax2.tick_params(axis="y", labelcolor=COLOR_AUC)
         ax2.spines["top"].set_visible(False)
