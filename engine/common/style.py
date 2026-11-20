@@ -51,7 +51,10 @@ FONT_PT, LETTER_PT = 9, 10                    # axes, ticks, legend / panel lett
 SMALL_PT = 8                                  # dense annotations (seed numbers, heatmap cells)
 
 THESIS_RC = {
-    "font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "Helvetica"],
+    # concrete names, not "sans-serif": a text stores its family list and resolves it when drawn, so a
+    # generic family would turn into the rcParams of whoever saves the figure later (DejaVu)
+    "font.family": ["Arial", "DejaVu Sans"],              # DejaVu: bundled fallback (and for missing glyphs)
+    "font.sans-serif": ["Arial", "Liberation Sans", "Helvetica"],
     "mathtext.fontset": "custom", "mathtext.rm": "Arial", "mathtext.it": "Arial:italic",
     "mathtext.bf": "Arial:bold", "mathtext.sf": "Arial",
     "font.size": FONT_PT, "axes.titlesize": LETTER_PT, "axes.labelsize": FONT_PT,
@@ -120,7 +123,7 @@ def thesis_figure(func):
             fig = out[0] if isinstance(out, tuple) else out
             if fig is not None:
                 comma_axes(fig)
-                fig.canvas.draw_without_rendering()
+                fig.draw_without_rendering()
         return out
 
     return wrapper

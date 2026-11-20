@@ -725,6 +725,24 @@ def qas_layer_groups(n_qubits, n_layers):
     return [dict(name="A", repeat=int(n_layers), ops=ops)]
 
 
+def qas_arch_layer_groups(arch, n_qubits, gate_set="rxry"):
+    """One searched architecture ("37-200") as distinct layers: in each layer the rotation the search
+    chose on every wire (RX, or RY drawn dark), then the fixed CNOT ring; consecutive identical
+    layers merge into "×k". Names A, B, ... in order."""
+    from engine.qas.search_space import ring_cnots
+
+    groups = []
+    for rots in arch_rotations(arch, n_qubits, gate_set):
+        if groups and groups[-1]["rots"] == rots:
+            groups[-1]["repeat"] += 1
+        else:
+            groups.append(dict(rots=rots, repeat=1))
+    return [dict(name=chr(65 + i), repeat=g["repeat"],
+                 ops=[dict(kind="rot", wires=(q,), label=r.upper(), dark=r == "ry") for q, r in enumerate(g["rots"])]
+                 + [dict(kind="cnot", wires=tuple(c)) for c in ring_cnots(n_qubits)])
+            for i, g in enumerate(groups)]
+
+
 def _pack_columns(ops, n_qubits):
     """Column of each op: after every earlier op on any wire its vertical span covers, so the
     gate order is kept and no two ops in a column overlap."""
@@ -742,7 +760,46 @@ def _pack_columns(ops, n_qubits):
 CIRCUIT_COLS = 23.5     # drawer columns of every circuit figure: one scale (box and text size) for both
 
 
-def fig_circuit_layers(panels, width=FULL_WIDTH, embed_label="S(x)", min_cols=CIRCUIT_COLS):
+def _circuit_cols(panels, gap=0.6):
+    """Natural width of fig_circuit_layers' panels, in drawer columns."""
+    n = 0.0
+    for p in panels:
+        n += 1 + gap + sum(max(_pack_columns(l["ops"], p["n_qubits"])) + 1 + gap for l in p["layers"]) + 2.5
+    return n - 2.5
+
+
+def _cols_for(width):
+    """Drawer columns that give a figure of this width the scale of the 16 cm circuit figures."""
+    return width * (CIRCUIT_COLS + 3) / FULL_WIDTH - 3
+
+
+def _one_circuit(panel):
+    """A single circuit: half width when it fits there at (nearly) the common scale (at most 10 %
+    smaller), else full width at the common scale, centred."""
+    natural = _circuit_cols([panel])
+    if natural + 3 <= 1.1 * (_cols_for(HALF_WIDTH) + 3):
+        return fig_circuit_layers([panel], width=HALF_WIDTH, min_cols=_cols_for(HALF_WIDTH))
+    return fig_circuit_layers([panel], width=FULL_WIDTH, min_cols=_cols_for(FULL_WIDTH), center=True)
+
+
+@thesis_figure
+def fig_qcnn(n_qubits=8):
+    """The QSVDD QCNN of one register, drawn as in the thesis (distinct layers, repetition count)."""
+    from engine.qsvdd.circuit import LAYOUTS
+
+    return _one_circuit(dict(n_qubits=n_qubits, layers=qcnn_layer_groups(n_qubits),
+                             readout=LAYOUTS[n_qubits]["readout"]))
+
+
+@thesis_figure
+def fig_qas_architecture(arch, n_qubits=8, gate_set="rxry"):
+    """One searched architecture drawn as in the thesis: its distinct layers (the rotation chosen on
+    every wire, RY dark, and the CNOT ring), the repetition count, readout on every wire."""
+    return _one_circuit(dict(n_qubits=n_qubits, layers=qas_arch_layer_groups(arch, n_qubits, gate_set),
+                             readout=range(n_qubits)))
+
+
+def fig_circuit_layers(panels, width=FULL_WIDTH, embed_label="S(x)", min_cols=CIRCUIT_COLS, center=False):
     """panels: list of dict(n_qubits, layers=[dict(name, repeat, ops)] (qcnn_layer_groups /
     qas_layer_groups), readout=wires measured), side by side as (a), (b), ... Drawn with PennyLane's
     circuit drawer (box_gate, CNOT, measure, erase_wire): the amplitude embedding, each distinct
@@ -767,20 +824,23 @@ def fig_circuit_layers(panels, width=FULL_WIDTH, embed_label="S(x)", min_cols=CI
     n_cols = x - 2.5
     if n_cols < min_cols:                                      # same scale as the widest circuit figure
         slot = (min_cols + 2.5) / len(panels)
-        layouts = [(start + k * slot - start, embed_x + k * slot - start,
-                    [(x0 + k * slot - start, cols) for x0, cols in spans], meas_x + k * slot - start)
+        shift = (min_cols - n_cols) / 2 if center and len(panels) == 1 else 0.0
+        layouts = [(start + k * slot - start + shift, embed_x + k * slot - start + shift,
+                    [(x0 + k * slot - start + shift, cols) for x0, cols in spans], meas_x + k * slot - start + shift)
                    for k, (start, embed_x, spans, meas_x) in enumerate(layouts)]
         n_cols = min_cols
     max_q = max(p["n_qubits"] for p in panels)
     rows = [("letter",)] + list(range(max_q)) + [("name",)]
     d = _mpl_drawer(n_cols, rows, width, hidden=rows)           # wires drawn per panel below
     ax = d.ax
-    d.label([""] + [f"q{q}" for q in range(max_q)] + [""])
+    if layouts[0][0] < 0.5:                                    # first panel at the left edge: drawer labels
+        d.label([""] + [f"q{q}" for q in range(max_q)] + [""])
     for k, (p, (start, embed_x, spans, meas_x)) in enumerate(zip(panels, layouts)):
         nq = p["n_qubits"]
         readout = set(p["readout"])
-        _panel_letter(d, start - 1.6 if k else -2.0, 0, k, nq)
-        if k:                                                   # this panel's own wire labels
+        if len(panels) > 1:
+            _panel_letter(d, start - 1.6 if k else -2.0, 0, k, nq)
+        if k or start >= 0.5:                                   # this panel's own wire labels
             for q in range(nq):
                 ax.text(start - 0.9, rows.index(q), f"q{q}", ha="center", va="center", fontsize=FONT_PT)
         y = rows.index                                          # the drawer places gates at row positions
@@ -799,8 +859,11 @@ def fig_circuit_layers(panels, width=FULL_WIDTH, embed_label="S(x)", min_cols=CI
                 if op["kind"] == "cnot":
                     d.CNOT(xc, [y(w) for w in ws], options=dict(color=INK, linewidth=0.8))
                 elif op["kind"] == "rot" or abs(ws[0] - ws[1]) == 1:
-                    d.box_gate(xc, [y(w) for w in ws], op["label"], box_options=_BOX, active_wire_notches=False,
-                               text_options=dict(fontsize=FONT_PT, style="italic"))
+                    dark = op.get("dark", False)
+                    d.box_gate(xc, [y(w) for w in ws], op["label"], box_options=_BOX_DARK if dark else _BOX,
+                               active_wire_notches=False,
+                               text_options=dict(fontsize=FONT_PT, color="white" if dark else INK,
+                                                 style="normal" if len(op["label"]) > 1 else "italic"))
                 else:                                           # block on non-neighbouring wires
                     ax.plot([xc, xc], [y(ws[0]), y(ws[1])], color=INK, lw=0.8, zorder=1.5)
                     for w in ws:
@@ -813,5 +876,5 @@ def fig_circuit_layers(panels, width=FULL_WIDTH, embed_label="S(x)", min_cols=CI
         # wires: from this panel's labels to the last gate, or to the measurement on a readout wire
         for q in range(nq):
             end = meas_x if q in readout else last[q]
-            ax.plot([start - (1.0 if k == 0 else 0.5), end], [rows.index(q)] * 2, color=INK, lw=0.8, zorder=1)
+            ax.plot([start - (1.0 if start < 0.5 else 0.5), end], [rows.index(q)] * 2, color=INK, lw=0.8, zorder=1)
     return d.fig

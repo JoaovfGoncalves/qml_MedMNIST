@@ -13,9 +13,9 @@ Three extra helpers cover the sweep experiments: ``fig_sweep`` (AUC against a sw
 variable), ``fig_grouped_bar`` (QSVDD against a classical baseline) and ``fig_paired``
 (per-seed slope plot for a paired A/B ablation, e.g. the Q6 center comparison).
 
-Style follows the house convention shared with ``engine.common.dataset_figures``:
-object-oriented matplotlib, ``dpi=DPI`` (300), ``bbox_inches="tight"``, top/right spines
-hidden, and the same two-colour palette.
+Style: the house style of ``engine.common.style`` (Arial 9 pt, figure at the thesis width,
+constrained layout, decimal comma, house palette: pneumonia red, normal violet, QSVDD blue), applied
+by ``@thesis_figure`` so the figures look the same in a notebook, a script or a training run.
 
 Labels are Portuguese by default (the thesis language); set ``LANG = "en"`` or pass
 ``lang="en"`` for English.
@@ -26,8 +26,9 @@ from __future__ import annotations
 import numpy as np
 import matplotlib.pyplot as plt
 
-#: Resolution of every saved raster figure (PNG): run figures, thesis figures, EDA plots.
-DPI = 300
+from engine.common.style import (CATEGORICAL, CLASS_COLORS, DPI, FAMILY_COLORS, FONT_PT, FULL_WIDTH,
+                                 HALF_WIDTH, INK, INK_2, INK_3, REF_LS, SMALL_PT, fmt_num,
+                                 thesis_figure)
 
 __all__ = [
     "DPI", "LANG", "COLORS", "CLASS_LABELS",
@@ -39,17 +40,18 @@ __all__ = [
 #: Default language for figure labels: "pt" (thesis) or "en".
 LANG = "pt"
 
-# Same palette as engine.common.dataset_figures (ColorBrewer RdYlBu endpoints).
-COLORS = {"normal": "#2c7bb6", "pneumonia": "#d7191c"}
-COLOR_LOSS = "tab:gray"
-COLOR_AUC = "tab:blue"
+# The house palette (engine.common.style): class colours for the two X-ray classes, the QSVDD family
+# blue for AUC curves, a neutral gray for the loss.
+COLORS = {"normal": CLASS_COLORS["anomaly"], "pneumonia": CLASS_COLORS["target"]}
+COLOR_LOSS = FAMILY_COLORS["classical"]
+COLOR_AUC = FAMILY_COLORS["qsvdd"]
 
 _LABELS = {
     "iteration":     {"pt": "Iteração",                       "en": "Iteration"},
     "svdd_loss":     {"pt": "Custo SVDD",                     "en": "SVDD loss"},
     "val_auc":       {"pt": "AUC de validação",               "en": "Validation AUC"},
-    "best_val":      {"pt": "melhor AUC val. {auc:.3f}\n@ passo {step}",
-                      "en": "best val AUC {auc:.3f}\n@ step {step}"},
+    "best_val":      {"pt": "melhor AUC val. {auc}\n@ passo {step}",
+                      "en": "best val AUC {auc}\n@ step {step}"},
     "loss_title":    {"pt": "O custo cai, a AUC não (latent_dim={d})",
                       "en": "Loss falls, AUC does not (latent_dim={d})"},
     "fpr":           {"pt": "Taxa de falsos positivos",       "en": "False positive rate"},
@@ -83,7 +85,7 @@ _LABELS = {
     "t_grouped":     {"pt": "QSVDD vs. DSVDD clássico — PneumoniaMNIST",
                       "en": "QSVDD vs. classical DSVDD — PneumoniaMNIST"},
     "seed":          {"pt": "semente",                        "en": "seed"},
-    "paired_mean":   {"pt": "média: {a:.3f} → {b:.3f}",       "en": "mean: {a:.3f} → {b:.3f}"},
+    "paired_mean":   {"pt": "média: {a} → {b}",               "en": "mean: {a} → {b}"},
     "t_center":      {"pt": "Centro orientado a dados vs. c = 0",
                       "en": "Data-driven centre vs. c = 0"},
     "t_paired":      {"pt": "Comparação pareada por semente", "en": "Paired comparison by seed"},
@@ -201,17 +203,28 @@ def _clean(ax) -> None:
     ax.spines[["top", "right"]].set_visible(False)
 
 
+def _num(x, lang=None, d=3):
+    """A number written inside a figure: decimal comma in Portuguese, point in English."""
+    return fmt_num(x, d) if (lang or LANG) == "pt" else f"{x:.{d}f}"
+
+
+def _size(w, h, width=FULL_WIDTH):
+    """The thesis width with the aspect ratio the figure always had (w x h inches)."""
+    return width, width * h / w
+
+
 # ---------------------------------------------------------------------------
 # individual figures
 # ---------------------------------------------------------------------------
 
+@thesis_figure
 def fig_loss_val_auc(loss_history, val_hist=None, latent_dim=None, lang=None):
     """SVDD loss (left axis) against validation AUC (right axis).
 
     The loss falls monotonically while validation AUC peaks early and then decays, so
     this figure is the justification for early stopping on validation AUC.
     """
-    fig, ax1 = plt.subplots(figsize=(7, 4))
+    fig, ax1 = plt.subplots(figsize=_size(7, 4))
     ax1.plot(loss_history, color=COLOR_LOSS, lw=1, label=_t("svdd_loss", lang))
     ax1.set_xlabel(_t("iteration", lang))
     ax1.set_ylabel(_t("svdd_loss", lang), color=COLOR_LOSS)
@@ -221,28 +234,29 @@ def fig_loss_val_auc(loss_history, val_hist=None, latent_dim=None, lang=None):
     if val_hist:
         steps_v, aucs_v = zip(*val_hist)
         ax2 = ax1.twinx()
+        ax2.grid(False)
         ax2.plot(steps_v, aucs_v, color=COLOR_AUC, marker="o", ms=3,
                  label=_t("val_auc", lang))
         best_i = int(np.argmax(aucs_v))
         ax2.axvline(steps_v[best_i], color=COLOR_AUC, ls="--", lw=1)
-        ax2.annotate(_t("best_val", lang, auc=aucs_v[best_i], step=steps_v[best_i]),
+        ax2.annotate(_t("best_val", lang, auc=_num(aucs_v[best_i], lang), step=steps_v[best_i]),
                      xy=(steps_v[best_i], aucs_v[best_i]), xytext=(8, -28),
-                     textcoords="offset points", fontsize=9, color=COLOR_AUC)
+                     textcoords="offset points", fontsize=FONT_PT, color=COLOR_AUC)
         ax2.set_ylabel(_t("val_auc", lang), color=COLOR_AUC)
         ax2.tick_params(axis="y", labelcolor=COLOR_AUC)
         ax2.spines["top"].set_visible(False)
 
     if latent_dim is not None:
         ax1.set_title(_t("loss_title", lang, d=latent_dim))
-    fig.tight_layout()
     return fig
 
 
+@thesis_figure
 def fig_roc(fpr, tpr, auc, label="QSVDD", lang=None):
     """ROC curve with the AUC in the legend."""
-    fig, ax = plt.subplots(figsize=(5.5, 4.5))
-    ax.plot(fpr, tpr, lw=2, color=COLOR_AUC, label=f"{label} (AUC={auc:.3f})")
-    ax.plot([0, 1], [0, 1], "k--", lw=1, label=_t("chance", lang))
+    fig, ax = plt.subplots(figsize=_size(5.5, 4.5, HALF_WIDTH))
+    ax.plot(fpr, tpr, lw=2, color=COLOR_AUC, label=f"{label} (AUC={_num(auc, lang)})")
+    ax.plot([0, 1], [0, 1], color=INK_2, ls=REF_LS, lw=1, label=_t("chance", lang))
     ax.set_xlabel(_t("fpr", lang))
     ax.set_ylabel(_t("tpr", lang))
     ax.set_xlim(0, 1)
@@ -250,10 +264,10 @@ def fig_roc(fpr, tpr, auc, label="QSVDD", lang=None):
     ax.set_title(_t("roc_title", lang))
     ax.legend(loc="lower right")
     _clean(ax)
-    fig.tight_layout()
     return fig
 
 
+@thesis_figure
 def fig_score_hist(scores, y_anomaly, bins=40, lang=None):
     """Anomaly-score distributions, one histogram per TRUE class.
 
@@ -265,7 +279,7 @@ def fig_score_hist(scores, y_anomaly, bins=40, lang=None):
     y_anomaly = np.asarray(y_anomaly).ravel()
     lg = lang or LANG
 
-    fig, ax = plt.subplots(figsize=(7, 4))
+    fig, ax = plt.subplots(figsize=_size(7, 4))
     ax.hist(scores[y_anomaly == 0], bins=bins, alpha=0.6, density=True,
             color=COLORS["pneumonia"], label=CLASS_LABELS["target"][lg])
     ax.hist(scores[y_anomaly == 1], bins=bins, alpha=0.6, density=True,
@@ -275,10 +289,10 @@ def fig_score_hist(scores, y_anomaly, bins=40, lang=None):
     ax.set_title(_t("hist_title", lang))
     ax.legend()
     _clean(ax)
-    fig.tight_layout()
     return fig
 
 
+@thesis_figure
 def fig_params(params, n_per_layer=15, lang=None):
     """The trained parameter vector, split into its SU(4) convolutional blocks.
 
@@ -287,35 +301,33 @@ def fig_params(params, n_per_layer=15, lang=None):
     """
     values = np.asarray(params, dtype=float).ravel()
     n_layers = int(np.ceil(len(values) / n_per_layer))
-    cmap = plt.get_cmap("tab10")
-
-    fig, ax = plt.subplots(figsize=(8, 3.5))
+    fig, ax = plt.subplots(figsize=_size(8, 3.5))
     for layer in range(n_layers):
         start, stop = layer * n_per_layer, min((layer + 1) * n_per_layer, len(values))
-        ax.bar(range(start, stop), values[start:stop], color=cmap(layer % 10),
+        ax.bar(range(start, stop), values[start:stop], color=CATEGORICAL[layer % len(CATEGORICAL)],
                label=f"{_t('conv', lang)} {layer + 1}")
         if stop < len(values):
-            ax.axvline(stop - 0.5, color="0.7", lw=0.8, ls=":")
-    ax.axhline(0, color="0.3", lw=0.8)
+            ax.axvline(stop - 0.5, color=INK_3, lw=0.8, ls=":")
+    ax.axhline(0, color=INK_2, lw=0.8)
     ax.set_xlabel(_t("param_index", lang))
     ax.set_ylabel(_t("param_value", lang))
     ax.set_title(_t("param_title", lang))
-    ax.legend(ncol=n_layers, fontsize=8, frameon=False)
+    ax.legend(ncol=n_layers, fontsize=SMALL_PT, frameon=False)
     _clean(ax)
-    fig.tight_layout()
     return fig
 
 
+@thesis_figure
 def fig_sweep(x, y, kind, hline=None, hline_label=None, title_suffix=None, lang=None):
     """AUC against a swept variable (latent dimension, train-set size, noise level)."""
     if kind not in _SWEEP_KINDS:
         raise ValueError(f"kind must be one of {sorted(_SWEEP_KINDS)}, got {kind!r}")
     xkey, tkey = _SWEEP_KINDS[kind]
 
-    fig, ax = plt.subplots(figsize=(6.5, 4))
+    fig, ax = plt.subplots(figsize=_size(6.5, 4))
     ax.plot(list(x), list(y), marker="o", color=COLOR_AUC)
     if hline is not None:
-        ax.axhline(hline, color="0.5", ls="--", lw=1,
+        ax.axhline(hline, color=INK_3, ls=REF_LS, lw=1,
                    label=hline_label or _t("hw_ref", lang))
         ax.legend()
     ax.set_xlabel(_t(xkey, lang))
@@ -325,22 +337,21 @@ def fig_sweep(x, y, kind, hline=None, hline_label=None, title_suffix=None, lang=
         title = f"{title} ({title_suffix})"
     ax.set_title(title)
     _clean(ax)
-    fig.tight_layout()
     return fig
 
 
+@thesis_figure
 def fig_grouped_bar(x, series, kind="latent_dim", title=None, lang=None):
     """Side-by-side bars per swept value, one group of bars per named series."""
     xkey, _ = _SWEEP_KINDS[kind]
     names = list(series)
     pos = np.arange(len(x))
     width = 0.8 / max(len(names), 1)
-    cmap = plt.get_cmap("tab10")
 
-    fig, ax = plt.subplots(figsize=(7, 4))
+    fig, ax = plt.subplots(figsize=_size(7, 4))
     for i, name in enumerate(names):
         offset = (i - (len(names) - 1) / 2) * width
-        ax.bar(pos + offset, list(series[name]), width, label=name, color=cmap(i % 10))
+        ax.bar(pos + offset, list(series[name]), width, label=name, color=CATEGORICAL[i % len(CATEGORICAL)])
     ax.set_xticks(pos)
     ax.set_xticklabels([str(v) for v in x])
     ax.set_xlabel(_t(xkey, lang))
@@ -351,12 +362,12 @@ def fig_grouped_bar(x, series, kind="latent_dim", title=None, lang=None):
     ncol = len(names) if len(names) <= 3 else 3
     rows = -(-len(names) // ncol)
     ax.set_ylim(0, top * (1.2 + 0.08 * rows))
-    ax.legend(loc="upper left", ncol=ncol, fontsize=9 if rows == 1 else 8, frameon=False)
+    ax.legend(loc="upper left", ncol=ncol, fontsize=FONT_PT if rows == 1 else SMALL_PT, frameon=False)
     _clean(ax)
-    fig.tight_layout()
     return fig
 
 
+@thesis_figure
 def fig_paired(seeds, a, b, labels, title_suffix=None, hline=None, hline_label=None,
                lang=None):
     """Per-seed slope plot for a paired A/B comparison.
@@ -366,16 +377,17 @@ def fig_paired(seeds, a, b, labels, title_suffix=None, hline=None, hline_label=N
     drawn in black on top.
     """
     a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
-    fig, ax = plt.subplots(figsize=(4.5, 4.5))
+    fig, ax = plt.subplots(figsize=_size(4.5, 4.5, HALF_WIDTH))
     for s, va, vb in zip(seeds, a, b):
-        color = COLORS["pneumonia"] if vb < va else COLORS["normal"]
+        # red = the seed falls from A to B, blue = it rises
+        color = CLASS_COLORS["target"] if vb < va else FAMILY_COLORS["qsvdd"]
         ax.plot([0, 1], [va, vb], marker="o", color=color, alpha=0.55, lw=1)
         ax.annotate(str(s), (0, va), xytext=(-12, 0), textcoords="offset points",
-                    fontsize=7, color="0.4", va="center", ha="right")
-    ax.plot([0, 1], [a.mean(), b.mean()], marker="s", color="black", lw=2.2,
-            label=_t("paired_mean", lang, a=a.mean(), b=b.mean()))
+                    fontsize=SMALL_PT, color=INK_2, va="center", ha="right")
+    ax.plot([0, 1], [a.mean(), b.mean()], marker="s", color=INK, lw=2.2,
+            label=_t("paired_mean", lang, a=_num(a.mean(), lang), b=_num(b.mean(), lang)))
     if hline is not None:
-        ax.axhline(hline, color="0.5", ls="--", lw=1, label=hline_label)
+        ax.axhline(hline, color=INK_3, ls=REF_LS, lw=1, label=hline_label)
     ax.set_xticks([0, 1])
     ax.set_xticklabels(list(labels))
     ax.set_xlim(-0.35, 1.2)
@@ -384,9 +396,8 @@ def fig_paired(seeds, a, b, labels, title_suffix=None, hline=None, hline_label=N
     if title_suffix:
         title = f"{title} ({title_suffix})"
     ax.set_title(title)
-    ax.legend(loc="best", fontsize=8, frameon=False)
+    ax.legend(loc="best", fontsize=SMALL_PT, frameon=False)
     _clean(ax)
-    fig.tight_layout()
     return fig
 
 
