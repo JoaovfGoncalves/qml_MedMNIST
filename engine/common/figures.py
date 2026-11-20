@@ -33,7 +33,7 @@ __all__ = [
     "DPI", "LANG", "COLORS", "CLASS_LABELS",
     "fig_loss_val_auc", "fig_roc", "fig_score_hist", "fig_params",
     "fig_sweep", "fig_grouped_bar", "fig_paired", "standard_figures",
-    "t", "save_tcc_figure",
+    "t", "save_tcc_figure", "assert_clean",
 ]
 
 #: Default language for figure labels: "pt" (thesis) or "en".
@@ -115,10 +115,14 @@ def _t(key: str, lang: str | None = None, **fmt) -> str:
 t = _t
 
 
-def save_tcc_figure(fig, name: str, formats=("png", "pdf"), dpi: int = DPI, out_dir=None):
+def save_tcc_figure(fig, name: str, formats=("png", "pdf"), dpi: int = DPI, out_dir=None,
+                    tight: bool = True):
     """Save a thesis figure as ``<out_dir>/<name>.<ext>`` (default results/figures/tcc).
 
-    Same dpi / bbox convention as the per-run figures; PDF for LaTeX, PNG for inspection.
+    tight=True: same dpi / bbox convention as the per-run figures (the file size depends on the
+    content). tight=False: the file is exactly the figure size (for LaTeX, included unscaled);
+    the PNG pixel size and the PDF MediaBox are checked against it. PDF for LaTeX, PNG for
+    inspection.
     """
     from pathlib import Path
 
@@ -129,9 +133,68 @@ def save_tcc_figure(fig, name: str, formats=("png", "pdf"), dpi: int = DPI, out_
     paths = []
     for ext in formats:
         path = out / f"{name}.{ext}"
-        fig.savefig(path, dpi=dpi, bbox_inches="tight")
+        if tight:
+            fig.savefig(path, dpi=dpi, bbox_inches="tight")
+        else:
+            fig.savefig(path, dpi=dpi, bbox_inches=None, pad_inches=0)
+            _check_size(path, fig, dpi)
         paths.append(path)
     return paths
+
+
+def _check_size(path, fig, dpi):
+    """Raise unless the saved file has exactly the figure size (PNG: pixels at dpi; PDF: the
+    MediaBox in points)."""
+    import re
+
+    w, h = fig.get_size_inches()
+    if path.suffix == ".png":
+        from PIL import Image
+
+        got, want = Image.open(path).size, (round(w * dpi), round(h * dpi))
+        ok = all(abs(g - x) <= 1 for g, x in zip(got, want))
+    elif path.suffix == ".pdf":
+        m = re.search(rb"/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]",
+                      path.read_bytes())
+        got, want = tuple(float(v) for v in m.groups()[2:]), (w * 72, h * 72)
+        ok = all(abs(g - x) < 0.05 for g, x in zip(got, want))
+    else:
+        return
+    if not ok:
+        raise ValueError(f"{path.name}: saved size {got} differs from the figure size {want}")
+
+
+_PANEL_LETTER = r"^\([a-z]\)$"
+
+
+def assert_clean(fig, allow_gate_text: bool = False, max_legends: int = 1) -> None:
+    """Raise if a thesis figure carries text that belongs in the LaTeX caption.
+
+    Allowed inside the image: axis labels, tick labels, panel letters "(a)", "(b)", ... as axes
+    titles, and at most ``max_legends`` legend. Not allowed: a suptitle, figure texts
+    (``fig.text``), any other axes title, and texts or annotations inside an axes, unless
+    ``allow_gate_text`` (the gate glyphs of a circuit diagram).
+    """
+    import re
+
+    problems = []
+    sup = getattr(fig, "_suptitle", None)
+    if sup is not None and sup.get_text().strip():
+        problems.append(f"suptitle {sup.get_text()!r}")
+    problems += [f"fig.text {t.get_text()!r}" for t in fig.texts if t.get_text().strip()]
+    n_legends = len(fig.legends)
+    for i, ax in enumerate(fig.axes):
+        for loc in ("left", "center", "right"):
+            t = ax.get_title(loc).strip()
+            if t and not re.match(_PANEL_LETTER, t):
+                problems.append(f"axes {i} title {t!r}")
+        if not allow_gate_text:
+            problems += [f"axes {i} text {t.get_text()!r}" for t in ax.texts if t.get_text().strip()]
+        n_legends += ax.get_legend() is not None
+    if n_legends > max_legends:
+        problems.append(f"{n_legends} legends (at most {max_legends})")
+    if problems:
+        raise AssertionError("figure not clean for LaTeX: " + "; ".join(problems))
 
 
 def _clean(ax) -> None:

@@ -86,11 +86,104 @@ def savefig(fig, out_dir, name):
     return fig
 
 
+# ── variante da tese (LaTeX): tamanho final, sem títulos, cor = classe ──
+# thesis=True devolve a figura no tamanho em que entra no texto (engine.compare.FULL_WIDTH /
+# HALF_WIDTH), sem título nem anotações (o que a figura mostra vai para a legenda do LaTeX) e
+# com as cores de classe de engine.compare.CLASS_COLORS (pneumonia = classe alvo, normal =
+# anomalia). Só o notebook 03 usa; o padrão (thesis=False) é o comportamento de sempre.
+_THESIS_ORDER = (1, 0)          # pneumonia (classe alvo) primeiro, como nas demais figuras
+
+
+def _thesis_style():
+    from engine import compare as CMP
+    from engine.common.figures import CLASS_LABELS, LANG
+
+    colors = {1: CMP.CLASS_COLORS["target"], 0: CMP.CLASS_COLORS["anomaly"]}
+    labels = {1: CLASS_LABELS["target"][LANG], 0: CLASS_LABELS["anomaly"][LANG]}
+    return CMP, colors, labels
+
+
+def _thesis_samples(imgs, labels, n_per_class, seed):
+    CMP, colors, names = _thesis_style()
+    rng = np.random.default_rng(seed)
+    chosen = {cls: rng.choice(np.where(labels == cls)[0], size=n_per_class, replace=False)
+              for cls in [0, 1]}                     # same draw order as the default figure
+    fig, axes = plt.subplots(2, n_per_class, figsize=(CMP.FULL_WIDTH, 2 * CMP.FULL_WIDTH / n_per_class + 0.1))
+    for row, cls in enumerate(_THESIS_ORDER):
+        for col, i in enumerate(chosen[cls]):
+            ax = axes[row, col]
+            ax.imshow(imgs[i], cmap=CMAP_IMG, vmin=0, vmax=255)
+            ax.set_xticks([])
+            ax.set_yticks([])
+            ax.grid(False)
+            for sp in ax.spines.values():
+                sp.set_visible(False)
+        axes[row, 0].set_ylabel(names[cls].replace(" (", "\n("), color=colors[cls])
+    return fig
+
+
+def _thesis_mean_images(imgs, labels):
+    CMP, colors, names = _thesis_style()
+    fig, axes = plt.subplots(1, 2, figsize=(CMP.HALF_WIDTH, 1.5))
+    for ax, cls in zip(axes, _THESIS_ORDER):
+        im = ax.imshow(imgs[labels == cls].astype(np.float32).mean(axis=0), cmap=CMAP_IMG,
+                       vmin=0, vmax=255)
+        ax.set_xticks([])
+        ax.set_yticks([])
+        ax.grid(False)
+        for sp in ax.spines.values():
+            sp.set_visible(False)
+    cb = fig.colorbar(im, ax=list(axes), fraction=0.05, pad=0.03)
+    cb.set_label("Intensidade média" if CMP._pt() else "Mean intensity")
+    cb.outline.set_visible(False)
+    CMP.panel_letters(axes)
+    return fig
+
+
+def _thesis_pixel_histogram(imgs, labels):
+    CMP, colors, names = _thesis_style()
+    fig, ax = plt.subplots(figsize=(CMP.FULL_WIDTH, 2.3))
+    bins = np.linspace(0, 255, 64)
+    for cls in _THESIS_ORDER:
+        ax.hist(imgs[labels == cls].flatten(), bins=bins, density=True, histtype="stepfilled",
+                alpha=0.3, color=colors[cls])
+        ax.hist(imgs[labels == cls].flatten(), bins=bins, density=True, histtype="step", lw=1.2,
+                color=colors[cls], ls=CMP.CLASS_LS["target" if cls == 1 else "anomaly"], label=names[cls])
+    ax.set_xlim(0, 255)
+    ax.set_xlabel("Intensidade do pixel (0–255)")
+    ax.set_ylabel("Densidade")
+    ax.legend(loc="upper left")
+    return fig
+
+
+def _thesis_pca(imgs, labels, n_samples, seed):
+    CMP, colors, names = _thesis_style()
+    rng = np.random.default_rng(seed)
+    idx = rng.choice(len(imgs), size=min(n_samples, len(imgs)), replace=False)
+    X = imgs[idx].reshape(len(idx), -1).astype(np.float32) / 255.0
+    y = labels[idx]
+    pca = PCA(n_components=2, random_state=seed)
+    Xp = pca.fit_transform(X)
+    var = pca.explained_variance_ratio_ * 100
+    fig, ax = plt.subplots(figsize=(CMP.HALF_WIDTH, 3.0))
+    for cls, mk in zip(_THESIS_ORDER, ("o", "s")):
+        m = y == cls
+        ax.scatter(Xp[m, 0], Xp[m, 1], color=colors[cls], marker=mk, alpha=0.45, s=5, linewidths=0,
+                   label=names[cls])
+    ax.set_xlabel(f"CP1 ({var[0]:.1f} %)".replace(".", ","))
+    ax.set_ylabel(f"CP2 ({var[1]:.1f} %)".replace(".", ","))
+    ax.grid(False)
+    fig.legend(loc="outside upper center", ncol=1, markerscale=2, handletextpad=0.2)
+    return fig
+
+
 # ─────────────────────────────────────────────────────────────────────
 # 1. Amostras aleatórias
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_random_samples(imgs, labels, out_dir=None, n_per_class=5, seed=42):
+def plot_random_samples(imgs, labels, out_dir=None, n_per_class=5, seed=42, thesis=False):
+    if thesis:
+        return _thesis_samples(imgs, labels, n_per_class, seed)
     rng = np.random.default_rng(seed)
     fig, axes = plt.subplots(2, n_per_class, figsize=(n_per_class * 2.2, 5))
     fig.suptitle("Amostras — PneumoniaMNIST", fontsize=13, y=1.01)
@@ -151,7 +244,9 @@ def plot_class_distribution(splits, out_dir=None):
 # 3. Histograma de intensidade de pixels por classe
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_pixel_histogram(imgs, labels, out_dir=None):
+def plot_pixel_histogram(imgs, labels, out_dir=None, thesis=False):
+    if thesis:
+        return _thesis_pixel_histogram(imgs, labels)
     fig, ax = plt.subplots(figsize=(7, 4))
     bins = np.linspace(0, 255, 64)
 
@@ -173,7 +268,9 @@ def plot_pixel_histogram(imgs, labels, out_dir=None):
 # 4. Imagem média por classe
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_mean_images(imgs, labels, out_dir=None):
+def plot_mean_images(imgs, labels, out_dir=None, thesis=False):
+    if thesis:
+        return _thesis_mean_images(imgs, labels)
     fig, axes = plt.subplots(1, 2, figsize=(6, 3.5))
     fig.suptitle("Imagem média por classe", fontsize=12)
 
@@ -211,9 +308,11 @@ def plot_pixel_variance(imgs, labels, out_dir=None):
 # 6. PCA 2D
 # ─────────────────────────────────────────────────────────────────────
 
-def plot_pca(imgs, labels, out_dir=None, n_samples=800, seed=42):
+def plot_pca(imgs, labels, out_dir=None, n_samples=800, seed=42, thesis=False):
     if not SKLEARN_OK:
         return
+    if thesis:
+        return _thesis_pca(imgs, labels, n_samples, seed)
     rng = np.random.default_rng(seed)
     idx = rng.choice(len(imgs), size=min(n_samples, len(imgs)), replace=False)
     X = imgs[idx].reshape(len(idx), -1).astype(np.float32) / 255.0
