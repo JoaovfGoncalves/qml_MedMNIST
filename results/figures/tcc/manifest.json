@@ -1,6 +1,6 @@
 {
  "generated_by": "notebooks/03_comparacoes_figuras.ipynb",
- "git_sha": "3f4c952f549849584bf53792c406bb2903170e48",
+ "git_sha": "a374b16f871ff95a4f1218af118cf49cef927313",
  "git_dirty_files": [],
  "note": "git_dirty_files lists uncommitted changes other than this notebook and its own outputs; empty = the figures come from the committed code at git_sha",
  "sources": {
@@ -310,8 +310,8 @@
     "q6_6"
    ],
    "main_text": true,
-   "title": "AUC de teste com o centro dos dados e com c = 0",
-   "caption": "AUC de teste do QSVDD com o centro dos dados e com c = 0, nos mesmos parâmetros iniciais e minibatches (desenho pareado, 10 sementes), por registro e dimensão latente d: (a) passo 0, sem treino; (b) passo 500, o modelo reportado. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Diferença pareada (centro dos dados) − (c = 0), com IC 95 % bootstrap pareado e p de Wilcoxon, sem correção para comparações múltiplas: (a) 8 qubits, d = 9: +0,278 [+0,177; +0,376], p = 0,004; 8 qubits, d = 15: +0,310 [+0,197; +0,431], p = 0,002; 6 qubits, d = 9: +0,307 [+0,239; +0,374], p = 0,002; 6 qubits, d = 15: +0,325 [+0,225; +0,434], p = 0,002; (b) 8 qubits, d = 9: −0,000 [−0,026; +0,026], p = 1,00; 8 qubits, d = 15: −0,032 [−0,054; −0,010], p = 0,04; 6 qubits, d = 9: +0,006 [−0,027; +0,044], p = 0,77; 6 qubits, d = 15: −0,017 [−0,052; +0,016], p = 0,38.",
+   "title": "AUC de teste com o centro dos dados e com $\\mathbf{c}=\\mathbf{0}$",
+   "caption": "AUC de teste do QSVDD com o centro dos dados e com $\\mathbf{c}=\\mathbf{0}$, nos mesmos parâmetros iniciais e \\emph{minibatches} (desenho pareado, 10 sementes), por registro e dimensão latente $d$: (a) passo 0, sem treino; (b) passo 500, o modelo reportado. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Diferença pareada (centro dos dados) $-$ ($\\mathbf{c}=\\mathbf{0}$), com IC 95 % \\emph{bootstrap} pareado e $p$ de Wilcoxon, sem correção para comparações múltiplas: (a) 8 qubits, $d=9$: +0,278 [+0,177; +0,376], $p=0{,}004$; 8 qubits, $d=15$: +0,310 [+0,197; +0,431], $p=0{,}002$; 6 qubits, $d=9$: +0,307 [+0,239; +0,374], $p=0{,}002$; 6 qubits, $d=15$: +0,325 [+0,225; +0,434], $p=0{,}002$; (b) 8 qubits, $d=9$: $-0{,}000$ [$-0{,}026$; +0,026], $p=1{,}00$; 8 qubits, $d=15$: $-0{,}032$ [$-0{,}054$; $-0{,}010$], $p=0{,}04$; 6 qubits, $d=9$: +0,006 [$-0{,}027$; +0,044], $p=0{,}77$; 6 qubits, $d=15$: $-0{,}017$ [$-0{,}052$; +0,016], $p=0{,}38$.",
    "label": "fig:res-centro",
    "width": "\\textwidth",
    "size_cm": [
@@ -331,9 +331,9 @@
     "qas8_full",
     "qas6_full"
    ],
-   "main_text": true,
+   "main_text": false,
    "title": "AUC de teste do QSVDD e da QAS-TPE",
-   "caption": "AUC de teste do QSVDD da configuração de referência (passo 500) e da QAS-TPE (modelo de menor perda de validação), ambos treinados com todas as imagens de treino da classe alvo (3494 em 8 qubits, 3089 em 6), 10 sementes cada: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Linha tracejada: média do QSVDD não treinado (passo 0) do registro. Médias, diferença QAS-TPE − QSVDD com IC 95 % bootstrap, p de Mann–Whitney e probabilidade de superioridade (a chance de uma semente da QAS-TPE superar uma do QSVDD): (a) QSVDD 0,766, QAS-TPE 0,738; diferença −0,028 [−0,099; +0,025], p = 0,91, P(QAS-TPE > QSVDD) = 0,48; (b) QSVDD 0,762, QAS-TPE 0,746; diferença −0,016 [−0,044; +0,010], p = 0,47, P(QAS-TPE > QSVDD) = 0,40.",
+   "caption": "AUC de teste do QSVDD da configuração de referência (passo 500) e da QAS-TPE (modelo de menor perda de validação), ambos treinados com todas as imagens de treino da classe alvo (3494 em 8 qubits, 3089 em 6), 10 sementes cada: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Linha tracejada: média do QSVDD não treinado (passo 0) do registro. Médias, diferença QAS-TPE $-$ QSVDD com IC 95 % \\emph{bootstrap}, $p$ de Mann–Whitney e probabilidade de superioridade (a chance de uma semente da QAS-TPE superar uma do QSVDD): (a) QSVDD 0,766, QAS-TPE 0,738; diferença $-0{,}028$ [$-0{,}099$; +0,025], $p=0{,}91$, $P(\\text{QAS-TPE}>\\text{QSVDD})=0{,}48$; (b) QSVDD 0,762, QAS-TPE 0,746; diferença $-0{,}016$ [$-0{,}044$; +0,010], $p=0{,}47$, $P(\\text{QAS-TPE}>\\text{QSVDD})=0{,}40$.",
    "label": "fig:caixas_qsvdd_vs_qas",
    "width": "\\textwidth",
    "size_cm": [
@@ -351,9 +351,9 @@
     "qas8_full",
     "qas6_full"
    ],
-   "main_text": true,
-   "title": "Ansatz da QAS",
-   "caption": "Ansatz da QAS com a camada distinta desenhada uma vez: (a) 8 qubits, 2 camadas; (b) 6 qubits, 3 camadas. S(x): codificação por amplitude da entrada. R: rotação de um parâmetro, RX ou RY, escolhida pela busca para cada qubit de cada camada; em seguida, o anel fixo de CNOTs (controle: ponto; alvo: ⊕). ×L: a camada se repete L vezes, cada repetição com as suas próprias rotações e parâmetros (16 parâmetros em 8 qubits e 18 em 6). Leitura: ⟨Z⟩ em todos os qubits.",
+   "main_text": false,
+   "title": "\\emph{Ansatz} da QAS",
+   "caption": "\\emph{Ansatz} da QAS com a camada distinta desenhada uma vez: (a) 8 qubits, 2 camadas; (b) 6 qubits, 3 camadas. $S(\\mathbf{x})$: codificação por amplitude da entrada. $R$: rotação de um parâmetro, $R_X$ ou $R_Y$, escolhida pela busca para cada qubit de cada camada; em seguida, o anel fixo de CNOTs (controle: ponto; alvo: $\\oplus$). $\\times L$: a camada se repete $L$ vezes, cada repetição com as suas próprias rotações e parâmetros (16 parâmetros em 8 qubits e 18 em 6). Leitura: $\\langle Z\\rangle$ em todos os qubits.",
    "label": "fig:circuito_qas",
    "width": "\\textwidth",
    "size_cm": [
@@ -368,9 +368,9 @@
     "legendas/circuito_qsvdd_qcnn.tex"
    ],
    "sources": [],
-   "main_text": true,
-   "title": "Ansatz QCNN do QSVDD",
-   "caption": "Ansatz QCNN do QSVDD com cada camada distinta desenhada uma vez: (a) 8 qubits; (b) 6 qubits. S(x): codificação por amplitude da entrada. V: bloco SU(4) de dois qubits (três CNOTs e 15 parâmetros), o mesmo bloco em todos os pares de uma camada. ×k: a camada se repete k vezes em sequência, cada repetição com os seus próprios parâmetros (5 camadas e 75 parâmetros no total). Camadas: (a) A ×2, 8 pares nos fios {0, 1, 2, 3, 4, 5, 6, 7}; B ×2, 4 pares nos fios {0, 2, 4, 6}; C ×1, 1 par nos fios {2, 6}; (b) A ×2, 6 pares nos fios {0, 1, 2, 3, 4, 5}; B ×2, 3 pares nos fios {0, 2, 4}; C ×1, 1 par nos fios {2, 4}. Medidor: fios de leitura (2, 6 em 8 qubits; 2, 4 em 6), onde se medem os d observáveis de Pauli do vetor latente. Um fio que não é lido termina depois da sua última porta. Bloco em fios não vizinhos: duas caixas ligadas por uma linha.",
+   "main_text": false,
+   "title": "\\emph{Ansatz} QCNN do QSVDD",
+   "caption": "\\emph{Ansatz} QCNN do QSVDD com cada camada distinta desenhada uma vez: (a) 8 qubits; (b) 6 qubits. $S(\\mathbf{x})$: codificação por amplitude da entrada. $V$: bloco SU(4) de dois qubits (três CNOTs e 15 parâmetros), o mesmo bloco em todos os pares de uma camada. $\\times k$: a camada se repete $k$ vezes em sequência, cada repetição com os seus próprios parâmetros (5 camadas e 75 parâmetros no total). Camadas: (a) A $\\times2$, 8 pares nos fios $\\{0, 1, 2, 3, 4, 5, 6, 7\\}$; B $\\times2$, 4 pares nos fios $\\{0, 2, 4, 6\\}$; C $\\times1$, 1 par nos fios $\\{2, 6\\}$; (b) A $\\times2$, 6 pares nos fios $\\{0, 1, 2, 3, 4, 5\\}$; B $\\times2$, 3 pares nos fios $\\{0, 2, 4\\}$; C $\\times1$, 1 par nos fios $\\{2, 4\\}$. Medidor: fios de leitura (2, 6 em 8 qubits; 2, 4 em 6), onde se medem os $d$ observáveis de Pauli do vetor latente. Um fio que não é lido termina depois da sua última porta. Bloco em fios não vizinhos: duas caixas ligadas por uma linha.",
    "label": "fig:circuito_qsvdd_qcnn",
    "width": "\\textwidth",
    "size_cm": [
@@ -396,8 +396,8 @@
    ],
    "main_text": true,
    "title": "AUC de teste por modelo e registro",
-   "caption": "AUC de teste (624 imagens; a classe normal é a anomalia) de cada modelo; em cada linha, 8 qubits (pixels 16 × 16) acima de 6 qubits (features 8 × 8). Grupos, de cima para baixo, separados por linhas: modelos quânticos deste trabalho (QSVDD da configuração de referência e QAS-TPE, ambos com todas as imagens de treino da classe alvo); controle (QSVDD no passo 0, sem treino); classificadores clássicos de uma classe na mesma entrada do circuito (Deep SVDD com d = 9); teto supervisionado, com os rótulos das duas classes. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Classificadores clássicos rasos e supervisionados: uma execução, um marcador; numa AUC de 0,81, o erro amostral do conjunto de teste é de ± 0,037 (IC 95 % de Hanley–McNeil). QSVDD e Deep SVDD no passo 500; QAS-TPE no modelo de menor perda de validação. Linha pontilhada: média do QSVDD não treinado nos dois registros (0,752). Médias (8 qubits; 6 qubits): QSVDD 0,766; 0,762; QAS-TPE 0,738; 0,746; QSVDD não treinado 0,750; 0,754; clássicos rasos de uma classe 0,808 a 0,831; 0,775 a 0,801.",
-   "label": "fig:comparacao_auc_qsvdd_qas",
+   "caption": "AUC de teste (624 imagens; a classe normal é a anomalia) de cada modelo; em cada linha, 8 qubits (pixels $16\\times16$) acima de 6 qubits (\\emph{features} $8\\times8$). Grupos, de cima para baixo, separados por linhas: modelos quânticos deste trabalho (QSVDD da configuração de referência e QAS-TPE, ambos com todas as imagens de treino da classe alvo); controle (QSVDD no passo 0, sem treino); classificadores clássicos de uma classe na mesma entrada do circuito (Deep SVDD com $d=9$); teto supervisionado, com os rótulos das duas classes. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Classificadores clássicos rasos e supervisionados: uma execução, um marcador; numa AUC de 0,81, o erro amostral do conjunto de teste é de $\\pm$ 0,037 (IC 95 % de Hanley–McNeil). QSVDD e Deep SVDD no passo 500; QAS-TPE no modelo de menor perda de validação. Linha pontilhada: média do QSVDD não treinado nos dois registros (0,752). Médias (8 qubits; 6 qubits): QSVDD 0,766; 0,762; QAS-TPE 0,738; 0,746; QSVDD não treinado 0,750; 0,754; clássicos rasos de uma classe 0,808 a 0,831; 0,775 a 0,801.",
+   "label": "fig:res-panorama",
    "width": "\\textwidth",
    "size_cm": [
     16.0,
@@ -416,7 +416,7 @@
    ],
    "main_text": true,
    "title": "Sobreposição dos estados codificados com o estado uniforme",
-   "caption": "Sobreposição |⟨+|^⊗n ψ(x)⟩|² das 624 imagens de teste, depois da codificação por amplitude, por classe: (a) 8 qubits (pixels 16 × 16); (b) 6 qubits (features 8 × 8). Histogramas como densidade, com os mesmos intervalos para as duas classes; a cauda inferior de 1 % fica fora da vista. Média ± dp: (a) pneumonia 0,944 ± 0,027, normal 0,909 ± 0,051; 3 imagens abaixo de 0,80 fora da vista; (b) pneumonia 0,951 ± 0,024, normal 0,924 ± 0,044; 6 imagens abaixo de 0,84 fora da vista.",
+   "caption": "Sobreposição $\\lvert\\langle +\\rvert^{\\otimes n}\\,\\psi(\\mathbf{x})\\rangle\\rvert^2$ das 624 imagens de teste, depois da codificação por amplitude, por classe: (a) 8 qubits (pixels $16\\times16$); (b) 6 qubits (\\emph{features} $8\\times8$). Histogramas como densidade, com os mesmos intervalos para as duas classes; a cauda inferior de 1 % fica fora da vista. Média $\\pm$ dp: (a) pneumonia 0,944 $\\pm$ 0,027, normal 0,909 $\\pm$ 0,051; 3 imagens abaixo de 0,80 fora da vista; (b) pneumonia 0,951 $\\pm$ 0,024, normal 0,924 $\\pm$ 0,044; 6 imagens abaixo de 0,84 fora da vista.",
    "label": "fig:res-dados",
    "width": "\\textwidth",
    "size_cm": [
@@ -433,9 +433,9 @@
    "sources": [
     "medmnist"
    ],
-   "main_text": true,
+   "main_text": false,
    "title": "Radiografias do PneumoniaMNIST",
-   "caption": "Cinco imagens sorteadas de cada classe do conjunto de treino do PneumoniaMNIST (28 × 28 pixels, tons de cinza): na linha de cima, pneumonia (classe alvo, 3494 imagens de treino); na de baixo, normal (anomalia, 1214 imagens).",
+   "caption": "Cinco imagens sorteadas de cada classe do conjunto de treino do PneumoniaMNIST ($28\\times28$ pixels, tons de cinza): na linha de cima, pneumonia (classe alvo, 3494 imagens de treino); na de baixo, normal (anomalia, 1214 imagens).",
    "label": "fig:dataset_amostras",
    "width": "\\textwidth",
    "size_cm": [
@@ -454,7 +454,7 @@
    ],
    "main_text": false,
    "title": "Intensidade dos pixels por classe",
-   "caption": "Distribuição da intensidade dos pixels das imagens de treino (28 × 28, de 0 a 255) por classe, como densidade em 63 intervalos iguais: pneumonia (classe alvo, linha contínua) e normal (anomalia, tracejada).",
+   "caption": "Distribuição da intensidade dos pixels das imagens de treino ($28\\times28$, de 0 a 255) por classe, como densidade em 63 intervalos iguais: pneumonia (classe alvo, linha contínua) e normal (anomalia, tracejada).",
    "label": "fig:dataset_histograma_pixels",
    "width": "\\textwidth",
    "size_cm": [
@@ -490,9 +490,9 @@
    "sources": [
     "medmnist"
    ],
-   "main_text": true,
+   "main_text": false,
    "title": "Imagem média de cada classe",
-   "caption": "Média pixel a pixel das imagens de treino (28 × 28): (a) pneumonia, classe alvo (3494 imagens); (b) normal, anomalia (1214 imagens). Escala de cinza de 0 a 255, comum aos dois painéis.",
+   "caption": "Média pixel a pixel das imagens de treino ($28\\times28$): (a) pneumonia, classe alvo (3494 imagens); (b) normal, anomalia (1214 imagens). Escala de cinza de 0 a 255, comum aos dois painéis.",
    "label": "fig:dataset_pixel_medio",
    "width": "0.48\\textwidth",
    "size_cm": [
@@ -514,8 +514,8 @@
    ],
    "main_text": false,
    "title": "AUC de teste do QSVDD treinado em cada classe",
-   "caption": "AUC de teste do QSVDD da configuração de referência treinado na pneumonia (anomalia: normal) e nas radiografias normais (anomalia: pneumonia), com as mesmas 10 sementes e d = 9, antes (passo 0) e depois (passo 500) do treino: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Médias (pneumonia e normais): (a) passo 0: 0,750 e 0,505; passo 500: 0,766 e 0,525; (b) passo 0: 0,754 e 0,546; passo 500: 0,762 e 0,603.",
-   "label": "fig:direcao_oposta",
+   "caption": "AUC de teste do QSVDD da configuração de referência treinado na pneumonia (anomalia: normal) e nas radiografias normais (anomalia: pneumonia), com as mesmas 10 sementes e $d=9$, antes (passo 0) e depois (passo 500) do treino: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Médias (pneumonia e normais): (a) passo 0: 0,750 e 0,505; passo 500: 0,766 e 0,525; (b) passo 0: 0,754 e 0,546; passo 500: 0,762 e 0,603.",
+   "label": "fig:apx-direcao",
    "width": "\\textwidth",
    "size_cm": [
     16.0,
@@ -532,9 +532,9 @@
     "qsvdd8",
     "qsvdd6"
    ],
-   "main_text": true,
+   "main_text": false,
    "title": "AUC de teste do QSVDD antes e depois do treino",
-   "caption": "AUC de teste do QSVDD da configuração de referência com os parâmetros iniciais (passo 0, sem treino, já com o centro dos dados) e no fim do treino (passo 500, o modelo reportado), 10 sementes: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Médias e diferença pareada passo 500 − passo 0, com IC 95 % bootstrap pareado e p de Wilcoxon: (a) passo 0 0,750, passo 500 0,766; diferença +0,015 [−0,028; +0,065], p = 0,70, maior no passo 500 em 6 de 10 sementes; (b) passo 0 0,754, passo 500 0,762; diferença +0,008 [−0,024; +0,045], p = 1,00, maior no passo 500 em 5 de 10 sementes.",
+   "caption": "AUC de teste do QSVDD da configuração de referência com os parâmetros iniciais (passo 0, sem treino, já com o centro dos dados) e no fim do treino (passo 500, o modelo reportado), 10 sementes: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Médias e diferença pareada passo 500 $-$ passo 0, com IC 95 % \\emph{bootstrap} pareado e $p$ de Wilcoxon: (a) passo 0 0,750, passo 500 0,766; diferença +0,015 [$-0{,}028$; +0,065], $p=0{,}70$, maior no passo 500 em 6 de 10 sementes; (b) passo 0 0,754, passo 500 0,762; diferença +0,008 [$-0{,}024$; +0,045], $p=1{,}00$, maior no passo 500 em 5 de 10 sementes.",
    "label": "fig:ganho_treino_qsvdd",
    "width": "\\textwidth",
    "size_cm": [
@@ -552,9 +552,9 @@
     "qas8_full",
     "qas6_full"
    ],
-   "main_text": true,
+   "main_text": false,
    "title": "Arquiteturas vencedoras da QAS-TPE",
-   "caption": "Arquitetura vencedora de cada semente (linhas) da QAS-TPE com o treino completo: (a) 8 qubits, 2 camadas; (b) 6 qubits, 3 camadas. Um bloco por semente (rótulo abaixo), com uma coluna por camada, da esquerda para a direita, e uma porta por qubit: Y (escura) = RY, X (clara) = RX. O anel fixo de CNOTs que segue cada camada (Figura do ansatz da QAS) não está desenhado; com ele, o desenho descreve a arquitetura inteira. (a) RY em 38 % das posições das vencedoras e em 42 % das arquiteturas visitadas; (b) RY em 34 % das posições das vencedoras e em 43 % das arquiteturas visitadas.",
+   "caption": "Arquitetura vencedora de cada semente (linhas) da QAS-TPE com o treino completo: (a) 8 qubits, 2 camadas; (b) 6 qubits, 3 camadas. Um bloco por semente (rótulo abaixo), com uma coluna por camada, da esquerda para a direita, e uma porta por qubit: Y (escura) = $R_Y$, X (clara) = $R_X$. O anel fixo de CNOTs que segue cada camada (Figura do \\emph{ansatz} da QAS) não está desenhado; com ele, o desenho descreve a arquitetura inteira. (a) $R_Y$ em 38 % das posições das vencedoras e em 42 % das arquiteturas visitadas; (b) $R_Y$ em 34 % das posições das vencedoras e em 43 % das arquiteturas visitadas.",
    "label": "fig:qas_arquiteturas_vencedoras",
    "width": "\\textwidth",
    "size_cm": [
@@ -576,7 +576,7 @@
    ],
    "main_text": false,
    "title": "Arquiteturas vencedoras da QAS-TPE e da QAS-aleatória com 200 imagens de treino",
-   "caption": "Arquitetura vencedora de cada semente (linhas) com 200 imagens de treino da classe alvo: (a) QAS-TPE, 8 qubits; (b) QAS-aleatória, 8 qubits; (c) QAS-TPE, 6 qubits; (d) QAS-aleatória, 6 qubits. Um bloco por semente (rótulo abaixo), com uma coluna por camada e uma porta por qubit: Y (escura) = RY, X (clara) = RX; o anel fixo de CNOTs não está desenhado. (a) RY em 28 % das posições das vencedoras e em 41 % das arquiteturas visitadas; (b) RY em 35 % das posições das vencedoras e em 50 % das arquiteturas visitadas; (c) RY em 34 % das posições das vencedoras e em 44 % das arquiteturas visitadas; (d) RY em 41 % das posições das vencedoras e em 50 % das arquiteturas visitadas.",
+   "caption": "Arquitetura vencedora de cada semente (linhas) com 200 imagens de treino da classe alvo: (a) QAS-TPE, 8 qubits; (b) QAS-aleatória, 8 qubits; (c) QAS-TPE, 6 qubits; (d) QAS-aleatória, 6 qubits. Um bloco por semente (rótulo abaixo), com uma coluna por camada e uma porta por qubit: Y (escura) = $R_Y$, X (clara) = $R_X$; o anel fixo de CNOTs não está desenhado. (a) $R_Y$ em 28 % das posições das vencedoras e em 41 % das arquiteturas visitadas; (b) $R_Y$ em 35 % das posições das vencedoras e em 50 % das arquiteturas visitadas; (c) $R_Y$ em 34 % das posições das vencedoras e em 44 % das arquiteturas visitadas; (d) $R_Y$ em 41 % das posições das vencedoras e em 50 % das arquiteturas visitadas.",
    "label": "fig:qas_arquiteturas_vencedoras_n200",
    "width": "\\textwidth",
    "size_cm": [
@@ -596,9 +596,9 @@
     "qsvdd8",
     "qsvdd6"
    ],
-   "main_text": true,
+   "main_text": false,
    "title": "AUC de teste da arquitetura vencedora em cada estágio da QAS-TPE",
-   "caption": "AUC de teste da arquitetura vencedora da QAS-TPE com o treino completo, em cada estágio: com os pesos da supernet, depois do ajuste de C e γ da perda e depois do treino final (o modelo reportado); 10 sementes: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Linha tracejada: média do QSVDD da configuração de referência no passo 500 (0,766 e 0,762). Nenhum estágio usa a AUC para escolher. Médias por estágio: (a) 0,700 → 0,764 → 0,738; (b) 0,736 → 0,764 → 0,746.",
+   "caption": "AUC de teste da arquitetura vencedora da QAS-TPE com o treino completo, em cada estágio: com os pesos da \\emph{supernet}, depois do ajuste de $C$ e $\\gamma$ da perda e depois do treino final (o modelo reportado); 10 sementes: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Linha tracejada: média do QSVDD da configuração de referência no passo 500 (0,766 e 0,762). Nenhum estágio usa a AUC para escolher. Médias por estágio: (a) 0,700 $\\rightarrow$ 0,764 $\\rightarrow$ 0,738; (b) 0,736 $\\rightarrow$ 0,764 $\\rightarrow$ 0,746.",
    "label": "fig:qas_estagios",
    "width": "\\textwidth",
    "size_cm": [
@@ -622,7 +622,7 @@
    ],
    "main_text": false,
    "title": "AUC de teste por estágio da QAS-TPE e da QAS-aleatória com 200 imagens de treino",
-   "caption": "AUC de teste da arquitetura vencedora em cada estágio (pesos da supernet, ajuste de C e γ, treino final) da QAS-TPE e da QAS-aleatória treinadas com 200 imagens da classe alvo, com as mesmas 10 sementes e as mesmas supernets: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Linha tracejada: média do QSVDD no passo 500 (8 qubits: treino completo, 0,766; 6 qubits: 200 imagens, 0,746). Médias por estágio: (a) QAS-TPE 0,717 → 0,776 → 0,757, QAS-aleatória 0,746 → 0,756 → 0,756; (b) QAS-TPE 0,681 → 0,747 → 0,746, QAS-aleatória 0,739 → 0,749 → 0,734.",
+   "caption": "AUC de teste da arquitetura vencedora em cada estágio (pesos da \\emph{supernet}, ajuste de $C$ e $\\gamma$, treino final) da QAS-TPE e da QAS-aleatória treinadas com 200 imagens da classe alvo, com as mesmas 10 sementes e as mesmas \\emph{supernets}: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Linha tracejada: média do QSVDD no passo 500 (8 qubits: treino completo, 0,766; 6 qubits: 200 imagens, 0,746). Médias por estágio: (a) QAS-TPE 0,717 $\\rightarrow$ 0,776 $\\rightarrow$ 0,757, QAS-aleatória 0,746 $\\rightarrow$ 0,756 $\\rightarrow$ 0,756; (b) QAS-TPE 0,681 $\\rightarrow$ 0,747 $\\rightarrow$ 0,746, QAS-aleatória 0,739 $\\rightarrow$ 0,749 $\\rightarrow$ 0,734.",
    "label": "fig:qas_estagios_n200",
    "width": "\\textwidth",
    "size_cm": [
@@ -641,8 +641,8 @@
     "qas6_full"
    ],
    "main_text": true,
-   "title": "Correlação entre a perda proxy e a AUC de teste",
-   "caption": "Correlação de Spearman (ρ), em cada semente, entre a perda proxy e a AUC de teste das arquiteturas avaliadas pela busca (mediana de 484 por semente), com os pesos da supernet, na QAS-TPE com o treino completo (10 sementes por registro). Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. ρ negativo: menor perda, maior AUC. Faixa cinza: |ρ| < 0,089, em que o ρ de uma semente não difere de zero (p ≥ 0,05); linha tracejada: ρ = 0. 8 qubits, média −0,15, p < 0,05 em 10 de 10 sementes; 6 qubits, média −0,02, p < 0,05 em 0 de 10 sementes.",
+   "title": "Correlação entre a perda \\emph{proxy} e a AUC de teste",
+   "caption": "Correlação de Spearman ($\\rho$), em cada semente, entre a perda \\emph{proxy} e a AUC de teste das arquiteturas avaliadas pela busca (mediana de 484 por semente), com os pesos da \\emph{supernet}, na QAS-TPE com o treino completo (10 sementes por registro). Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. $\\rho$ negativo: menor perda, maior AUC. Faixa cinza: $\\lvert\\rho\\rvert<0{,}089$, em que o $\\rho$ de uma semente não difere de zero ($p\\geq0{,}05$); linha tracejada: $\\rho=0$. 8 qubits, média $-0{,}152$, $p<0{,}05$ em 10 de 10 sementes; 6 qubits, média $-0{,}023$, $p<0{,}05$ em 0 de 10 sementes.",
    "label": "fig:res-proxy",
    "width": "0.48\\textwidth",
    "size_cm": [
@@ -664,7 +664,7 @@
    ],
    "main_text": false,
    "title": "AUC de teste do Deep SVDD sem viés e do QSVDD",
-   "caption": "AUC de teste no passo 500 do Deep SVDD sem viés e do QSVDD (braços da comparação dos centros), na mesma entrada, com o mesmo orçamento de treino, a mesma dimensão latente d e o mesmo centro (centro dos dados ou c = 0), 10 sementes de cada lado: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Diferença QSVDD − Deep SVDD com IC 95 % bootstrap e p de Mann–Whitney, sem correção para comparações múltiplas: (a) d = 9, centro dos dados: +0,043 [+0,023; +0,064], p = 0,001; d = 9, c = 0: +0,017 [−0,012; +0,045], p = 0,38; d = 15, centro dos dados: +0,001 [−0,021; +0,022], p = 0,97; d = 15, c = 0: +0,028 [+0,009; +0,049], p = 0,03; (b) d = 9, centro dos dados: +0,014 [−0,010; +0,041], p = 0,52; d = 9, c = 0: +0,039 [+0,002; +0,075], p = 0,04; d = 15, centro dos dados: +0,051 [+0,022; +0,080], p = 0,01; d = 15, c = 0: +0,069 [+0,029; +0,113], p = 0,005.",
+   "caption": "AUC de teste no passo 500 do Deep SVDD sem viés e do QSVDD (braços da comparação dos centros), na mesma entrada, com o mesmo orçamento de treino, a mesma dimensão latente $d$ e o mesmo centro (centro dos dados ou $\\mathbf{c}=\\mathbf{0}$), 10 sementes de cada lado: (a) 8 qubits; (b) 6 qubits. Caixa: 1º a 3º quartil; linha: mediana; hastes: mínimo e máximo; pontos: sementes. Círculo cheio: 8 qubits; quadrado vazado: 6 qubits. Diferença QSVDD $-$ Deep SVDD com IC 95 % \\emph{bootstrap} e $p$ de Mann–Whitney, sem correção para comparações múltiplas: (a) $d=9$, centro dos dados: +0,043 [+0,023; +0,064], $p=0{,}001$; $d=9$, $\\mathbf{c}=\\mathbf{0}$: +0,017 [$-0{,}012$; +0,045], $p=0{,}38$; $d=15$, centro dos dados: +0,001 [$-0{,}021$; +0,022], $p=0{,}97$; $d=15$, $\\mathbf{c}=\\mathbf{0}$: +0,028 [+0,009; +0,049], $p=0{,}03$; (b) $d=9$, centro dos dados: +0,014 [$-0{,}010$; +0,041], $p=0{,}52$; $d=9$, $\\mathbf{c}=\\mathbf{0}$: +0,039 [+0,002; +0,075], $p=0{,}04$; $d=15$, centro dos dados: +0,051 [+0,022; +0,080], $p=0{,}01$; $d=15$, $\\mathbf{c}=\\mathbf{0}$: +0,069 [+0,029; +0,113], $p=0{,}005$.",
    "label": "fig:apx-dsvdd",
    "width": "\\textwidth",
    "size_cm": [
@@ -710,7 +710,7 @@
    ],
    "main_text": false,
    "title": "Sensibilidade do QSVDD à dimensão latente, ao tamanho do treino e ao ruído",
-   "caption": "AUC de teste do QSVDD no passo 500 nas varreduras de (a) dimensão latente d, (b) número de imagens de treino (escala logarítmica) e (c) probabilidade p de despolarização por qubit, aplicada só na inferência, com o centro recalibrado em cada nível. Uma execução por ponto (semente 0 em 8 qubits e 42 em 6); linha contínua e círculo: 8 qubits; tracejada e quadrado: 6 qubits. Faixa cinza: média ± dp das 10 sementes da configuração de referência (8 qubits: 0,766 ± 0,037; 6 qubits: 0,762 ± 0,030). Em (b), em laranja, a QAS-TPE com o treino completo (média e IC 95 % bootstrap de 10 sementes; 0,738 e 0,746), deslocada para a direita de 3494 e 3089 imagens.",
+   "caption": "AUC de teste do QSVDD no passo 500 nas varreduras de (a) dimensão latente $d$, (b) número de imagens de treino (escala logarítmica) e (c) probabilidade $p$ de despolarização por qubit, aplicada só na inferência, com o centro recalibrado em cada nível. Uma execução por ponto (semente 0 em 8 qubits e 42 em 6); linha contínua e círculo: 8 qubits; tracejada e quadrado: 6 qubits. Faixa cinza: média $\\pm$ dp das 10 sementes da configuração de referência (8 qubits: 0,766 $\\pm$ 0,037; 6 qubits: 0,762 $\\pm$ 0,030). Em (b), em laranja, a QAS-TPE com o treino completo (média e IC 95 % \\emph{bootstrap} de 10 sementes; 0,738 e 0,746), deslocada para a direita de 3494 e 3089 imagens.",
    "label": "fig:apx-sensibilidade",
    "width": "\\textwidth",
    "size_cm": [
@@ -730,7 +730,7 @@
    ],
    "main_text": false,
    "title": "Dinâmica do treino do QSVDD",
-   "caption": "Treino do QSVDD da configuração de referência, 10 sementes por registro: (a), (c) 8 qubits; (b), (d) 6 qubits. (a), (b): custo SVDD de treino em cada passo (mediana móvel de 10 passos, escala logarítmica); (c), (d): AUC de validação a cada 25 passos (8 qubits: validação oficial do MedMNIST; 6 qubits: holdout estratificada do treino; duas classes, só para diagnóstico). Linha: mediana das sementes; faixa: 1º a 3º quartil.",
+   "caption": "Treino do QSVDD da configuração de referência, 10 sementes por registro: (a), (c) 8 qubits; (b), (d) 6 qubits. (a), (b): custo SVDD de treino em cada passo (mediana móvel de 10 passos, escala logarítmica); (c), (d): AUC de validação a cada 25 passos (8 qubits: validação oficial do MedMNIST; 6 qubits: \\emph{holdout} estratificada do treino; duas classes, só para diagnóstico). Linha: mediana das sementes; faixa: 1º a 3º quartil.",
    "label": "fig:treino_qsvdd_q1",
    "width": "\\textwidth",
    "size_cm": [
