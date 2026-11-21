@@ -198,6 +198,16 @@ def describe(values):
                 ci_lo=lo, ci_hi=hi, min=float(v.min()), max=float(v.max()))
 
 
+MDD_Z = 2.8016     # z(0.975) + z(0.80): two-sided alpha = 0.05, 80 % power
+
+
+def min_detectable_diff(a, b, z=MDD_Z):
+    """Smallest difference of means detectable with 80 % power at two-sided alpha = 0.05 (normal
+    approximation, independent groups): z * sqrt(sd_a**2 / n_a + sd_b**2 / n_b), sd with ddof=1."""
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    return float(z * np.sqrt(a.var(ddof=1) / len(a) + b.var(ddof=1) / len(b)))
+
+
 def auc_ci_hanley(auc, n_pos, n_neg, z=1.959964):
     """(lo, hi): Hanley & McNeil (1982) 95 % CI of one AUC from the class counts of the test set.
 
@@ -542,16 +552,30 @@ def fig_sensitivity(sweeps, refs=None, bands=None, width=FULL_WIDTH, height=2.5,
 # ----------------------------------------------------------------------
 # ROC: mean curve with the seed band, one panel per register
 # ----------------------------------------------------------------------
+def seed_tpr(y, scores, fpr_points):
+    """TPR of one seed at the given FPRs: linear interpolation of its ROC curve (sklearn's
+    roc_curve, default drop_intermediate) with np.interp, the interpolation roc_mean averages."""
+    from sklearn.metrics import roc_curve
+
+    fpr, tpr, _ = roc_curve(y, scores)
+    return np.interp(np.asarray(fpr_points, float), fpr, tpr)
+
+
+def tpr_at_fpr(curves, fpr_points):
+    """(seeds x points) array of seed_tpr over [(y, scores), ...]. For FPRs on the grid of roc_mean
+    (multiples of 0.005, > 0) its column means are the mean curve of fig_roc_panels."""
+    return np.array([seed_tpr(y, s, fpr_points) for y, s in curves])
+
+
 def roc_mean(curves, grid=None):
     """(grid, mean TPR, 2.5 % TPR, 97.5 % TPR, per-seed AUCs) of [(y, scores), ...]: vertical
     averaging of the seed ROC curves on a common FPR grid."""
-    from sklearn.metrics import roc_auc_score, roc_curve
+    from sklearn.metrics import roc_auc_score
 
     grid = np.linspace(0, 1, 201) if grid is None else grid
     tprs, aucs = [], []
     for y, s in curves:
-        fpr, tpr, _ = roc_curve(y, s)
-        t = np.interp(grid, fpr, tpr)
+        t = seed_tpr(y, s, grid)
         t[0] = 0.0
         tprs.append(t)
         aucs.append(roc_auc_score(y, s))
