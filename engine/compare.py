@@ -504,16 +504,16 @@ def _seed_band(ax, values, n_qubits):
 
 
 def fig_sensitivity(sweeps, refs=None, bands=None, width=FULL_WIDTH, height=2.5, ylim=AUC_LIM):
-    """sweeps: {n_qubits: dict(q2=df, q3=df, q4=df)} as engine.qsvdd.load returns them; panels
-    (a) latent dimension, (b) training size (log), (c) depolarizing p. Single runs as markers
+    """sweeps: {n_qubits: dict(q2=df, q3=df, ...)} as engine.qsvdd.load returns them; panels
+    (a) latent dimension, (b) training size (log); the depolarizing-noise sweep (q4) is not drawn,
+    since the thesis does not report it. Single runs as markers
     joined by a thin line. refs: optional {n_qubits: (n_train, values)} drawn on (b) as mean
     and 95 % CI, nudged right of n_train. bands: optional {n_qubits: per-seed AUCs of the
     reference configuration}, drawn on every panel as mean ± sd."""
     pt = _pt()
     spec = (("q2", "latent_dim", "Dimensão latente d" if pt else "Latent dimension d"),
-            ("q3", "n_train", "Imagens de treino" if pt else "Training images"),
-            ("q4", "depol_p", "p de despolarização" if pt else "Depolarizing p"))
-    fig, axes = plt.subplots(1, 3, figsize=(width, height), sharey=True)
+            ("q3", "n_train", "Imagens de treino" if pt else "Training images"))
+    fig, axes = plt.subplots(1, len(spec), figsize=(width, height), sharey=True)
     color = FAMILY_COLORS["qsvdd"]
     for ax, (key, xcol, xlabel) in zip(axes, spec):
         for reg, vals in (bands or {}).items():
@@ -532,7 +532,7 @@ def fig_sensitivity(sweeps, refs=None, bands=None, width=FULL_WIDTH, height=2.5,
         axes[1].plot([xn, xn], [lo, hi], color=c, lw=1.6, zorder=3)
         axes[1].scatter([xn], [m], **_marker_kw(reg, c, 20))
     axes[0].set_ylabel(_t("auc"))
-    _check_inside([d[k]["test_auc"] for d in sweeps.values() for k in ("q2", "q3", "q4")]
+    _check_inside([d[k]["test_auc"] for d in sweeps.values() for k in ("q2", "q3")]
                   + [v for _, v in (refs or {}).values()], ylim, "sensitivity")
     axes[0].set_ylim(*ylim)
     panel_letters(axes)
