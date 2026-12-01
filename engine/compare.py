@@ -524,6 +524,7 @@ def fig_sensitivity(sweeps, refs=None, bands=None, width=FULL_WIDTH, height=2.5,
                     ls="-" if reg == 8 else (0, (3, 2)), zorder=2)
             ax.scatter(df[xcol], df["test_auc"], **_marker_kw(reg, color, 18))
         ax.set_xlabel(xlabel)
+    axes[0].set_xticks(sorted({int(v) for d in sweeps.values() for v in d["q2"]["latent_dim"]}))
     axes[1].set_xscale("log")
     c = FAMILY_COLORS["qas"]
     for i, (reg, (n, vals)) in enumerate((refs or {}).items()):
